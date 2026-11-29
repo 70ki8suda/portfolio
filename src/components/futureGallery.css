@@ -1,0 +1,16 @@
+.gallery-box{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:16px;border:0;background:transparent;color:#f3f1eb;display:grid;place-items:center;overflow:hidden;overscroll-behavior:contain}
+.gallery-box:not([open]){display:none}
+.gallery-box::backdrop{background:rgba(24,30,28,.94)}
+.gallery-box figure{margin:0;display:grid;gap:12px;justify-items:start}
+.gallery-frame{position:relative;width:min(calc(100vw - 32px),calc((100dvh - 124px)*1.7768));aspect-ratio:1672/941;transform-origin:0 0;background:#1d2422}
+.gallery-frame img,.gallery-frame canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.gallery-frame canvas{pointer-events:none}
+.gallery-box figcaption{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",Georgia,serif;font-size:16px;line-height:1.6;letter-spacing:.06em}
+.gallery-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(243,241,235,.45);border-radius:3px;background:rgba(24,30,28,.6);color:inherit;font-size:22px;line-height:1}
+.gallery-scroll{max-width:100vw;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}.gallery-zoom{display:none;position:absolute;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 56px);height:48px;min-width:64px;padding:0 14px;border:1px solid rgba(243,241,235,.45);border-radius:3px;background:rgba(24,30,28,.6);color:inherit;font-size:14px}.gallery-zoom:focus-visible{outline:2px solid #9fd0cf;outline-offset:3px}
+/* A tall screen shows the wide picture small: there it can fill the height and be panned sideways. */
+@media (max-aspect-ratio:1/1){.gallery-zoom{display:block}.gallery-box.is-zoomed{padding-inline:0}.gallery-box.is-zoomed figcaption{padding-inline:16px}.gallery-box.is-zoomed .gallery-frame{width:calc((100dvh - 124px)*1.7768)}}
+.gallery-close:hover{border-color:#f3f1eb;background:rgba(243,241,235,.14)}
+.gallery-close:focus-visible{outline:2px solid #9fd0cf;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.gallery-box[open]::backdrop{animation:gallery-dim .32s ease-out}.gallery-box[open] figcaption,.gallery-box[open] .gallery-close{animation:gallery-dim .4s .12s ease-out backwards}}
+@keyframes gallery-dim{from{opacity:0}}

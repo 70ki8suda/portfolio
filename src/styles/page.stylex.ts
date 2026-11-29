@@ -4,8 +4,6 @@ import { color, depth, space, type } from './tokens.stylex';
 export const page = stylex.create({
   // Two pictures shown whole, side by side on a wide screen and stacked on a phone.
   gallery: { paddingInline: { default: 32, '@media (max-width: 680px)': 16 }, paddingBottom: { default: 64, '@media (max-width: 680px)': 44 } },
-  galleryHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 16px', marginTop: 0, marginBottom: 16, fontFamily: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif', fontSize: 'clamp(1.5rem, 3vw, 2.25rem)', fontWeight: 400, letterSpacing: '0.08em', lineHeight: 1.2, color: '#263732' },
-  gallerySub: { fontFamily: type.sans, fontSize: 'clamp(0.8125rem, 1.3vw, 1rem)', letterSpacing: '0.01em', color: color.textMuted },
   galleryGrid: { display: 'grid', gridTemplateColumns: { default: 'repeat(2, minmax(0, 1fr))', '@media (max-width: 680px)': 'minmax(0, 1fr)' }, gap: { default: 24, '@media (max-width: 680px)': 28 } },
   galleryItem: { margin: 0 },
   galleryLink: { display: 'block', borderWidth: 1, borderStyle: 'solid', borderColor: { default: color.border, ':hover': color.cyan }, outlineWidth: { default: 0, ':focus-visible': 2 }, outlineStyle: 'solid', outlineColor: color.cyan, outlineOffset: 3, transitionProperty: { default: 'border-color', '@media (prefers-reduced-motion: reduce)': 'none' }, transitionDuration: '220ms' },
@@ -24,8 +22,9 @@ export const page = stylex.create({
   },
   // Inner hairline frame, like the border printed on a playing card.
   deckFrame: { position: 'absolute', inset: 7, borderWidth: 1, borderStyle: 'solid', borderRadius: 6, opacity: 0.45, pointerEvents: 'none' },
-  deckLife: { borderColor: { default: color.border, ':hover': color.cyan }, '--deck-accent': color.cyan },
-  deckDream: { borderColor: { default: color.border, ':hover': color.amber }, '--deck-accent': color.amber },
+  // The names pair each link with the large card on its page for the browser's cross-document transition.
+  deckLife: { borderColor: { default: color.border, ':hover': color.cyan }, '--deck-accent': color.cyan, viewTransitionName: 'deck-life' },
+  deckDream: { borderColor: { default: color.border, ':hover': color.amber }, '--deck-accent': color.amber, viewTransitionName: 'deck-dream' },
   deckAccent: { color: 'var(--deck-accent)', borderColor: 'var(--deck-accent)' },
   deckEmblem: { width: '50%', maxWidth: 124, height: 'auto', marginTop: 'auto', color: 'var(--deck-accent)' },
   deckText: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginBottom: 'auto' },

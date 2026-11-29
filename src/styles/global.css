@@ -39,3 +39,9 @@
     }
   }
 }
+
+/* Leaving for and returning from the two static card pages: the browser morphs the shared card and cross-fades the rest.
+   Client-side route changes are not document navigations and keep their own shader transition. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}

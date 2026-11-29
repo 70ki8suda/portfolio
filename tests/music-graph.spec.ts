@@ -54,7 +54,7 @@ for(const width of [390,1280])test(`home shows the music map as a section withou
   await expect(p.getByTestId('music-graph')).toHaveCount(0);
   await expect(p.getByRole('link',{name:/庭と網と輪と息/})).toBeVisible();await expect(p.getByTestId('home-graph')).toHaveCount(1);
   await host.scrollIntoViewIfNeeded();const map=p.getByTestId('music-graph');await expect(map).toHaveAttribute('data-ready','true',{timeout:30000});
-  await expect(host.getByRole('heading',{level:2,name:'衆妙音 Recently Listening To'})).toBeVisible();await expect(host.getByRole('heading',{level:1})).toHaveCount(0);
+  await expect(host.getByRole('heading',{level:2,name:'衆妙音 — Recently Listening To'})).toBeVisible();await expect(host.getByRole('heading',{level:1})).toHaveCount(0);
   // Bare section: heading, granularity tabs and the map. No intro text, no standing list, no extra page link.
   await expect(host.locator('.music-intro, .music-tools, .music-list, .music-footer, .music-note')).toHaveCount(0);await expect(host.getByRole('link',{name:'音楽のページで見る'})).toHaveCount(0);
   await expect(host.getByRole('link',{name:'Spotify',exact:true})).toHaveAttribute('href','https://open.spotify.com/');await expect(host.getByRole('link',{name:'音楽データについて'})).toHaveAttribute('href','/music-privacy');expect((await host.getByRole('img',{name:'Spotify'}).boundingBox())!.width).toBeGreaterThanOrEqual(70);

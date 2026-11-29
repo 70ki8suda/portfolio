@@ -16,7 +16,7 @@ export const graph = stylex.create({
   activation: { position: 'absolute', inset: 0, zIndex: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'pan-y', backgroundColor: 'rgba(250, 248, 243, 0.12)' },
   leaveEmbedded: { position: 'absolute', top: 12, left: 12, zIndex: 6 },
   // Same step in the hierarchy as the music section's heading below it.
-  homeHead: { marginTop: 0, marginBottom: 14, marginInline: { default: 32, [NARROW]: 16 }, fontFamily: type.sans, fontSize: 'clamp(1.5rem, 3vw, 2.25rem)', fontWeight: 400, letterSpacing: '-0.045em', lineHeight: 1.1, color: '#263732' },
+  homeHead: { marginInline: { default: 32, [NARROW]: 16 } },
   homeBlogLink: {
     display: 'flex', width: 'fit-content', maxWidth: 'calc(100% - 32px)', boxSizing: 'border-box', marginInline: 'auto', marginTop: 24, minHeight: 48, alignItems: 'center', gap: 14, paddingInline: 22, paddingBlock: 10,
     fontFamily: type.reading, fontSize: 15, lineHeight: 1.4, textDecoration: 'none',

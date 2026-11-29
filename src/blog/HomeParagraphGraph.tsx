@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import type { GraphSearch } from './ParagraphGraph';
 import { graph } from '../styles/graph.stylex';
+import { shared } from '../styles/shared.stylex';
 const ParagraphGraph = lazy(() => import('./ParagraphGraph'));
 
 /** A bounded, opt-in interaction surface: the page keeps scrolling until the reader enters the map. */
@@ -52,7 +53,7 @@ export function HomeParagraphGraph() {
     return () => observer.disconnect();
   }, [active]);
   return <section id="home-graph-section" aria-labelledby="home-graph-heading" lang="ja" {...stylex.props(graph.homeSection)}>
-    <h2 id="home-graph-heading" lang="en" {...stylex.props(graph.homeHead)}>KNo(w)des</h2>
+    <h2 id="home-graph-heading" {...stylex.props(shared.homeTitle, graph.homeHead)}>声字実相{' '}<span lang="en" {...stylex.props(shared.homeTitleSub)}>— KNo(w)des</span></h2>
     <div ref={host} data-testid="home-graph" {...stylex.props(graph.homeMap)}>
       <div ref={surface} tabIndex={-1} inert={!active} style={{ height: '100%' }}>{visible && <Suspense fallback={<p role="status" {...stylex.props(graph.status)}>graph viewを読み込んでいます…</p>}>
         <ParagraphGraph embedded search={search} onChange={setSearch} />

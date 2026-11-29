@@ -1,0 +1,18 @@
+/* Motion for the two card pages. Everything here is decoration: with reduced motion, without hover or without WebGL the pages look and work as before. */
+/* The cross-document transition opt-in (@view-transition) is inline in each page: it must be known before the first frame. */
+@media screen{
+  #card-front[data-deck=deck-life] .tarot{view-transition-name:deck-life}
+  #card-front[data-deck=deck-dream] .tarot{view-transition-name:deck-dream}
+  .fx-sweep{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;border-radius:inherit}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  /* A pointer over a card tips it a few degrees and moves a soft light across it. Set from fx/cards.js on hover-capable devices only. */
+  .tarot{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .28s ease-out}
+  .tarot::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--glow-x,50%) var(--glow-y,20%),rgba(255,244,214,.2),transparent 58%);opacity:var(--glow,0);transition:opacity .3s ease-out}
+  /* A newly opened card rises from a little behind the page while its text settles in. */
+  #card-front .tarot.is-opening{animation:card-rise .5s cubic-bezier(.2,.8,.2,1)}
+  #card-detail.is-opening{animation:card-text .45s .08s ease-out backwards}
+  ::view-transition-group(deck-life),::view-transition-group(deck-dream){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes card-rise{from{transform:perspective(900px) translateZ(-90px) rotateY(-16deg) rotateX(6deg);opacity:.35}}
+@keyframes card-text{from{opacity:0;transform:translateY(10px)}}

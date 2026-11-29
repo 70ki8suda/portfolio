@@ -1,0 +1,95 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const pages = [{ path: '/dream-cards/', deck: 'deck-dream', draw: '行動カードを引く ↗', list: '12枚の一覧' }, { path: '/life-cards/', deck: 'deck-life', draw: '今月の一枚を引く ↗', list: '' }];
+/** Records every effect canvas and opening class the page ever shows. */
+const watch = (page: Page) => page.addInitScript(() => {
+  const seen = { canvases: 0, opening: 0 }; Object.assign(window, { fxSeen: seen });
+  new MutationObserver(list => list.forEach(m => {
+    m.addedNodes.forEach(n => { if (n instanceof HTMLCanvasElement && n.classList.contains('fx-sweep')) seen.canvases++; });
+    if (m.type === 'attributes' && (m.target as HTMLElement).classList.contains('is-opening')) seen.opening++;
+  })).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+});
+const seen = (page: Page) => page.evaluate(() => (window as unknown as { fxSeen: { canvases: number; opening: number } }).fxSeen);
+
+for (const { path, deck, draw } of pages) {
+  test(`${path}: drawing a card still works, with a short rise and one pass of light that cleans up after itself`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); await watch(page); const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+    await page.goto(path);
+    const counter = page.locator('#counter'), before = await counter.textContent();
+    await expect(page.locator('#card-front')).toHaveAttribute('data-deck', deck);
+    await page.getByRole('button', { name: draw }).click();
+    await expect(counter).not.toHaveText(before!);
+    await expect.poll(async () => (await seen(page)).canvases).toBe(1);
+    expect((await seen(page)).opening).toBeGreaterThan(0);
+    // The light is temporary: no canvas and no animation class are left on the card.
+    await expect(page.locator('canvas.fx-sweep')).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.locator('.is-opening')).toHaveCount(0, { timeout: 15_000 });
+    // Drawing again while the light is still running replaces it instead of stacking another.
+    await page.getByRole('button', { name: draw }).click(); await page.getByRole('button', { name: draw }).click();
+    expect(await page.locator('canvas.fx-sweep').count()).toBeLessThanOrEqual(1);
+    await expect(page.locator('canvas.fx-sweep')).toHaveCount(0, { timeout: 15_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test(`${path}: reduced motion and missing WebGL leave the cards exactly as they were`, async ({ browser }) => {
+    for (const mode of ['reduced', 'no-webgl'] as const) {
+      const context = await browser.newContext({ reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference' }), page = await context.newPage();
+      await watch(page);
+      if (mode === 'no-webgl') await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = (() => null) as never; });
+      await page.goto(path);
+      const counter = page.locator('#counter'), before = await counter.textContent();
+      await page.getByRole('button', { name: draw }).click();
+      await expect(counter).not.toHaveText(before!);
+      await expect(page.locator('canvas.fx-sweep')).toHaveCount(0, { timeout: 15_000 });
+      if (mode === 'reduced') { expect(await seen(page)).toEqual({ canvases: 0, opening: 0 }); expect(await page.locator('#card-front .tarot').evaluate(el => getComputedStyle(el).transform)).toBe('none'); }
+      await expect(page.locator('#card-front .tarot')).toBeVisible();
+      await context.close();
+    }
+  });
+
+  test(`${path}: a mouse tips the card and lights it; touch does not need it`, async ({ browser }) => {
+    const desktop = await browser.newContext({ reducedMotion: 'no-preference' }), page = await desktop.newPage();
+    await page.goto(path);
+    const card = page.locator('#card-front .tarot'), box = (await card.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.3);
+    await expect.poll(() => card.evaluate(el => [el.style.getPropertyValue('--tilt-y') !== '', el.style.getPropertyValue('--glow')])).toEqual([true, '1']);
+    expect(Math.abs(parseFloat(await card.evaluate(el => el.style.getPropertyValue('--tilt-y'))))).toBeLessThanOrEqual(4.5);
+    await page.mouse.move(2, 2);
+    await expect.poll(() => card.evaluate(el => el.style.getPropertyValue('--tilt-y'))).toBe('');
+    await desktop.close();
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'no-preference' }), touch = await phone.newPage();
+    await touch.goto(path);
+    const counter = touch.locator('#counter'), before = await counter.textContent();
+    await touch.getByRole('button', { name: draw }).tap();
+    await expect(counter).not.toHaveText(before!);
+    expect(await touch.locator('#card-front .tarot').evaluate(el => el.style.getPropertyValue('--tilt-y'))).toBe('');
+    expect(await touch.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await phone.close();
+  });
+}
+
+test('choosing from the dream list opens that card in the reader, as before', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.goto('/dream-cards/');
+  await page.getByRole('button', { name: '12枚の一覧' }).click();
+  await page.locator('.mini').nth(3).click();
+  await expect(page.locator('#reading')).toBeVisible(); await expect(page.locator('#all')).toBeHidden();
+  await expect(page.locator('#counter')).toContainText('4 / 12');
+  await expect(page.locator('#card-detail')).toBeFocused();
+  expect(await page.locator('.mini .tarot').nth(3).evaluate((el: HTMLElement) => el.style.viewTransitionName)).toBe('');
+  // The dream card's own illustration and text are untouched.
+  await page.getByRole('button', { name: '夢を読む' }).click();
+  await expect(page.locator('.dream-art img')).toBeVisible(); await expect(page.locator('#card-detail .approved-text')).toHaveCount(9);
+});
+
+test('the home card links lead to the card pages and back, each paired with its large card', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.goto('/');
+  const link = page.locator('a[href="/dream-cards/"]');
+  expect(await link.evaluate(el => getComputedStyle(el).viewTransitionName)).toBe('deck-dream');
+  expect(await page.locator('a[href="/life-cards/"]').evaluate(el => getComputedStyle(el).viewTransitionName)).toBe('deck-life');
+  await link.click(); await expect(page).toHaveURL(/\/dream-cards\/$/);
+  expect(await page.locator('#card-front .tarot').evaluate(el => getComputedStyle(el).viewTransitionName)).toBe('deck-dream');
+  await page.goBack(); await expect(page).toHaveURL(/\/$/); await expect(page.locator('a[href="/dream-cards/"]')).toBeVisible();
+  await page.goForward(); await expect(page).toHaveURL(/\/dream-cards\/$/); await expect(page.locator('#card-front .tarot')).toBeVisible();
+  // A direct visit works without having come from the home page.
+  await page.goto('/life-cards/'); await expect(page.locator('#card-front .tarot')).toBeVisible();
+});

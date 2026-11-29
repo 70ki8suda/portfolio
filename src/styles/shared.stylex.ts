@@ -2,6 +2,9 @@ import * as stylex from '@stylexjs/stylex';
 import { color, space, type } from './tokens.stylex';
 
 export const shared = stylex.create({
+  // The three home section titles: a Japanese theme in Mincho, then a smaller English subtitle that wraps below it when narrow.
+  homeTitle: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 16px', marginTop: 0, marginBottom: 16, fontFamily: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif', fontSize: 'clamp(1.5rem, 3vw, 2.25rem)', fontWeight: 400, letterSpacing: '0.08em', lineHeight: 1.2, color: '#263732' },
+  homeTitleSub: { fontFamily: type.sans, fontSize: 'clamp(0.8125rem, 1.3vw, 1rem)', letterSpacing: '0.01em', lineHeight: 1.2, color: color.textMuted },
   label: {
     fontFamily: type.mono,
     fontSize: type.label,
