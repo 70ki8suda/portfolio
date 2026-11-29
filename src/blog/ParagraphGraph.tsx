@@ -242,8 +242,8 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
   const nodeCamera = useCallback((id: string): Camera => {
     const p = position(id);
     const k = Math.max(current()?.k ?? 1, 2.2);
-    // On a phone the detail sheet covers the lower half, so the selected point sits in the upper part.
-    const lift = size && size.width <= 680 ? size.height * 0.2 / (fitRef.current * k) : 0;
+    // On a phone the detail sheet covers the map below a 152px band at the top, so the selected point and its label sit in that band.
+    const lift = size && size.width <= 680 ? (size.height / 2 - Math.min(72, size.height * 0.3)) / (fitRef.current * k) : 0;
     return { x: p.x, y: p.y + lift, k };
   }, [position, size]);
 
@@ -340,7 +340,8 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
     setExpanded(false);
     if (!search.node || !nodes.has(search.node) || !size) return;
     const screen = scene.current?.project(position(search.node));
-    const comfortable = !!screen && screen.x > 60 && screen.x < size.width - 60 && screen.y > 80 && screen.y < size.height * (size.width <= 680 ? 0.42 : 0.85);
+    // On a phone the sheet may reach up to the band `nodeCamera` aims for, so only a point already in that band stays put.
+    const comfortable = !!screen && screen.x > 60 && screen.x < size.width - 60 && (size.width <= 680 ? screen.y > 64 && screen.y < 84 : screen.y > 80 && screen.y < size.height * 0.85);
     if (levelRef.current === 'article' || !comfortable) { interacted.current = true; animateTo(nodeCamera(search.node)); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.node]);

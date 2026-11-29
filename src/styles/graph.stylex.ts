@@ -4,6 +4,8 @@ import { color, depth, type } from './tokens.stylex';
 const NARROW = '@media (max-width: 680px)';
 const NARROW_TALL = '@media (max-width: 680px) and (min-height: 501px)';
 const SHORT = '@media (max-height: 500px)';
+const WIDE_SHORT = '@media (min-width: 681px) and (max-height: 500px)';
+const NARROW_SHORT = '@media (max-width: 680px) and (max-height: 500px)';
 const REDUCED = '@media (prefers-reduced-motion: reduce)';
 
 /** The paragraph map on /blog?view=graph: one full canvas; everything else appears only when asked for. */
@@ -13,7 +15,18 @@ export const graph = stylex.create({
   embeddedRoot: { height: '100%', flexGrow: 0 },
   activation: { position: 'absolute', inset: 0, zIndex: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'pan-y', backgroundColor: 'rgba(250, 248, 243, 0.12)' },
   leaveEmbedded: { position: 'absolute', top: 12, left: 12, zIndex: 6 },
-  homeBlogLink: { display: 'flex', width: 'fit-content', marginInline: 'auto', marginTop: 20, minHeight: 44, alignItems: 'center', fontFamily: type.reading, fontSize: 15, color: { default: color.text, ':hover': color.cyan }, textUnderlineOffset: 5 },
+  // Same step in the hierarchy as the music section's heading below it.
+  homeHead: { marginTop: 0, marginBottom: 14, marginInline: { default: 32, [NARROW]: 16 }, fontFamily: type.sans, fontSize: 'clamp(1.5rem, 3vw, 2.25rem)', fontWeight: 400, letterSpacing: '-0.045em', lineHeight: 1.1, color: '#263732' },
+  homeBlogLink: {
+    display: 'flex', width: 'fit-content', maxWidth: 'calc(100% - 32px)', boxSizing: 'border-box', marginInline: 'auto', marginTop: 24, minHeight: 48, alignItems: 'center', gap: 14, paddingInline: 22, paddingBlock: 10,
+    fontFamily: type.reading, fontSize: 15, lineHeight: 1.4, textDecoration: 'none',
+    color: { default: color.text, ':hover': color.cyan },
+    backgroundColor: { default: color.surfaceRaised, ':hover': color.cyanSoft },
+    borderWidth: 1, borderStyle: 'solid', borderColor: { default: color.border, ':hover': color.cyan }, borderRadius: 3,
+    outlineWidth: { default: 0, ':focus-visible': 2 }, outlineStyle: 'solid', outlineColor: color.cyan, outlineOffset: 3,
+    transitionProperty: { default: 'color, background-color, border-color', '@media (prefers-reduced-motion: reduce)': 'none' }, transitionDuration: '220ms',
+  },
+  homeBlogArrow: { color: color.amber, fontFamily: type.sans, fontSize: 17, lineHeight: 1 },
   // Shared with the list page's view switch.
   viewSwitch: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 16 },
   status: { padding: 32, color: color.textMuted, fontFamily: type.reading, fontSize: 15, lineHeight: 1.7 },
@@ -200,7 +213,9 @@ export const graph = stylex.create({
     bottom: { default: 12, [NARROW]: 0 },
     left: { default: 'auto', [NARROW]: 0 },
     width: { default: 380, [NARROW]: 'auto' },
-    maxHeight: { default: 'calc(100% - 140px)', [NARROW_TALL]: '52%', [SHORT]: '52%' },
+    // Phones: the sheet takes the map up to a 152px band at the top, where the selected point with its label (see `nodeCamera`) and the
+    // map's own controls stay visible, and only as much as its content needs. The head stays put; the body scrolls inside.
+    maxHeight: { default: 'calc(100% - 140px)', [NARROW_TALL]: 'min(calc(100% - 152px), 84svh)', [WIDE_SHORT]: 'calc(100% - 24px)', [NARROW_SHORT]: 'max(calc(100% - 152px), 52%)' },
     display: 'flex',
     flexDirection: 'column',
     borderRadius: { default: 3, [NARROW]: '10px 10px 0 0' },

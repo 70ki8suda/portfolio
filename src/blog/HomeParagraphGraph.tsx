@@ -48,7 +48,8 @@ export function HomeParagraphGraph() {
     observer.observe(element, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [active]);
-  return <section id="home-graph-section" aria-label="graph view" lang="ja" {...stylex.props(graph.homeSection)}>
+  return <section id="home-graph-section" aria-labelledby="home-graph-heading" lang="ja" {...stylex.props(graph.homeSection)}>
+    <h2 id="home-graph-heading" lang="en" {...stylex.props(graph.homeHead)}>KNo(w)des</h2>
     <div ref={host} data-testid="home-graph" {...stylex.props(graph.homeMap)}>
       <div ref={surface} tabIndex={-1} inert={!active} style={{ height: '100%' }}>{visible && <Suspense fallback={<p role="status" {...stylex.props(graph.status)}>graph viewを読み込んでいます…</p>}>
         <ParagraphGraph embedded search={search} onChange={setSearch} />
@@ -57,6 +58,6 @@ export function HomeParagraphGraph() {
         <button ref={activateButton} type="button" {...stylex.props(graph.glass, graph.control)} onClick={() => setActive(true)}>graph viewを操作</button>
       </div> : <button data-label-obstacle="" type="button" {...stylex.props(graph.glass, graph.control, graph.leaveEmbedded)} onClick={() => { setActive(false); requestAnimationFrame(() => activateButton.current?.focus({ preventScroll: true })); }}>ページ操作へ</button>}
     </div>
-    <Link to="/knowdes" data-testid="home-blog-link" {...stylex.props(graph.homeBlogLink)}>KNo(w)desの記事一覧へ</Link>
+    <Link to="/knowdes" data-testid="home-blog-link" {...stylex.props(graph.homeBlogLink)}><span>KNo(w)desの記事一覧へ</span><span aria-hidden="true" {...stylex.props(graph.homeBlogArrow)}>→</span></Link>
   </section>;
 }
