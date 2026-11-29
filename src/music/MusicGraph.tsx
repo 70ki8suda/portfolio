@@ -51,7 +51,7 @@ export default function MusicGraph({home=false}:{home?:boolean}){
   return()=>{disposed=true;sequence++;controller?.abort();clearInterval(timer);document.removeEventListener('visibilitychange',visible);};
  },[view]);
  return <section className={home?'music-section music-home':'music-section'} lang="ja" aria-labelledby="music-heading">
-  {home?<div className="music-head"><h2 id="music-heading" lang="en">Recently Listening To</h2>{data.status==='ready'&&<ViewSwitch view={view} onView={setView}/>}{preview&&<p className="music-preview">合成データのローカルプレビュー</p>}</div>
+  {home?<div className="music-head"><h2 id="music-heading"><span lang="ja">衆妙音</span> <span lang="en">Recently Listening To</span></h2>{data.status==='ready'&&<ViewSwitch view={view} onView={setView}/>}{preview&&<p className="music-preview">合成データのローカルプレビュー</p>}</div>
   :<div className="music-intro"><h1 id="music-heading">最近の音楽</h1><p>接続してから聴いた直近180日以内の音楽を、アーティスト・アルバム・曲の粒度で見られます。線はSpotifyに記載された収録とクレジットの関係だけで、曲調や聴き方の近さは表しません。</p>{preview&&<p className="music-preview">合成データのローカルプレビュー</p>}</div>}
   {data.status==='ready'?<>{!home&&<ViewSwitch view={view} onView={setView}/>}{data.view===view&&<Shown data={data} view={view} brief={home}/>}<MusicCanvas key={JSON.stringify(data.graph)} data={data.graph} view={data.view??'track'} active={active} setActive={setActive} home={home}/></>:<p role="status" className="music-status">{data.status==='empty'?'聴いた音楽の記録はまだありません。':messages[data.status]}</p>}
   {!home&&<footer className="music-footer"><a href="https://open.spotify.com/" aria-label="Spotify"><img src="/spotify-logo.svg" width="90" alt="Spotify"/></a><a href="/music-privacy">音楽データについて</a></footer>}

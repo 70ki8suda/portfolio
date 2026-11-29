@@ -12,6 +12,11 @@ import { githubProfile } from './site';
 import { HomeParagraphGraph } from './blog/HomeParagraphGraph';
 import { HomeMusic } from './music/HomeMusic';
 
+const GALLERY = [
+  { file: 'plant-factory', title: '生命を育む植物工場', alt: '白く明るい植物工場の内部。天井の搬送レールから苗の棚が吊られ、ロボットアームが水耕栽培の野菜を世話している。通路の脇には花の咲く木々と小さな滝のある流れがあり、鹿が歩き、鳥が飛んでいる。端末を操作する人と、通路を歩く人がいる。' },
+  { file: 'garden-city', title: '緑と暮らす田園都市', alt: '山並みを望む緑の田園都市。手前の橋の上で二人が景色を眺め、小川の両側に花畑と野菜畑が広がる。左にはロボットが働く開放的な食堂と栽培施設、奥には太陽光パネルを載せた工房と高架を走る乗り物、点在する家々が見える。木陰で鹿が休み、枝に鳥がとまっている。' },
+];
+
 export default function App() {
   const [camera, setCamera] = useState<CameraTurn>(CAMERA_REST);
   const artworkRef = useRef<HTMLElement>(null);
@@ -74,6 +79,20 @@ export default function App() {
             <span aria-hidden="true" {...stylex.props(page.deckArrow)}><ArrowIcon /></span>
           </a>
         </div>
+
+        <section aria-labelledby="gallery-heading" lang="ja" {...stylex.props(page.gallery)}>
+          <h2 id="gallery-heading" {...stylex.props(page.galleryHead)}>済生利民<span lang="en" {...stylex.props(page.gallerySub)}>— Blueprints for a Shared Future</span></h2>
+          <div {...stylex.props(page.galleryGrid)}>
+            {GALLERY.map(({ file, title, alt }) => (
+              <figure key={file} {...stylex.props(page.galleryItem)}>
+                <a href={`/images/future/${file}.webp`} aria-label={`${title}（画像を大きく表示）`} {...stylex.props(page.galleryLink)}>
+                  <img src={`/images/future/${file}-960.webp`} srcSet={`/images/future/${file}-960.webp 960w, /images/future/${file}.webp 1672w`} sizes="(max-width: 680px) calc(100vw - 32px), calc(50vw - 44px)" width={1672} height={941} loading="lazy" decoding="async" alt={alt} {...stylex.props(page.galleryImage)} />
+                </a>
+                <figcaption {...stylex.props(page.galleryCaption)}>{title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
 
         <HomeParagraphGraph />
 

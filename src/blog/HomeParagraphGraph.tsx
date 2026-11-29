@@ -18,15 +18,18 @@ export function HomeParagraphGraph() {
     if (!element) return;
     // A mobile keyboard/viewport resize can briefly move the host outside the
     // viewport. Do not destroy the focused search field and its query mid-entry.
-    let intersecting = false;
     let frame = 0;
     const sync = () => {
+      // Measured now, not remembered from the last observer callback: that report can be a frame behind a scroll
+      // that has already brought the host back, and acting on it would unmount or leave a map just entered.
+      const box = element.getBoundingClientRect();
+      const intersecting = box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
       const focused = document.activeElement;
       if (!intersecting && focused && element.contains(focused) && focused.matches('input, textarea, [contenteditable="true"]')) return;
       setVisible(intersecting);
       if (!intersecting) setActive(false);
     };
-    const observer = new IntersectionObserver(([entry]) => { intersecting = entry.isIntersecting; sync(); });
+    const observer = new IntersectionObserver(sync);
     const onBlur = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(sync); };
     element.addEventListener('focusout', onBlur);
     observer.observe(element);
