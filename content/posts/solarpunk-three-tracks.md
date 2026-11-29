@@ -1,8 +1,8 @@
 ---
 title: "70ki8suda’s Choice — ソーラーパンクを感じる音楽"
 date: "2026-11-11"
-updatedAt: "2026-11-11"
-description: "Aphex Twin、Squarepusher、SUPERCAR、FKJ、Boards of Canada、Madeon、Porter Robinson。70ki8sudaがソーラーパンクを感じる音楽。"
+updatedAt: "2026-11-29"
+description: "Aphex Twin、Squarepusher、SUPERCAR、FKJ、Oklou、Madeon、Porter Robinson、TSHA。70ki8sudaがソーラーパンクを感じる音楽。"
 hideDescription: true
 tags: [ソーラーパンク, 音楽]
 lang: ja
@@ -30,18 +30,23 @@ FKJ — Go Back Home
 ```
 
 ```youtube
-A2zKARkpDW4
-Boards of Canada — Dayvan Cowboy
+STP4cCpyScE
+Oklou — obvious
 ```
 
 ```youtube
-7EylzoExb90
+k3oNeVUtvyU
 Madeon — Love You Back
 ```
 
 ```youtube
 q-74HTjRbuY
 Porter Robinson — Musician
+```
+
+```youtube
+YjiXkHXtXsY
+TSHA — Dancing In The Shadows (feat. Clementine Douglas)
 ```
 
 ## あなたがソーラーパンクを感じる音楽も教えてください {#tell-me}
