@@ -10,7 +10,7 @@ class MemoryRepo implements Repository {
 }
 const deferred=<T>()=>{let resolve!:(v:T)=>void;const promise=new Promise<T>(r=>resolve=r);return {promise,resolve};};
 const credential:Credentials={access:'test-access',refresh:'test-refresh',expires:9999999};
-function fixture(){let clock=1000,history=0,refresh=0;const repo=new MemoryRepo();const provider={exchange:async()=>credential,refresh:async()=>{refresh++;return credential;},recent:async()=>{history++;return emptyPage;}};const key=randomToken();const service=()=>new MusicService(repo,provider,key,()=>clock);return {repo,provider,service,advance:(n:number)=>clock+=n,counts:()=>({history,refresh})};}
+function fixture(){let clock=1000,history=0,refresh=0;const repo=new MemoryRepo();const provider={exchange:async()=>credential,refresh:async()=>{refresh++;return credential;},recent:async()=>{history++;return emptyPage;},artist:async(_access:string,_id:string):Promise<{url?:string}>=>({})};const key=randomToken();const service=()=>new MusicService(repo,provider,key,()=>clock);return {repo,provider,service,advance:(n:number)=>clock+=n,counts:()=>({history,refresh})};}
 async function connect(f:ReturnType<typeof fixture>){const p=await f.service().begin('owner','browser');expect(await f.service().complete('owner','browser',p.state,'code','uri')).toBe(true);}
 it('persists a future alarm before external I/O; duplicate and restarted handlers cannot double-fetch',async()=>{
  const f=fixture();await connect(f);const pending=deferred<PlayPage>();f.provider.recent=()=>pending.promise;
@@ -79,7 +79,7 @@ it('once per connection the bounded paging reads back as far as Spotify returns,
  const page=(from:number,before?:number,size=50):Page=>({plays:Array.from({length:size},(_,i)=>play(from+i,T0-from*1000-i*1000)),full:size===50,before});
  const f=accumulating();await connect(f);f.serve([page(1,T0-60000),page(51,T0-120000),page(101,T0-180000),page(151,T0-240000),page(201,T0-300000)]);
  await f.service().sync();expect(f.requests).toEqual([undefined,T0-60000,T0-120000,T0-180000]);expect(Object.keys(f.repo.state.library!.tracks)).toHaveLength(200);
- expect(f.repo.state.stats).toEqual({requests:4,items:[50,50,50,50],plays:200,distinct:200,fresh:200,library:200,day:200,week:200,deep:true,olderCursor:true});expect(JSON.stringify(f.repo.state.stats)).not.toMatch(/合成|track:|T0/);
+ expect(f.repo.state.stats).toEqual({requests:4,items:[50,50,50,50],plays:200,distinct:200,fresh:200,library:200,day:200,week:200,deep:true,olderCursor:true,photos:{asked:5,found:0,waiting:195,failed:false}});expect(JSON.stringify(f.repo.state.stats)).not.toMatch(/合成|track:|T0/);
  // Later syncs go back only for a full page of unseen plays.
  f.requests.length=0;f.advance(3600000);f.serve([page(1,T0-60000),page(51,T0-120000)]);await f.service().sync();expect(f.requests).toEqual([undefined]);expect(f.repo.state.stats).toMatchObject({requests:1,fresh:0,deep:false,library:200});
  // Spotify ending the history early ends the paging: no request without a cursor, none after a short page.
@@ -101,7 +101,7 @@ it('counts how many returned plays are within a day and a week',async()=>{
 it('reports sync counts to the log hook without any titles, IDs or times',async()=>{
  const f=accumulating();await connect(f);const seen:unknown[]=[];f.serve([{plays:[play(1,T0),play(1,T0-5),play(2,T0-9)],full:false,items:5}]);
  await new MusicService(f.repo,f.provider as never,(f.service() as unknown as {key:string}).key,()=>T0+1000,s=>seen.push(s)).sync();
- expect(seen).toEqual([{requests:1,items:[5],plays:3,distinct:2,fresh:3,library:2,day:3,week:3,deep:true,olderCursor:false}]);expect(await f.service().stats()).toEqual(seen[0]);
+ expect(seen).toEqual([{requests:1,items:[5],plays:3,distinct:2,fresh:3,library:2,day:3,week:3,deep:true,olderCursor:false,photos:{asked:2,found:0,waiting:0,failed:false}}]);expect(await f.service().stats()).toEqual(seen[0]);expect(JSON.stringify(seen)).not.toMatch(/scdn|artist:|合成/);
 });
 it('a transient failure hides the accumulation without losing it; a later success shows it again',async()=>{
  const f=accumulating();await connect(f);f.serve([{plays:[play(1,T0)],full:false}]);await f.service().sync();expect(await tracks(f)).toBe(1);
@@ -125,4 +125,66 @@ it('a view not confirmed within a day is withheld, and a pre-accumulation snapsh
  const f=accumulating();await connect(f);f.serve([{plays:[play(1,T0)],full:false}]);await f.service().sync();f.advance(86400001);expect((await f.service().public()).status).toBe('unavailable');
  const g=accumulating();await connect(g);await g.repo.mutate(s=>{s.status='ready';s.received=T0+1000;s.snapshot={version:1,status:'ready',graph:{nodes:[node('album',1001),node('artist',2001),node('track',1)],edges:[{source:'album:'+sid(1001),target:'artist:'+sid(2001)},{source:'track:'+sid(1),target:'album:'+sid(1001)}]}};});
  expect(await tracks(g)).toBe(1);g.serve([{plays:[play(5,T0),play(6,T0-1)],full:false}]);g.advance(3600000);await g.service().sync();expect(await tracks(g)).toBe(2);expect(g.repo.state.snapshot).toBeUndefined();
+});
+
+const photoUrl=(id:string)=>'https://i.scdn.co/image/ab6761610000e5eb'+id.slice(-6);
+/** Seven artists heard just now (artist 2001 most recently), and a provider that records which were asked. */
+async function withPhotos(){
+ const f=accumulating();await connect(f);const asked:string[]=[];f.provider.artist=async(_a:string,id:string)=>{asked.push(id);return {url:photoUrl(id)};};
+ const plays=()=>Array.from({length:7},(_,i)=>play(i+1,f.repo.state.due-1000-i*1000));const again=()=>{f.advance(3600000);f.serve([{plays:plays(),full:false}]);return f.service().sync();};
+ const images=async()=>{const v=await f.service().public('artist');return v.status==='ready'?v.graph.nodes.filter(n=>n.image).length:v.status;};
+ f.serve([{plays:Array.from({length:7},(_,i)=>play(i+1,T0-1000-i*1000)),full:false}]);
+ return {...f,asked,again,images};
+}
+it('asks for at most five artist photos per sync, most recently heard first, and never asks again while the answer is current',async()=>{
+ const f=await withPhotos();await f.service().sync();expect(f.asked).toEqual([2001,2002,2003,2004,2005].map(sid));expect(await f.images()).toBe(5);
+ expect(f.repo.state.stats).toMatchObject({plays:7,library:7,photos:{asked:5,found:5,waiting:2,failed:false}});
+ await f.again();expect(f.asked.slice(5)).toEqual([2006,2007].map(sid));expect(await f.images()).toBe(7);
+ // The same artists come back in later plays: their photos survive the rewrite and nothing is fetched.
+ await f.again();expect(f.asked).toHaveLength(7);expect(await f.images()).toBe(7);expect(f.repo.state.stats).toMatchObject({photos:{asked:0,found:0,waiting:0,failed:false}});
+});
+it('records an artist without images as answered and does not show or re-ask for it',async()=>{
+ const f=await withPhotos();f.provider.artist=async(_a:string,id:string)=>{f.asked.push(id);return {};};await f.service().sync();await f.again();await f.again();
+ expect(f.asked).toHaveLength(7);expect(await f.images()).toBe(0);expect((await f.service().public('artist')).status).toBe('ready');
+});
+it('serving the public view or reading stats never calls Spotify',async()=>{
+ const f=await withPhotos();await f.service().sync();const asked=f.asked.length,history=f.requests.length;
+ for(const view of ['artist','album','track'] as const)await f.service().public(view);await f.service().stats();expect([f.asked.length,f.requests.length]).toEqual([asked,history]);
+});
+it('a failed photo request keeps the synced history, stops that round, and waits longer after each failure',async()=>{
+ const f=await withPhotos();let fail=true;f.provider.artist=async(_a:string,id:string)=>{f.asked.push(id);if(fail&&f.asked.length>=3)throw new ProviderFailure('unavailable');return {url:photoUrl(id)};};
+ await f.service().sync();expect(f.asked).toHaveLength(3);expect(await f.images()).toBe(2);expect(await tracks(f)).toBe(7);expect(f.repo.state.status).toBe('ready');
+ expect(f.repo.state.stats).toMatchObject({plays:7,photos:{asked:3,found:2,failed:true}});expect(f.repo.state.photoRetry).toBe(T0+1000+3600000);
+ await f.again();expect(f.asked).toHaveLength(4);expect(f.repo.state.photoRetry).toBe(T0+1000+3600000+7200000); // second failure: two hours
+ await f.again();expect(f.asked).toHaveLength(4);expect(await tracks(f)).toBe(7); // still waiting: history syncs, no photo request
+ fail=false;await f.again();expect(f.asked).toHaveLength(9);expect(await f.images()).toBe(7);expect(f.repo.state.photoFails).toBeUndefined();
+});
+it('a rate-limited photo request delays the next sync until Retry-After without hiding the history just synced',async()=>{
+ const f=await withPhotos();f.provider.artist=async()=>{throw new ProviderFailure('rate_limited',false,T0+3*3600000);};
+ await f.service().sync();expect(f.repo.alarm).toBe(T0+3*3600000);expect(f.repo.state.status).toBe('ready');expect(await tracks(f)).toBe(7);
+ const history=f.requests.length;f.advance(3600000);await f.service().sync();expect(f.requests).toHaveLength(history);
+ f.provider.artist=async()=>{throw new ProviderFailure('rate_limited',true);};f.advance(2*3600000);f.serve([{plays:[],full:false}]);await f.service().sync();
+ // An uninterpretable limit on photos pauses photos for a long time; it does not erase the history.
+ expect(f.repo.state.status).toBe('ready');expect(f.repo.state.library).toBeDefined();expect(f.repo.state.photoRetry).toBe(T0+1000+3*3600000+30*DAY);
+});
+it('a photo answer arriving after disconnect or re-authorization is discarded',async()=>{
+ const f=await withPhotos();const gate=deferred<{url?:string}>();f.provider.artist=()=>gate.promise;
+ const sync=f.service().sync();await new Promise(r=>setTimeout(r,5));await f.service().disconnect();gate.resolve({url:photoUrl('x')});await sync;
+ expect(await f.service().public('artist')).toEqual({version:1,status:'disconnected'});expect(f.repo.state.library).toBeUndefined();expect(f.repo.state.stats).toBeUndefined();expect(JSON.stringify(f.repo.state)).not.toContain('i.scdn.co');
+ const g=await withPhotos();const gate2=deferred<{url?:string}>();g.provider.artist=()=>gate2.promise;
+ const sync2=g.service().sync();await new Promise(r=>setTimeout(r,5));await connect(g);
+ // The new connection syncs the same artists and learns they have no image before the old answer arrives.
+ g.provider.artist=async()=>({});g.serve([{plays:Array.from({length:7},(_,i)=>play(i+1,T0-1000-i*1000)),full:false}]);await g.service().sync();expect(Object.keys(g.repo.state.library!.artists)).toHaveLength(7);
+ gate2.resolve({url:photoUrl('y')});await sync2;expect(JSON.stringify(g.repo.state)).not.toContain('i.scdn.co');expect(await g.images()).toBe(0);
+});
+it('expired access during photos ends the round quietly and a later sync refreshes and continues',async()=>{
+ const f=await withPhotos();let expire=true;f.provider.artist=async(_a:string,id:string)=>{f.asked.push(id);if(expire)throw new ProviderFailure('access_expired');return {url:photoUrl(id)};};
+ await f.service().sync();expect(f.repo.state.status).toBe('ready');expect(f.repo.state.photoRetry).toBeUndefined();expect(f.repo.state.forceRefresh).toBe(true);
+ expire=false;await f.again();expect(f.repo.state.forceRefresh).toBeUndefined();expect(await f.images()).toBe(5);
+});
+it('re-asks after the refresh age and reads a library stored before photos existed',async()=>{
+ const f=await withPhotos();await f.service().sync();await f.again();expect(f.asked).toHaveLength(7);
+ f.advance(7*DAY);f.serve([{plays:Array.from({length:7},(_,i)=>play(i+1,f.repo.state.due+7*DAY-90000-i*1000)),full:false}]);await f.service().sync();expect(f.asked).toHaveLength(12);
+ const g=await withPhotos();g.provider.artist=async()=>({});await g.service().sync();for(const a of Object.values(g.repo.state.library!.artists))delete a.photo;delete g.repo.state.photoRetry;
+ expect((await g.service().public('artist')).status).toBe('ready');g.provider.artist=async(_a:string,id:string)=>{g.asked.push(id);return {url:photoUrl(id)};};await g.again();expect(g.asked).toHaveLength(5);expect(await g.images()).toBe(5);
 });

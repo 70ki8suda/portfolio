@@ -1,4 +1,4 @@
-import {projectPlays} from './model';
+import {projectPlays,readArtistPhoto} from './model';
 export type PlayPage=ReturnType<typeof projectPlays>;
 export interface Credentials {access:string;refresh:string;expires:number}
 export class ProviderFailure extends Error {
@@ -23,7 +23,7 @@ const scope='user-read-recently-played';
 const object=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 export class MusicProvider {
  constructor(private clientId:string,private fetcher:typeof fetch=fetch,private now=Date.now){}
- private async request(url:string,init:RequestInit,token=false){
+ private async request(url:string,init:RequestInit,token=false,missing=false){
   let result:{response:Response;data:unknown};try{result=await boundedJson(this.fetcher,url,init,token?16384:524288);}catch{throw new ProviderFailure('unavailable');}
   const {response,data}=result,body=object(data);
   if(token&&body.error==='invalid_grant')throw new ProviderFailure('reauthorize',true);
@@ -35,6 +35,7 @@ export class MusicProvider {
   }
   if(response.status===401)throw new ProviderFailure(token?'reauthorize':'access_expired',token);
   if(response.status===403)throw new ProviderFailure('unavailable',true);
+  if(missing&&response.status===404)return undefined;
   if(!response.ok)throw new ProviderFailure('unavailable',token&&response.status<500);
   return data;
  }
@@ -50,5 +51,11 @@ export class MusicProvider {
  async recent(access:string,before?:number):Promise<PlayPage>{
   const data=await this.request('https://api.spotify.com/v1/me/player/recently-played?limit=50'+(before===undefined?'':'&before='+before),{headers:{Authorization:'Bearer '+access}});
   try{return projectPlays(data);}catch{throw new ProviderFailure('unavailable');}
+ }
+ /** Whether one artist has an image, by Get Artist with the same token and scope. An unknown artist or one without images answers `{}`. */
+ async artist(access:string,id:string):Promise<{url?:string}>{
+  if(!/^[a-zA-Z0-9]{22}$/.test(id))throw Error('Invalid artist id');
+  const url=readArtistPhoto(await this.request('https://api.spotify.com/v1/artists/'+id,{headers:{Authorization:'Bearer '+access}},false,true),id);
+  return url?{url}:{};
  }
 }

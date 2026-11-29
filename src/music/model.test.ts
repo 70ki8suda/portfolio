@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DISPLAY_TRACKS, LIBRARY_TRACKS, emptyLibrary, mergeLibrary, projectLibrary, projectPlays, projectRecent, pruneLibrary, readMusic, readView } from './model';
+import { DISPLAY_TRACKS, LIBRARY_TRACKS, PHOTO_DAYS, PHOTO_REFRESH_DAYS, emptyLibrary, mergeLibrary, photoQueue, projectLibrary, projectPlays, projectRecent, pruneLibrary, readArtistPhoto, readMusic, readView } from './model';
 const id=(n:number)=>String(n).padStart(22,'0');
 const artist=(n=3)=>({id:id(n),name:'架空の演奏者'+n,external_urls:{spotify:'https://open.spotify.com/artist/'+id(n)}});
 const track=(n=1)=>({id:id(n),name:'合成テスト曲'+n,type:'track',explicit:false,artists:[artist()],external_urls:{spotify:'https://open.spotify.com/track/'+id(n)},album:{id:id(2),name:'合成アルバム',artists:[artist()],images:[{url:'https://i.scdn.co/image/abc',width:300,height:300}],external_urls:{spotify:'https://open.spotify.com/album/'+id(2)}}});
@@ -111,5 +111,45 @@ describe('music accumulation',()=>{
  });
  it('ignores plays dated in the future so a bad clock cannot pin an entry forever',()=>{
   const lib=mergeLibrary(emptyLibrary(),page([item(1,500,900,-30)]).plays,now);expect(lib).toEqual(emptyLibrary());
+ });
+ const photo='https://i.scdn.co/image/ab6761610000e5ebsyntheticphoto';
+ const imageOf=(lib:ReturnType<typeof emptyLibrary>,view:'artist'|'album'|'track',n:number,at=now)=>{const v=projectLibrary(lib,at,view);if(v.status!=='ready')throw Error(v.status);return v.graph.nodes.find(x=>x.id==='artist:'+id(n))?.image;};
+ it('shows an artist photo only from the stored Get Artist result, never the album cover, in every view',()=>{
+  // item() albums carry a cover; the artist must not borrow it.
+  const lib=mergeLibrary(emptyLibrary(),page([item(1,500,900,1),item(2,501,901,1)]).plays,now);
+  expect([imageOf(lib,'artist',900),imageOf(lib,'album',900),imageOf(lib,'track',900)]).toEqual([undefined,undefined,undefined]);
+  lib.artists['artist:'+id(900)].photo={url:photo,at:now};lib.artists['artist:'+id(901)].photo={at:now};
+  expect([imageOf(lib,'artist',900),imageOf(lib,'album',900),imageOf(lib,'track',900)]).toEqual([photo,photo,photo]);expect(imageOf(lib,'artist',901)).toBeUndefined();
+  const v=projectLibrary(lib,now,'artist');expect(readMusic(v)).toEqual(v);expect(JSON.stringify(v)).not.toMatch(/"photo"|"at"/);
+  expect(lib.artists['artist:'+id(900)].node.image).toBeUndefined();
+ });
+ it('keeps a stored photo when a later play rewrites the artist, and reads entries stored before photos existed',()=>{
+  const lib=mergeLibrary(emptyLibrary(),page([item(1,500,900,3)]).plays,now);expect(lib.artists['artist:'+id(900)]).toEqual({node:expect.anything()});
+  lib.artists['artist:'+id(900)].photo={url:photo,at:now-DAY};
+  mergeLibrary(lib,page([item(1,500,900,0),item(2,501,900,0)]).plays,now);expect(lib.artists['artist:'+id(900)].photo).toEqual({url:photo,at:now-DAY});expect(imageOf(lib,'artist',900)).toBe(photo);
+ });
+ it('stops showing and then deletes a photo that has not been confirmed within the photo lifetime',()=>{
+  const lib=mergeLibrary(emptyLibrary(),page([item(1,500,900,0)]).plays,now);lib.artists['artist:'+id(900)].photo={url:photo,at:now};
+  expect(imageOf(lib,'artist',900,now+PHOTO_DAYS*DAY)).toBe(photo);expect(imageOf(lib,'artist',900,now+PHOTO_DAYS*DAY+1)).toBeUndefined();
+  pruneLibrary(lib,now+PHOTO_DAYS*DAY);expect(lib.artists['artist:'+id(900)].photo).toBeDefined();
+  pruneLibrary(lib,now+PHOTO_DAYS*DAY+1);expect(lib.artists['artist:'+id(900)]).toEqual({node:expect.anything()});
+ });
+ it('queues unfetched artists by most recent play, then answers older than the refresh age, and nothing else',()=>{
+  const lib=mergeLibrary(emptyLibrary(),page([item(1,500,900,9),item(2,501,901,1),item(3,502,902,5),item(4,503,903,2),item(5,504,904,3)]).plays,now);
+  expect(photoQueue(lib,now,3)).toEqual([901,903,904].map(n=>'artist:'+id(n)));expect(photoQueue(lib,now,0)).toEqual([]);
+  lib.artists['artist:'+id(901)].photo={at:now};lib.artists['artist:'+id(903)].photo={url:photo,at:now-PHOTO_REFRESH_DAYS*DAY};
+  lib.artists['artist:'+id(904)].photo={at:now-PHOTO_REFRESH_DAYS*DAY-2};lib.artists['artist:'+id(902)].photo={url:photo,at:now-PHOTO_REFRESH_DAYS*DAY-1};
+  // 900 was never asked; 904 then 902 are past the refresh age (oldest answer first); 901 and 903 are still current.
+  expect(photoQueue(lib,now,5)).toEqual([900,904,902].map(n=>'artist:'+id(n)));
+ });
+ it('reads the widest Get Artist image for that artist and treats none, another artist or an unsafe URL as no photo',()=>{
+  const body=(images:unknown,n=900)=>({id:id(n),type:'artist',name:'架空',images,followers:{total:1},popularity:9});
+  expect(readArtistPhoto(body([{url:photo,width:640,height:640},{url:'https://i.scdn.co/image/small',width:160,height:160}]),id(900))).toBe(photo);
+  for(const v of [body([]),body(undefined),body([{url:'https://evil.test/a.jpg'}]),body([{url:photo}],901),{...body([{url:photo}]),type:'album'},null,[],'x'])expect(readArtistPhoto(v,id(900))).toBeUndefined();
+ });
+ it('public reader accepts an image on an artist only when it is a Spotify image URL',()=>{
+  const lib=mergeLibrary(emptyLibrary(),page([item(1,500,900,0)]).plays,now);const v=projectLibrary(lib,now,'artist');if(v.status!=='ready')throw Error();
+  expect(()=>readMusic({...v,graph:{...v.graph,nodes:v.graph.nodes.map(n=>({...n,image:photo}))}})).not.toThrow();
+  expect(()=>readMusic({...v,graph:{...v.graph,nodes:v.graph.nodes.map(n=>({...n,image:'https://evil.test/a.jpg'}))}})).toThrow();
  });
 });

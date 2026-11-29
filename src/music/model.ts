@@ -23,7 +23,8 @@ const record=(v:unknown):Record<string,unknown>=>{if(!v||typeof v!=='object'||Ar
 const text=(v:unknown)=>{if(typeof v!=='string'||!v.length||v.length>500)throw Error('Invalid music text');return v;};
 const identifier=(v:unknown)=>{if(typeof v!=='string'||!/^[a-zA-Z0-9]{22}$/.test(v))throw Error('Invalid music id');return v;};
 function spotifyUrl(v:unknown,kind:MusicKind,id:string){if(v!==`https://open.spotify.com/${kind}/${id}`)throw Error('Invalid Spotify URL');return v as string;}
-function imageUrl(v:unknown){if(typeof v!=='string'||!/^https:\/\/i\.scdn\.co\/image\/[a-zA-Z0-9]+$/.test(v)||v.length>300)throw Error('Invalid artwork URL');return v;}
+const isImageUrl=(v:unknown):v is string=>typeof v==='string'&&/^https:\/\/i\.scdn\.co\/image\/[a-zA-Z0-9]+$/.test(v)&&v.length<=300;
+function imageUrl(v:unknown){if(!isImageUrl(v))throw Error('Invalid artwork URL');return v;}
 function list(v:unknown,max:number){if(!Array.isArray(v)||v.length>max)throw Error('Invalid music list');return v;}
 function entity(v:unknown,kind:MusicKind):MusicNode {const o=record(v),id=identifier(o.id);return {id:kind+':'+id,kind,name:text(o.name),url:spotifyUrl(record(o.external_urls).spotify,kind,id)};}
 function only(o:Record<string,unknown>,keys:string[]){if(Object.keys(o).some(k=>!keys.includes(k)))throw Error('Unexpected public music field');}
@@ -84,7 +85,7 @@ export function readMusic(value:unknown):MusicResponse {
   if(!kinds.includes(n.kind as MusicKind)||typeof n.id!=='string')throw Error('Invalid node');
   const kind=n.kind as MusicKind,id=identifier(n.id.slice(kind.length+1));if(n.id!==kind+':'+id)throw Error('Invalid node id');
   const result:MusicNode={id:n.id,kind,name:text(n.name),url:spotifyUrl(n.url,kind,id)};
-  if(n.image!==undefined){if(kind==='artist')throw Error('Unexpected artist image');result.image=imageUrl(n.image);}
+  if(n.image!==undefined)result.image=imageUrl(n.image);
   if(kind==='track'){result.artists=list(n.artists,64).map(text);if(!result.artists.length||typeof n.explicit!=='boolean')throw Error('Invalid track');result.explicit=n.explicit;}
   else if(n.artists!==undefined||n.explicit!==undefined)throw Error('Unexpected attribution');
   return result;
@@ -116,7 +117,25 @@ export interface MusicLibrary {
  /** `performers` are the track's own credits; entries stored before it existed simply have none. */
  tracks:Record<string,{node:MusicNode;album:string;seen:number;performers?:string[]}>;
  albums:Record<string,{node:MusicNode;artists:string[]}>;
- artists:Record<string,{node:MusicNode}>;
+ /** `photo` is the answer of one Get Artist request: absent = never asked, no `url` = asked and the artist has no image. */
+ artists:Record<string,{node:MusicNode;photo?:ArtistPhoto}>;
+}
+export interface ArtistPhoto {url?:string;at:number}
+/** A photo is asked for again once its answer is this old, and is neither shown nor kept beyond PHOTO_DAYS. Site values, not Spotify's. */
+export const PHOTO_REFRESH_DAYS=7,PHOTO_DAYS=30;
+const photoFresh=(p:ArtistPhoto|undefined,now:number)=>!!p&&now-p.at<=PHOTO_DAYS*DAY;
+/** The artist's own image from a Get Artist response (widest first), or undefined for none, another artist or anything unexpected. */
+export function readArtistPhoto(input:unknown,id:string):string|undefined {
+ try{const o=record(input);if(o.type!=='artist'||o.id!==id)return undefined;const first=list(o.images,32)[0];return first===undefined?undefined:imageUrl(record(first).url);}catch{return undefined;}
+}
+/** Artists to ask about next: never asked first (most recently heard first), then answers past the refresh age (oldest first). */
+export function photoQueue(library:MusicLibrary,now:number,max:number):string[] {
+ const heard=new Map<string,number>();
+ for(const t of Object.values(library.tracks))for(const id of [...(library.albums[t.album]?.artists??[]),...(t.performers??[])])if(library.artists[id])heard.set(id,Math.max(heard.get(id)??0,t.seen));
+ const ids=[...heard.keys()],at=(id:string)=>library.artists[id].photo!.at;
+ const fresh=ids.filter(id=>!library.artists[id].photo).sort((a,b)=>heard.get(b)!-heard.get(a)!||(a<b?-1:1));
+ const stale=ids.filter(id=>library.artists[id].photo&&now-at(id)>PHOTO_REFRESH_DAYS*DAY).sort((a,b)=>at(a)-at(b)||(a<b?-1:1));
+ return [...fresh,...stale].slice(0,Math.max(0,max));
 }
 export interface MusicPlay {at:number;track:MusicNode;album:MusicNode;artists:MusicNode[];performers:MusicNode[]}
 export const emptyLibrary=():MusicLibrary=>({tracks:{},albums:{},artists:{}});
@@ -140,7 +159,8 @@ export function mergeLibrary(library:MusicLibrary,plays:MusicPlay[],now:number):
   const prev=library.tracks[p.track.id];if(prev&&prev.seen>p.at)continue;
   library.tracks[p.track.id]={node:p.track,album:p.album.id,seen:p.at,performers:p.performers.map(a=>a.id)};
   library.albums[p.album.id]={node:p.album,artists:p.artists.map(a=>a.id)};
-  for(const a of [...p.artists,...p.performers])library.artists[a.id]={node:a};
+  // The photo is a separate answer about the artist; a newer play replaces the name, not the photo.
+  for(const a of [...p.artists,...p.performers]){const photo=library.artists[a.id]?.photo;library.artists[a.id]=photo?{node:a,photo}:{node:a};}
  }
  return pruneLibrary(library,now);
 }
@@ -150,7 +170,7 @@ export function pruneLibrary(library:MusicLibrary,now:number):MusicLibrary {
  let keep=Object.entries(library.tracks).filter(([,t])=>t.seen>=now-RETENTION_DAYS*DAY&&library.albums[t.album]).sort((a,b)=>b[1].seen-a[1].seen||(a[0]<b[0]?-1:1)).slice(0,LIBRARY_TRACKS);
  for(;;){
   const tracks=Object.fromEntries(keep),albums:MusicLibrary['albums']={},artists:MusicLibrary['artists']={};
-  for(const [,t] of keep){const album=library.albums[t.album];albums[t.album]=album;for(const id of [...album.artists,...(t.performers??[])])if(library.artists[id])artists[id]=library.artists[id];}
+  for(const [,t] of keep){const album=library.albums[t.album];albums[t.album]=album;for(const id of [...album.artists,...(t.performers??[])])if(library.artists[id])artists[id]=library.artists[id].photo&&!photoFresh(library.artists[id].photo,now)?{node:library.artists[id].node}:library.artists[id];}
   // Stay far below the storage value limit even for unusually long credits: drop the oldest until it fits.
   if(keep.length>1&&JSON.stringify([tracks,albums,artists]).length>LIBRARY_BYTES){keep=keep.slice(0,Math.max(1,keep.length-8));continue;}
   library.tracks=tracks;library.albums=albums;library.artists=artists;return library;
@@ -165,10 +185,12 @@ export function projectLibrary(library:MusicLibrary,now:number,view:MusicView):M
  try{
   const nodes=new Map<string,MusicNode>(),edges=new Map<string,{source:string;target:string}>();
   const link=(source:string,target:string)=>edges.set(source+'>'+target,{source,target});
+  // The artist's image is only ever its own stored photo, while that answer is within its lifetime.
+  const shown=(id:string):MusicNode|undefined=>{const a=library.artists[id];if(!a)return undefined;const url=a.photo?.url;return photoFresh(a.photo,now)&&isImageUrl(url)?{...a.node,image:url}:a.node;};
   // Whole closures only: a track whose album or credits are missing is not part of any view.
   const recent=Object.values(library.tracks).filter(t=>t.seen>=now-RETENTION_DAYS*DAY).sort((a,b)=>b.seen-a.seen||(a.node.id<b.node.id?-1:1)).flatMap(t=>{
    const album=library.albums[t.album];if(!album)return [];
-   const credits=album.artists.map(id=>library.artists[id]?.node),performers=(t.performers??[]).map(id=>library.artists[id]?.node);
+   const credits=album.artists.map(shown),performers=(t.performers??[]).map(shown);
    if(!credits.length||[...credits,...performers].some(a=>!a))return [];
    return [{track:t.node,album:album.node,credits:credits as MusicNode[],performers:performers as MusicNode[]}];
   });

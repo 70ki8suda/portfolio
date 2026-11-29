@@ -1,4 +1,4 @@
-import {emptyLibrary,mergeLibrary,projectLibrary,pruneLibrary,readMusic,type MusicLibrary,type MusicPlay,type MusicView,type MusicResponse,type MusicStatus} from './model';
+import {emptyLibrary,mergeLibrary,photoQueue,projectLibrary,pruneLibrary,readMusic,type ArtistPhoto,type MusicLibrary,type MusicPlay,type MusicView,type MusicResponse,type MusicStatus} from './model';
 import {ProviderFailure,type Credentials,type PlayPage} from './provider.server';
 import {randomToken,seal,sha256,unseal,type Sealed} from './security.server';
 export interface MusicState {
@@ -10,16 +10,21 @@ export interface MusicState {
  backfilled?:boolean|number;
  /** Counts of the last successful sync only: no titles, IDs or times. Owner-facing diagnostics. */
  stats?:SyncStats;
+ /** Artist photos are not asked for before `photoRetry`; `photoFails` counts consecutive failed rounds. Neither is personal; both outlive a reconnect. */
+ photoRetry?:number;photoFails?:number;
  pending?:{attempt:string;stateHash:string;browserHash:string;owner:string;expires:number;verifier:Sealed};
 }
-/** `day`/`week`: how many of the returned plays fall within the last 24 hours / 7 days. */
-export interface SyncStats {requests:number;items:number[];plays:number;distinct:number;fresh:number;library:number;day:number;week:number;deep:boolean;olderCursor:boolean}
+/** `day`/`week`: how many of the returned plays fall within the last 24 hours / 7 days. `photos`: artist-photo requests of that sync. */
+export interface SyncStats {requests:number;items:number[];plays:number;distinct:number;fresh:number;library:number;day:number;week:number;deep:boolean;olderCursor:boolean;photos?:{asked:number;found:number;waiting:number;failed:boolean}}
 export const initialState=():MusicState=>({epoch:0,credentialVersion:0,enabled:false,status:'disconnected',due:0,cooldown:0});
 /** Adapter must atomically write state AND the min(pending expiry, enabled due) alarm. No network inside mutate. */
 export interface Repository {read():Promise<MusicState>;mutate<T>(fn:(s:MusicState)=>T):Promise<T>}
-interface Provider {exchange(code:string,verifier:string,uri:string):Promise<Credentials>;refresh(refresh:string):Promise<Credentials>;recent(access:string,before?:number):Promise<PlayPage>}
+interface Provider {exchange(code:string,verifier:string,uri:string):Promise<Credentials>;refresh(refresh:string):Promise<Credentials>;recent(access:string,before?:number):Promise<PlayPage>;artist(access:string,id:string):Promise<{url?:string}>}
 /** Bounded paging: at most this many recently-played requests per hourly sync. */
 export const SYNC_PAGES=4;
+/** At most this many Get Artist requests per hourly sync; an uninterpretable refusal pauses photos this long. */
+export const PHOTO_BATCH=5;
+const PHOTO_HOLD=30*86400000;
 /** Bump to make each connection repeat the one-time bounded read of older pages. */
 const BACKFILL=2;
 const clear=(s:MusicState)=>{delete s.credentials;delete s.snapshot;delete s.received;delete s.library;delete s.cursor;delete s.backfilled;delete s.stats;delete s.reservation;delete s.forceRefresh;s.enabled=false;};
@@ -95,14 +100,15 @@ export class MusicService {
     const before=page.before;page=await this.provider.recent(credentials.access,before);
     if(page.before!==undefined&&page.before>=before){plays.push(...page.plays);items.push(page.items);break;}
    }
-   let stats:SyncStats|undefined;
+   let stats:SyncStats|undefined,queue:string[]=[];
    await this.repo.mutate(s=>{
     if(!current(s))return;delete s.reservation;delete s.snapshot;const now=this.now();
     s.library=mergeLibrary(s.library??emptyLibrary(),plays,now);const newest=Math.max(-Infinity,...plays.map(p=>p.at).filter(at=>at<=now+86400000));if(Number.isFinite(newest))s.cursor=Math.max(s.cursor??0,newest);
     s.status=Object.keys(s.library.tracks).length?'ready':'empty';s.received=now;s.backfilled=BACKFILL;
     stats=s.stats={requests:items.length,items,plays:plays.length,distinct:new Set(plays.map(p=>p.track.id)).size,fresh:job.cursor===undefined?plays.length:plays.filter(p=>p.at>job.cursor!).length,library:Object.keys(s.library.tracks).length,day:plays.filter(p=>p.at>now-86400000).length,week:plays.filter(p=>p.at>now-604800000).length,deep:job.deep,olderCursor:page.before!==undefined};
+    if(now>=(s.photoRetry??0))queue=photoQueue(s.library,now,PHOTO_BATCH);
    });
-   if(stats)this.log(stats);
+   if(stats)this.log(await this.photos(job,credentials.access,queue)??stats);
   }catch(error){
    const failure=error instanceof ProviderFailure?error:new ProviderFailure('unavailable');
    await this.repo.mutate(s=>{
@@ -118,5 +124,32 @@ export class MusicService {
     }else if(failure.stop)clear(s);
    });
   }
+ }
+ /**
+  * After the history is stored: ask Get Artist about a few artists. Nothing here can fail the sync; a failure ends the
+  * round and sets when photos may be tried again. Answers are written only to the connection they were asked for.
+  */
+ private async photos(job:{epoch:number;version:number},access:string,queue:string[]):Promise<SyncStats|undefined>{
+  const answers:Record<string,ArtistPhoto>={};let failure:ProviderFailure|undefined,asked=0;
+  for(const id of queue){
+   asked++;
+   try{const r=await this.provider.artist(access,id.slice('artist:'.length));answers[id]=r.url?{url:r.url,at:this.now()}:{at:this.now()};}
+   catch(error){failure=error instanceof ProviderFailure?error:new ProviderFailure('unavailable');break;}
+  }
+  return this.repo.mutate(s=>{
+   if(!s.enabled||s.epoch!==job.epoch||s.credentialVersion!==job.version||!s.library||!s.stats)return undefined;
+   const now=this.now();
+   // An artist pruned meanwhile is not brought back by its answer.
+   for(const [id,photo] of Object.entries(answers))if(s.library.artists[id])s.library.artists[id].photo=photo;
+   if(failure?.kind==='access_expired')s.forceRefresh=true;
+   else if(failure?.kind==='rate_limited'&&!failure.stop){
+    // Retry-After binds the whole app, so the next history sync waits for it too.
+    s.photoRetry=failure.retryAt??now+3600000;s.cooldown=Math.max(s.cooldown,s.photoRetry);s.due=Math.max(s.due,s.cooldown);
+   }else if(failure?.stop)s.photoRetry=now+PHOTO_HOLD;
+   else if(failure){const fails=s.photoFails??0;s.photoRetry=now+Math.min(86400000,3600000*2**fails);s.photoFails=fails+1;}
+   else if(asked){delete s.photoRetry;delete s.photoFails;}
+   s.stats.photos={asked,found:Object.values(answers).filter(a=>a.url).length,waiting:photoQueue(s.library,now,Infinity).length,failed:!!failure};
+   return s.stats;
+  });
  }
 }

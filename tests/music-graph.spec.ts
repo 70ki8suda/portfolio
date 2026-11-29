@@ -89,3 +89,24 @@ test('granularity switches between artists, albums and tracks; artists are the d
  await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'音楽グラフを操作',exact:true})).toBeFocused();
  for(const view of ['artist','album','track']){await group.getByRole('button').nth(['artist','album','track'].indexOf(view)).click();await expect(count).toHaveAttribute('data-shown',/\d+/);await expect(map).toHaveAttribute('data-ready','true',{timeout:30000});await page.waitForTimeout(600);await map.scrollIntoViewIfNeeded();await page.screenshot({path:`/tmp/spotify-music-graph/view-${view}.png`});}
 });
+
+test('artist popup shows the artist photo whole with a link to the artist, and falls back to the plain popup when there is none or it fails',async({browser})=>{
+ const c=await browser.newContext({viewport:{width:390,height:844},extraHTTPHeaders:{'X-Site-QA':'1'},reducedMotion:'reduce'}),p=await c.newPage();const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
+ // Synthetic 300x200 picture for the one fixture artist that has a photo; the second fixture photo never loads.
+ await p.route('https://i.scdn.co/image/**',r=>r.request().url().endsWith('syntheticwide')?r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#87619a"/><circle cx="150" cy="100" r="60" fill="#f7f5ee"/></svg>'}):r.abort());
+ try{
+  await p.goto('/knowdes?media=music');await expect(p.getByTestId('music-graph')).toHaveAttribute('data-ready','true');
+  const dialog=p.getByRole('dialog',{name:'音楽の詳細'}),pick=async(n:number)=>{await p.keyboard.press('Escape');await expect(dialog).toHaveCount(0);if(!await p.getByRole('button',{name:`架空の演奏者 ${n}`,exact:true}).count())await p.getByRole('button',{name:'アーティストから選ぶ',exact:true}).click();await p.getByRole('button',{name:`架空の演奏者 ${n}`,exact:true}).click();await expect(dialog.getByRole('heading',{name:`架空の演奏者 ${n}`})).toBeVisible();};
+  await pick(1);const photo=dialog.getByRole('img',{name:'架空の演奏者 1のアーティスト画像'});await expect(photo).toBeVisible();
+  await expect.poll(()=>photo.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBe(300);
+  const shape=await photo.evaluate((i:HTMLImageElement)=>{const r=i.getBoundingClientRect(),s=i.closest('.music-sheet')!.getBoundingClientRect();return {ratio:r.width/r.height,inside:r.left>=s.left&&r.right<=s.right,fit:getComputedStyle(i).objectFit,href:i.closest('a')?.getAttribute('href')};});
+  expect(shape.ratio).toBeCloseTo(1.5,1);expect(shape.inside).toBe(true);expect(shape.href).toMatch(/^https:\/\/open\.spotify\.com\/artist\/0{19}301$/);
+  await expect(dialog.getByRole('link',{name:'Spotifyでアーティストを開く'})).toBeVisible();await p.screenshot({path:'/tmp/spotify-music-graph/artist-photo-390.png'});
+  // A photo that fails to load leaves the popup as it was before photos existed.
+  await pick(2);await expect(dialog.getByRole('img')).toHaveCount(0);await expect(dialog.getByRole('link',{name:'Spotifyでアーティストを開く'})).toBeVisible();
+  await pick(3);await expect(dialog.getByRole('img')).toHaveCount(0);
+  // Choosing the first artist again shows its photo again.
+  await pick(1);await expect(dialog.getByRole('img',{name:'架空の演奏者 1のアーティスト画像'})).toBeVisible();
+  expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
+ }finally{await c.close();}
+});

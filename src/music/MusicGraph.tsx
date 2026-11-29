@@ -10,6 +10,12 @@ const messages={loading:'音楽を読み込んでいます…',unconfigured:'音
 const preview=import.meta.env.DEV&&process.env.MUSIC_GRAPH_PREVIEW==='1';
 const tone={track:'#247e7a',album:'#b17b3b',artist:'#87619a'};
 const kindLabel={track:'曲',album:'アルバム',artist:'アーティスト'};
+/** The artist's own Spotify image, whole, linking to the artist. Without one, or when it fails to load, the popup shows nothing in its place. */
+function ArtistPhoto({node}:{node:MusicNode}){
+ const [failed,setFailed]=useState(false);
+ if(!node.image||failed)return null;
+ return <a className="music-photo" href={node.url} aria-label={`Spotifyで${node.name}を見る`}><img src={node.image} alt={`${node.name}のアーティスト画像`} decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/></a>;
+}
 const lineNote={artist:'線は、同じ曲かアルバムに一緒にクレジットされたアーティスト同士です。線のないアーティストもいます。',album:'線は、アルバムと、そのクレジットにあるアーティストです。',track:'線は、曲の収録アルバムと、クレジットにあるアーティストです。'};
 const GOLDEN=Math.PI*(3-Math.sqrt(5));
 /** Artists only: co-credited groups sit together as rings, everyone else stands alone. Nothing is pulled together without a credit. */
@@ -107,6 +113,6 @@ function MusicCanvas({data,view:kind,active,setActive,home}:{data:Data;view:Musi
   {!active?<div {...stylex.props(graph.activation)}><button ref={enter} type="button" {...stylex.props(graph.glass,graph.control)} onClick={()=>setActive(true)}>音楽グラフを操作</button></div>
    :<button data-label-obstacle="" type="button" {...stylex.props(graph.glass,graph.control,graph.leaveEmbedded)} onClick={leave}>ページ操作へ</button>}
  </div>
- {selected&&<aside className="music-sheet" role="dialog" aria-modal="false" aria-label="音楽の詳細"><button ref={close} className="music-close" aria-label="音楽の詳細を閉じる" onClick={dismiss}>×</button><p>{kindLabel[selected.kind]}</p><h2>{selected.name}</h2>{selected.explicit&&<span aria-label="Explicit content">E</span>}{selected.artists&&<p>{selected.artists.join(' / ')}</p>}{selected.image&&<a href={selected.kind==='album'?selected.url:data.nodes.find(n=>n.id===data.edges.find(e=>e.source===selected.id&&e.target.startsWith('album:'))?.target)?.url} aria-label="Spotifyでアルバムを見る"><img src={selected.image} width="220" height="220" alt={`${selected.name}のジャケット`}/></a>}<p><a href={selected.url}>Spotifyで{kindLabel[selected.kind]}を開く</a></p><ul>{data.edges.filter(e=>e.source===selected.id||e.target===selected.id).map(e=>data.nodes.find(n=>n.id===(e.source===selected.id?e.target:e.source))!).map(n=><li key={n.id}><button onClick={()=>setSelected(n)}>{kindLabel[n.kind]}: {n.name}</button></li>)}</ul></aside>}
+ {selected&&<aside className="music-sheet" role="dialog" aria-modal="false" aria-label="音楽の詳細"><button ref={close} className="music-close" aria-label="音楽の詳細を閉じる" onClick={dismiss}>×</button><p>{kindLabel[selected.kind]}</p><h2>{selected.name}</h2>{selected.explicit&&<span aria-label="Explicit content">E</span>}{selected.artists&&<p>{selected.artists.join(' / ')}</p>}{selected.kind==='artist'&&<ArtistPhoto key={selected.id} node={selected}/>}{selected.image&&selected.kind!=='artist'&&<a href={selected.kind==='album'?selected.url:data.nodes.find(n=>n.id===data.edges.find(e=>e.source===selected.id&&e.target.startsWith('album:'))?.target)?.url} aria-label="Spotifyでアルバムを見る"><img src={selected.image} width="220" height="220" alt={`${selected.name}のジャケット`}/></a>}<p><a href={selected.url}>Spotifyで{kindLabel[selected.kind]}を開く</a></p><ul>{data.edges.filter(e=>e.source===selected.id||e.target===selected.id).map(e=>data.nodes.find(n=>n.id===(e.source===selected.id?e.target:e.source))!).map(n=><li key={n.id}><button onClick={()=>setSelected(n)}>{kindLabel[n.kind]}: {n.name}</button></li>)}</ul></aside>}
  </>;
 }

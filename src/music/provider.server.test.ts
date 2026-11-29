@@ -47,3 +47,16 @@ it('never asks the runtime for redirect:error, which Workers rejects, and fails 
  const ok=await boundedJson(workerLike(()=>new Response('{"keys":[]}')),'https://example.test/certs');expect(ok.response.ok).toBe(true);expect(ok.data).toEqual({keys:[]});
  const moved=await boundedJson(workerLike(()=>new Response(null,{status:302,headers:{Location:'https://elsewhere.test/'}})),'https://example.test/certs');expect(moved.response.ok).toBe(false);expect(moved.data).toBeUndefined();
 });
+
+it('asks Get Artist for exactly one artist with the existing token and answers only whether there is a photo',async()=>{
+ const aid='0'.repeat(21)+'7',photo='https://i.scdn.co/image/ab6761610000e5ebsyntheticphoto';const calls:{url:string;auth:string|null;method:string}[]=[];let reply=()=>new Response(JSON.stringify({id:aid,type:'artist',name:'架空',images:[{url:photo,width:640,height:640}]}));
+ const p=new MusicProvider('client',async(u,init)=>{calls.push({url:String(u),auth:new Headers(init?.headers).get('Authorization'),method:init?.method??'GET'});return reply();},()=>1000);
+ expect(await p.artist('access',aid)).toEqual({url:photo});expect(calls).toEqual([{url:'https://api.spotify.com/v1/artists/'+aid,auth:'Bearer access',method:'GET'}]);
+ reply=()=>new Response(JSON.stringify({id:aid,type:'artist',name:'架空',images:[]}));expect(await p.artist('access',aid)).toEqual({});
+ reply=()=>new Response('{}',{status:404});expect(await p.artist('access',aid)).toEqual({});
+ reply=()=>new Response('<html>',{status:200});await expect(p.artist('access',aid)).rejects.toMatchObject({kind:'unavailable'});
+ reply=()=>new Response('{}',{status:429,headers:{'Retry-After':'7200'}});await expect(p.artist('access',aid)).rejects.toMatchObject({kind:'rate_limited',retryAt:7201000,stop:false});
+ reply=()=>new Response('',{status:401});await expect(p.artist('access',aid)).rejects.toMatchObject({kind:'access_expired'});
+ reply=()=>new Response('',{status:500});await expect(p.artist('access',aid)).rejects.toMatchObject({kind:'unavailable',stop:false});
+ const before=calls.length;await expect(p.artist('access','../me')).rejects.toThrow();await expect(p.artist('access','artist:'+aid)).rejects.toThrow();expect(calls).toHaveLength(before);
+});
