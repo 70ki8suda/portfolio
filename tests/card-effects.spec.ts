@@ -93,3 +93,26 @@ test('the home card links lead to the card pages and back, each paired with its 
   // A direct visit works without having come from the home page.
   await page.goto('/life-cards/'); await expect(page.locator('#card-front .tarot')).toBeVisible();
 });
+
+// Choosing the last card of a list far down the page must land at the top of the page, on that card.
+for (const path of ['/dream-cards/', '/life-cards/'])
+  for (const mode of ['morph', 'no-view-transition', 'reduced'] as const)
+    for (const width of [390, 1280])
+      test(`${path}: the last card chosen from the list opens at the top of the page (${mode}, ${width})`, async ({ browser }) => {
+        const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 800 }, hasTouch: width === 390, isMobile: width === 390, reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference' }), page = await context.newPage();
+        if (mode === 'no-view-transition') await page.addInitScript(() => { delete (Document.prototype as { startViewTransition?: unknown }).startViewTransition; });
+        await page.goto(path);
+        await page.locator('[data-view=all]').click();
+        const last = page.locator('.mini').last(), label = (await last.getAttribute('aria-label'))!.replace(/を読む$/, '');
+        await last.scrollIntoViewIfNeeded();
+        expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200);
+        width === 390 ? await last.tap() : await last.click();
+        await expect(page.locator('#card-front .tarot')).toBeVisible();
+        await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+        // It stays there once any transition has finished, and the reader shows the chosen card.
+        await page.waitForTimeout(900); expect(await page.evaluate(() => scrollY)).toBe(0);
+        const total = await page.locator('.mini').count();
+        await expect(page.locator('#counter')).toHaveText(new RegExp(`/ ${total}$`));
+        await expect(page.locator('#card-detail')).toContainText(label.slice(0, 6));
+        await context.close();
+      });

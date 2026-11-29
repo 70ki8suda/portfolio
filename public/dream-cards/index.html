@@ -32,7 +32,7 @@ function render(i){selected=i;const c=cards[i];document.getElementById('card-fro
 function open(i){render(i);show('reading');document.getElementById('status').textContent=cards[i].label+'のカードを開きました';document.getElementById('card-detail').focus();}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));document.getElementById('dream').onclick=()=>open(0);
 document.getElementById('draw').onclick=()=>{const pool=cards.map((_,i)=>i).filter(i=>i>0&&i!==selected&&i!==lastDraw);const i=pool[Math.floor(Math.random()*pool.length)];lastDraw=i;open(i)};
-document.getElementById('grid').innerHTML=cards.map((c,i)=>'<button type="button" class="mini" data-card="'+i+'" aria-label="'+e(c.title)+'を読む"><span aria-hidden="true">'+front(i)+'</span><span class="caption">'+e(c.title)+'</span></button>').join('');document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>open(Number(b.dataset.card)));
+document.getElementById('grid').innerHTML=cards.map((c,i)=>'<button type="button" class="mini" data-card="'+i+'" aria-label="'+e(c.title)+'を読む"><span aria-hidden="true">'+front(i)+'</span><span class="caption">'+e(c.title)+'</span></button>').join('');document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{open(Number(b.dataset.card));window.scrollTo({top:0,behavior:'instant'})});
 document.getElementById('roadmap').innerHTML=data.roadmap.map(p=>'<article class="phase"><h3>'+e(p.date)+'</h3><p class="label">日付は仮案</p><p>'+e(p.body)+'</p></article>').join('');document.getElementById('usage').innerHTML='<h2>日々の使い方</h2>'+data.usage.map(t=>'<p>'+e(t)+'</p>').join('');render(0);
 })();
 </script><script type="module" src="/fx/cards.js"></script></body></html>
