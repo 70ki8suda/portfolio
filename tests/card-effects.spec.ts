@@ -116,3 +116,46 @@ for (const path of ['/dream-cards/', '/life-cards/'])
         await expect(page.locator('#card-detail')).toContainText(label.slice(0, 6));
         await context.close();
       });
+
+// Every way of opening a card ends at the top of the page, with or without motion.
+const openers: { path: string; name: string; control: string; prepare?: string }[] = [
+  { path: '/dream-cards/', name: 'draw', control: '#draw' },
+  { path: '/dream-cards/', name: 'next', control: '#next' },
+  { path: '/dream-cards/', name: 'previous', control: '#previous' },
+  { path: '/dream-cards/', name: 'read the dream', control: '#dream', prepare: '#next' },
+  { path: '/life-cards/', name: 'draw', control: '#draw' },
+  { path: '/life-cards/', name: 'next', control: '#next' },
+  { path: '/life-cards/', name: 'previous', control: '#previous' },
+  { path: '/life-cards/', name: 'path choice', control: '#year .choice button >> nth=1', prepare: '[data-view=year]' },
+];
+for (const { path, name, control, prepare } of openers)
+  for (const reduced of [false, true])
+    for (const width of [390, 1280])
+      test(`${path}: "${name}" opens the card at the top of the page (${reduced ? 'reduced' : 'motion'}, ${width})`, async ({ browser }) => {
+        const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 600 }, hasTouch: width === 390, isMobile: width === 390, reducedMotion: reduced ? 'reduce' : 'no-preference' }), page = await context.newPage();
+        await page.goto(path);
+        // A first visit is left where the browser put it.
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+        if (prepare) { await page.locator(prepare).click(); await page.waitForTimeout(700); }
+        const button = page.locator(control), shownBefore = await page.locator('#counter').textContent();
+        // Put the control somewhere down the page: at the bottom edge of the screen if it is far down, else scrolled a little.
+        await button.evaluate(el => { el.scrollIntoView({ block: 'end', behavior: 'instant' }); if (scrollY === 0) scrollTo({ top: Math.max(40, el.getBoundingClientRect().top - 80), behavior: 'instant' }); });
+        const before = await page.evaluate(() => scrollY); expect(before).toBeGreaterThan(0);
+        await expect(button).toBeInViewport();
+        width === 390 ? await button.tap() : await button.click();
+        await expect(page.locator('#reading')).toBeVisible();
+        if (name !== 'path choice') await expect(page.locator('#counter')).not.toHaveText(shownBefore!);
+        await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+        await page.waitForTimeout(900); expect(await page.evaluate(() => scrollY)).toBe(0);
+        await context.close();
+      });
+
+test('revisiting a card page is not scrolled by the page itself', async ({ page }) => {
+  for (const path of ['/dream-cards/', '/life-cards/']) {
+    const moved: number[] = [];
+    await page.exposeFunction(`noteScroll${path.length}`, (y: number) => moved.push(y)).catch(() => undefined);
+    await page.addInitScript(name => { const real = window.scrollTo; window.scrollTo = function (...a: unknown[]) { (window as unknown as Record<string, (y: number) => void>)[name]?.(1); return (real as (...x: unknown[]) => void).apply(window, a); } as typeof window.scrollTo; }, `noteScroll${path.length}`);
+    await page.goto(path); await page.waitForTimeout(400);
+    expect(moved).toEqual([]);
+  }
+});
