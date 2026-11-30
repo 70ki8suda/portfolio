@@ -112,6 +112,8 @@ export const prose = stylex.create({
     textDecorationColor: { default: 'rgba(54, 107, 135, 0.45)', ':hover': 'currentColor' },
   },
   strong: { fontWeight: 600 },
+  // Permanent author emphasis; reader annotation highlights are drawn separately.
+  mark: { backgroundImage: 'linear-gradient(transparent 55%, rgba(236, 200, 92, 0.5) 55%)', backgroundColor: 'transparent', color: 'inherit', paddingInline: '0.08em', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' },
   blockquote: { marginInline: 0, marginTop: 0, marginBottom: '1.6em', paddingBlock: '0.2em', paddingLeft: '1.2em', borderLeftWidth: 2, borderLeftStyle: 'solid', borderLeftColor: color.amber, color: color.textMuted },
   inlineCode: { fontFamily: type.mono, fontSize: '0.86em', paddingBlock: '0.12em', paddingInline: '0.36em', borderRadius: 2, backgroundColor: color.cyanSoft, color: color.text },
   pre: {

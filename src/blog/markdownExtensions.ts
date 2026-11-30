@@ -9,7 +9,7 @@ export function parseMarkdownVideo(value: string): PostVideo | undefined {
   return { youtubeId: lines[0], title: lines[1] };
 }
 
-/** Adds explicit chapter anchors and validated inline players without enabling raw HTML. */
+/** Adds explicit chapter anchors, validated inline players and the author marker without enabling raw HTML. */
 export function remarkArticleExtensions() {
   return (tree: Root) => {
     const ids = new Set<string>();

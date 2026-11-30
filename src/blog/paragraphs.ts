@@ -20,8 +20,36 @@ export interface ExtractedParagraph {
   order: number;
   links: string[];
 }
+const AUTHOR_MARK = /(?<!=)==(?![=\s])([^=\n]+?)(?<!\s)==(?!=)/g;
+/**
+ * `==text==` in prose is the author's permanent marker. It becomes a node rendered as <mark>, so the
+ * `==` never reaches paragraph text, anchors, annotations or indexes. Code, URLs and headings are left alone.
+ */
+export function applyAuthorMarkers(tree: Root) {
+  function visit(parent: { children: RootContent[] }) {
+    parent.children = parent.children.flatMap((node): RootContent[] => {
+      if (node.type === 'heading') return [node];
+      if (node.type !== 'text') {
+        if ('children' in node) visit(node as { children: RootContent[] });
+        return [node];
+      }
+      const parts: RootContent[] = [];
+      let last = 0;
+      for (const match of node.value.matchAll(AUTHOR_MARK)) {
+        if (match.index > last) parts.push({ type: 'text', value: node.value.slice(last, match.index) });
+        parts.push({ type: 'authorMark', children: [{ type: 'text', value: match[1] }], data: { hName: 'mark' } } as unknown as RootContent);
+        last = match.index + match[0].length;
+      }
+      if (!parts.length) return [node];
+      if (last < node.value.length) parts.push({ type: 'text', value: node.value.slice(last) });
+      return parts;
+    });
+  }
+  visit(tree);
+}
 /** Same AST walk is used by the renderer and the offline extractor. Lists/tables are not prose paragraphs. */
 export function extractParagraphs(tree: Root, annotate = false): ExtractedParagraph[] {
+  applyAuthorMarkers(tree);
   const result: ExtractedParagraph[] = [];
   const occurrences = new Map<string, number>();
   const identities = new Map<string, string>();

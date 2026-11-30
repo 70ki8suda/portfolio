@@ -5,6 +5,10 @@ import { describe, it, expect } from 'vitest';
 import { markdownOptions } from './markdownOptions';
 import { parseMarkdownVideo } from './markdownExtensions';
 import { legacyGarysChapter } from './legacyPosts';
+import { extractParagraphs } from './paragraphs';
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkGfm from 'remark-gfm';
 
 const render = (source: string) => renderToStaticMarkup(createElement(ReactMarkdown, markdownOptions, source));
 
@@ -42,6 +46,25 @@ describe('long-form Markdown', () => {
     expect(html).not.toContain('href="javascript:');
     expect(html).not.toContain('data-youtube-id');
     expect(html).toContain('<pre>');
+  });
+  it('renders only the explicit ==author marker== as <mark>, leaving standard emphasis, code and HTML rules alone', () => {
+    const html = render('彼は、==相手が大切にするなら、目的になりうる==と答えました。***太字斜体***と**太字**と*斜体*、`a==b==c` はそのまま。<mark>raw</mark>');
+    expect(html).toContain('彼は、<mark>相手が大切にするなら、目的になりうる</mark>と答えました。');
+    expect(html.match(/<mark>/g)).toHaveLength(1);
+    expect(html).toContain('<em><strong>太字斜体</strong></em>');
+    expect(html).toContain('<strong>太字</strong>');
+    expect(html).toContain('<em>斜体</em>');
+    expect(html).toContain('<code>a==b==c</code>');
+    expect(render('a == b と c == d、====、== 空白 ==')).not.toContain('<mark>');
+    expect(render('```\n==x==\n```')).toContain('==x==');
+  });
+  it('keeps the marker out of paragraph text and anchors so annotations match the rendered text', () => {
+    const parse = (source: string) => extractParagraphs(unified().use(remarkParse).use(remarkGfm).parse(source));
+    const [marked] = parse('彼は、==目的になりうる==と答えました。');
+    const [plain] = parse('彼は、目的になりうると答えました。');
+    expect(marked.text).toBe('彼は、目的になりうると答えました。');
+    expect(marked.anchor).toBe(plain.anchor);
+    expect(render('彼は、==目的になりうる==と答えました。')).toContain(`id="${plain.anchor}"`);
   });
   it('only redirects exact legacy slugs', () => {
     expect(legacyGarysChapter('garys-understand-economy-1-what-is-wealth')).toBe('wealth');

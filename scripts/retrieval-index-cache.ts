@@ -2,6 +2,7 @@ import {retrievalHash,indexReviewTarget,requireReview,validateIndex,type Retriev
 import {unified} from 'unified';
 import remarkParse from 'remark-parse';
 import {toString} from 'mdast-util-to-string';
+import {applyAuthorMarkers} from '../src/blog/paragraphs';
 import packageLock from '../package-lock.json';
 
 // Conservatively bind the full resolved lock so transitive AST parser updates cannot
@@ -19,7 +20,7 @@ export type IndexWork={kind:'index'|'index-review'|'coverage'|'impact'|'reuse';r
 /** Return entire raw sections, including descendants, tables, code and excluded prose. */
 export function sectionDependencies(body:string,sections:string[]):{key:string;text:string}[] {
   if(!sections.length || new Set(sections).size!==sections.length)throw new Error('Empty or duplicate dependency selection');
-  const tree=unified().use(remarkParse).parse(body);
+  const tree=unified().use(remarkParse).parse(body);applyAuthorMarkers(tree);
   const stack:{depth:number;text:string}[]=[], headings:{key:string;depth:number;start:number}[]=[];
   for(const node of tree.children)if(node.type==='heading') {
     const start=node.position?.start.offset;if(start===undefined)throw new Error('Heading offset missing');

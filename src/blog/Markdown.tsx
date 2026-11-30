@@ -38,6 +38,7 @@ const components: Components = {
   li: ({ node: _node, className: _className, ...props }) => <li {...props} {...stylex.props(prose.listItem)} />,
   input: ({ node: _node, ...props }) => <input {...props} {...stylex.props(prose.checkbox)} />,
   strong: ({ node: _node, ...props }) => <strong {...props} {...stylex.props(prose.strong)} />,
+  mark: ({ node: _node, ...props }) => <mark {...props} {...stylex.props(prose.mark)} />,
   blockquote: ({ node: _node, ...props }) => <blockquote {...props} {...stylex.props(prose.blockquote)} />,
   hr: ({ node: _node, ...props }) => <hr {...props} {...stylex.props(prose.rule)} />,
   img: ({ node: _node, alt, width, height, ...props }) => <img alt={alt ?? ''} width={width} height={height} loading="lazy" decoding="async" {...props} {...stylex.props(prose.figureImage)} style={width && height ? { aspectRatio: `${width} / ${height}` } : undefined} />,
