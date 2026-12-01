@@ -23,6 +23,7 @@ description: CodexからOrca経由でNeon・Fable・Opus・GPT Solを仕事の�
 まず `orca-cli` スキルと、そのCLIの `skills get orca-cli` を読む。`agent installed` はCLIの有無でありモデル利用権限の証明ではない。既存の担当は `agent list`、必要なterminal画面でモデルを確認して再利用する。別タスク実行中のモデル設定を切り替えない。
 
 - Neonはこの環境ではOrcaの `antigravity` エージェントで稼働実績あり。起動画面のGemini Neonを確認する。
+- Neonの推論レベルは基本「軽め」（利用可能なら `low`）を明示指定する。既定の `high` をそのまま使わない。CLIが受け付ける値を確認し、複雑な関係整理など必要な工程だけ理由を示して上げ、終了後は軽めに戻す。稼働中の作業を壊す再起動は避け、安全な区切りで変更し、実際の適用値を確認する。
 - FableとOpusは `claude`。CLI名だけでは区別できない。プロバイダが提供する実際のモデルID/aliasを確認し、起動時に指定する。ローカル設定の `opus` はOpus aliasの候補であってFableではない。
 - Solは `codex`。利用可能なGPT SolのモデルIDを確認して指定する。親がAstraでもSolを指定した子は別途検証する。
 - モデル名やバージョンIDを推測しない。選択モデルと実際の起動画面が違えば成功と扱わず、対応を報告する。
