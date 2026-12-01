@@ -127,7 +127,7 @@ export function parsePost(file: string, source: string): Post {
   }
 
   if (fields.category !== undefined && !POST_CATEGORIES.includes(fields.category as PostCategory)) {
-    throw new PostValidationError(file, '`category` must be future-research, current-economy, or engineering');
+    throw new PostValidationError(file, '`category` must be future-research, current-economy, engineering, or strategy-and-decisions');
   }
 
   if (fields.parentArticle !== undefined && (typeof fields.parentArticle !== 'string' || !isPostSlug(fields.parentArticle))) {

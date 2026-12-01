@@ -255,7 +255,7 @@
       "decidedBy": "ai"
     },
     "game-theory-economic-behavior": {
-      "sourceHash": "09707ae59e623aa64fcd13d85f8f456af03863ad2033c77688178d662a293d02",
+      "sourceHash": "c228f156f323914178c4dfa2a8fd3dbc15071a1fc71c7fa97ed55e4a8448374a",
       "category": "long-term",
       "decision": "include",
       "reason": "戦略的相互依存、期待効用、提携と配分、形式的な公平と複数秩序を原著から検討し、麻雀と市場への適用条件を比較する長期的概念探究。個別売買推奨や時事判断が主目的ではない。",

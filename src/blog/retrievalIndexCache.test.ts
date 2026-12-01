@@ -1,6 +1,6 @@
 import {expect,it,vi} from 'vitest';
 import packageLock from '../../package-lock.json';
-import {coverageTarget,impactTarget,indexCacheWork,sectionDependencies,type IndexCacheEntry} from '../../scripts/retrieval-index-cache';
+import {coverageTarget,impactTarget,indexCacheWork,markerFreeBody,sectionDependencies,type IndexCacheEntry} from '../../scripts/retrieval-index-cache';
 import {indexReviewTarget,type RetrievalInput,type ReviewReceipt} from '../../scripts/retrieval-gate';
 const recipes={indexRecipe:'index',indexReviewRecipe:'fidelity',coverageRecipe:'coverage',impactRecipe:'impact'};
 const origin:RetrievalInput={id:'a:p',slug:'a',text:'主張です。',textHash:'hash',title:'記事',section:'主題',previous:'',next:'',articleBody:'導入\n\n## 主題\n\n主張です。\n\n## 別の節\n\n旧文。\n',stance:'author',context:'筆者'};
@@ -97,4 +97,52 @@ it('rejects old coverage after a transitive parser change without changing the o
   expect(updated.indexCacheWork(current,old,recipes).kind).toBe('coverage');
   expect(updated.indexCacheWork(origin,old,recipes).kind).toBe('reuse'); // no narrowed dependency judgment used
  } finally {vi.doUnmock('../../package-lock.json');vi.resetModules();}
+});
+it('treats a body that differs only by author marker delimiters as the same input, in either direction',()=>{
+ const withMark={...origin,articleBody:origin.articleBody.replace('主張です。','==主張です。==').replace('旧文。','旧==文==。')};
+ expect(markerFreeBody(withMark.articleBody)).toBe(origin.articleBody);
+ const work=indexCacheWork(withMark,entry(),recipes);
+ expect(work).toEqual({kind:'reuse',reason:'Original input identical apart from author marker delimiters'});
+ const marked={...entry(),origin:withMark,review:review(indexReviewTarget(withMark,index,recipes.indexRecipe),recipes.indexReviewRecipe)};
+ expect(indexCacheWork(origin,marked,recipes).kind).toBe('reuse');
+ expect(indexCacheWork(withMark,marked,recipes)).toEqual({kind:'reuse',reason:'Exact original input and fidelity receipt'});
+});
+it('never lets marker normalization hide a change of content',()=>{
+ const body=(s:string)=>({...origin,articleBody:s});
+ const b=origin.articleBody;
+ // One more word next to a marker, or a marker around different words, is still a changed body.
+ for(const changedBody of [b.replace('旧文。','==旧文==です。'),b.replace('旧文。','==新文==。'),b.replace('旧文。','旧文。\n\n==追記==')])
+  expect(indexCacheWork(body(changedBody),entry(),recipes).kind).toBe('coverage');
+ // Not markers: code, headings, spaced or empty delimiters, and text that needs escapes are literal content.
+ const literal=[b.replace('旧文。','`旧==文==。`'),b.replace('旧文。','```\n==旧文。==\n```'),b.replace('## 別の節','## ==別の節=='),
+  b.replace('旧文。','== 旧文。 =='),b.replace('旧文。','旧文。===='),b.replace('旧文。','旧文。== =='),b.replace('旧文。','\\*==旧文。==')];
+ for(const changedBody of literal){
+  expect(markerFreeBody(changedBody)).not.toBe(b);
+  expect(indexCacheWork(body(changedBody),entry(),recipes).kind).toBe('coverage');
+ }
+ // The paragraph's own text and direct context are compared before the body and stay exact.
+ expect(indexCacheWork({...origin,text:'主張です',articleBody:b.replace('主張です。','==主張です。==')},entry(),recipes).kind).toBe('index');
+ // The stored origin is never rewritten: fidelity evidence stays bound to the bytes it reviewed.
+ const e=entry(),before=JSON.stringify(e);indexCacheWork(body(b.replace('旧文。','==旧文。==')),e,recipes);expect(JSON.stringify(e)).toBe(before);
+});
+it('refuses marker delimiters that change how the body parses',()=>{
+ const reuse=(from:string,to:string)=>{
+  const o={...origin,articleBody:from},e:IndexCacheEntry={version:1,origin:o,index,recipe:recipes.indexRecipe,review:review(indexReviewTarget(o,index,recipes.indexRecipe),recipes.indexReviewRecipe)};
+  return indexCacheWork({...o,articleBody:to},e,recipes).kind;
+ };
+ const base='導入\n\n## 主題\n\n主張です。\n\n';
+ const cases:[string,string][]=[
+  ['## 見出し\n','==## 見出し==\n'],['- 箇条書き\n','==- 箇条書き==\n'],['> 引用\n','==> 引用==\n'],
+  ['[記事](https://example.com/a)\n','==[記事]==(https://example.com/a)\n'],
+  ['| a | b |\n|-|-|\n| c | d |\n','| ==a | b== |\n|-|-|\n| c | d |\n'],
+  ['https://example.com/foo\n','https://example.com/==foo==\n'],
+  ['1. 手順\n','==1. 手順==\n'],['**強調**の文\n','**==強調==**の文\n'],['**強調**\n','==**強調==**\n'],['---\n','==---==\n'],
+ ];
+ for(const [plain,marked] of cases){
+  expect([plain,reuse(base+plain,base+marked)]).toEqual([plain,'coverage']);
+  expect([plain,reuse(base+marked,base+plain)]).toEqual([plain,'coverage']);
+ }
+ // Ordinary markers inside prose, list items, quotes, table cells and emphasis are still presentation only.
+ for(const [plain,marked] of [['- 箇条書き\n','- ==箇条書き==\n'],['> 引用です\n','> ==引用==です\n'],['| a | b |\n|-|-|\n| c | d |\n','| ==a== | b |\n|-|-|\n| c | d |\n'],['**強調の**文\n','**==強調==の**文\n'],['[記事](https://example.com/a)を読む\n','[==記事==](https://example.com/a)を読む\n']] as [string,string][])
+  expect([plain,reuse(base+plain,base+marked)]).toEqual([plain,'reuse']);
 });

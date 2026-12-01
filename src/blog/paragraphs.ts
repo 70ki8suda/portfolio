@@ -20,7 +20,7 @@ export interface ExtractedParagraph {
   order: number;
   links: string[];
 }
-const AUTHOR_MARK = /(?<!=)==(?![=\s])([^=\n]+?)(?<!\s)==(?!=)/g;
+export const AUTHOR_MARK = /(?<!=)==(?![=\s])([^=\n]+?)(?<!\s)==(?!=)/g;
 /**
  * `==text==` in prose is the author's permanent marker. It becomes a node rendered as <mark>, so the
  * `==` never reaches paragraph text, anchors, annotations or indexes. Code, URLs and headings are left alone.

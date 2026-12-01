@@ -1,8 +1,10 @@
 import {retrievalHash,indexReviewTarget,requireReview,validateIndex,type RetrievalInput,type RetrievalIndex,type ReviewReceipt} from './retrieval-gate';
 import {unified} from 'unified';
 import remarkParse from 'remark-parse';
+import remarkGfm from 'remark-gfm';
+import type {Root} from 'mdast';
 import {toString} from 'mdast-util-to-string';
-import {applyAuthorMarkers} from '../src/blog/paragraphs';
+import {applyAuthorMarkers,AUTHOR_MARK} from '../src/blog/paragraphs';
 import packageLock from '../package-lock.json';
 
 // Conservatively bind the full resolved lock so transitive AST parser updates cannot
@@ -55,6 +57,58 @@ export function impactTarget(entry:IndexCacheEntry,current:RetrievalInput,recipe
     indexTarget:originTarget(entry),coverageTarget:coverageTarget(entry,entry.coverage.sections,recipes.coverageRecipe),
     dependencyHash:retrievalHash(before),recipe:recipes.impactRecipe});
 }
+const markerFree=new Map<string,string>(),presentation=new Map<string,boolean>();
+const parseBody=(body:string)=>unified().use(remarkParse).use(remarkGfm).parse(body) as Root;
+type Plain={type:string;value?:string;children?:Plain[];position?:unknown};
+// The tree without source positions, with author marks unwrapped and the text around them joined.
+function shape(node:Plain):Plain {
+  const {position:_position,children,...rest}=node;void _position;
+  if(!children)return rest;
+  const out:Plain[]=[];
+  for(const child of children.flatMap(c=>c.type==='authorMark'?c.children??[]:[c]).map(shape)){
+    const last=out[out.length-1];
+    if(child.type==='text'&&last?.type==='text')last.value=(last.value??'')+(child.value??'');else out.push(child);
+  }
+  return {...rest,children:out};
+}
+/**
+ * True when removing the marker delimiters leaves the document's structure exactly as it was: the same
+ * headings, lists, quotes, tables, links and emphasis, with the same text. `==## x==` or `==[a]==(b)`
+ * strip to the same characters as a heading or a link but are a different document, and fail here.
+ */
+export function markersArePresentation(body:string):boolean {
+  const cached=presentation.get(body);if(cached!==undefined)return cached;
+  const marked=parseBody(body);applyAuthorMarkers(marked);
+  const same=JSON.stringify(shape(marked as Plain))===JSON.stringify(shape(parseBody(markerFreeBody(body)) as Plain));
+  if(presentation.size>64)presentation.clear();
+  presentation.set(body,same);return same;
+}
+/**
+ * The article body with only the `==` delimiters of author markers removed. Markers are presentation:
+ * paragraph text, anchors and every direct input field never contain them. Delimiters are cut at their
+ * exact source offsets, and only in prose text nodes whose source equals their parsed value, so code,
+ * headings, escaped text and anything that is not a marker stay literal and still count as a change.
+ */
+export function markerFreeBody(body:string):string {
+  const cached=markerFree.get(body);if(cached!==undefined)return cached;
+  const cuts:number[]=[];
+  const visit=(node:{type:string;value?:string;children?:unknown[];position?:{start:{offset?:number};end:{offset?:number}}})=>{
+    if(node.type==='heading')return;
+    if(node.type==='text'){
+      const start=node.position?.start.offset,end=node.position?.end.offset;
+      if(start===undefined||end===undefined||body.slice(start,end)!==node.value)return;
+      for(const match of node.value!.matchAll(AUTHOR_MARK))cuts.push(start+match.index,start+match.index+match[0].length-2);
+      return;
+    }
+    for(const child of node.children??[])visit(child as Parameters<typeof visit>[0]);
+  };
+  visit(parseBody(body) as Parameters<typeof visit>[0]);
+  let out='',from=0;
+  for(const cut of cuts.sort((a,b)=>a-b)){out+=body.slice(from,cut);from=cut+2;}
+  out+=body.slice(from);
+  if(markerFree.size>64)markerFree.clear();
+  markerFree.set(body,out);return out;
+}
 export function indexCacheWork(current:RetrievalInput,entry:IndexCacheEntry|undefined,recipes:IndexCacheRecipes):IndexWork {
   if(!entry || entry.version!==1 || entry.recipe!==recipes.indexRecipe)return {kind:'index',reason:'Missing index or changed author recipe'};
   const {articleBody:_oldBody,...oldDirect}=entry.origin,{articleBody:_newBody,...newDirect}=current;
@@ -63,6 +117,8 @@ export function indexCacheWork(current:RetrievalInput,entry:IndexCacheEntry|unde
   const target=originTarget(entry);
   try{requireReview(target,entry.review,recipes.indexReviewRecipe);}catch{return {kind:'index-review',reason:'Origin fidelity review required',targetHash:target};}
   if(retrievalHash(entry.origin)===retrievalHash(current))return {kind:'reuse',reason:'Exact original input and fidelity receipt'};
+  // Direct fields are already equal above; the stored origin and its receipts are left untouched.
+  if(markerFreeBody(entry.origin.articleBody)===markerFreeBody(current.articleBody)&&markersArePresentation(entry.origin.articleBody)&&markersArePresentation(current.articleBody))return {kind:'reuse',reason:'Original input identical apart from author marker delimiters'};
   if(!entry.coverage)return {kind:'coverage',reason:'Whole-article dependency: narrowed coverage not reviewed'};
   let coverage:string;
   try{coverage=coverageTarget(entry,entry.coverage.sections,recipes.coverageRecipe);}catch{return {kind:'index',reason:'Dependencies cannot be resolved safely'};}

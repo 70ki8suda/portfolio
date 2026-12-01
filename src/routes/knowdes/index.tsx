@@ -4,7 +4,7 @@ import { lazy, Suspense } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { fetchPostSummaries } from '../../blog/api';
-import { BLOG_CATEGORIES, type PostListGroup, collectTags, filterByTag, filterByListGroup, isLegacyTag, formatPostDate } from '../../blog/posts';
+import { BLOG_CATEGORIES, type PostListGroup, listGroupFromSearch, collectTags, filterByTag, filterByListGroup, isLegacyTag, formatPostDate } from '../../blog/posts';
 import { blog } from '../../styles/blog.stylex';
 import { shared } from '../../styles/shared.stylex';
 import type { GraphSearch } from '../../blog/ParagraphGraph';
@@ -29,7 +29,8 @@ export const Route = createFileRoute('/knowdes/')({
     const tag = typeof search.tag === 'string' ? search.tag.trim() : '';
     const result: BlogSearch = tag ? { tag } : {};
     if(search.media==='music')result.media='music';
-    if (search.category === 'current-economy' || search.category === 'engineering') result.category = search.category;
+    const category = listGroupFromSearch(search.category);
+    if (category) result.category = category;
     if (search.view === 'graph') {
       result.view = 'graph';
       const preview = claimPreviewMode(search.preview, process.env.GRAPH_CLAIM_PREVIEW === '1');

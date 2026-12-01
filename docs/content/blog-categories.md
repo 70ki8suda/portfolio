@@ -7,6 +7,9 @@
 | `future-research` | 未来研究 | `/knowdes` |
 | `current-economy` | 時事経済 | `/knowdes?category=current-economy` |
 | `engineering` | エンジニアリング | `/knowdes?category=engineering` |
+| `strategy-and-decisions` | 戦略と意思決定 | `/knowdes?category=strategy-and-decisions` |
+
+「戦略と意思決定」は、株の売買、麻雀、ポーカーのように、不確かな状況で情報と相手を読み、リスクを考えて選ぶ営みを扱う。
 
 新しい技術記事の下書き例:
 

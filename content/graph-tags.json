@@ -14498,6 +14498,521 @@
       "tags": [],
       "excludeReason": "末尾の資料分類・出典帰属・動画/本文参照の案内であり独立した概念論ではない。"
     },
+    "frieren-and-solved-world:p-971bcd9f4ef355f7": {
+      "tags": [
+        "meaning",
+        "futures"
+      ],
+      "stance": "author",
+      "context": "筆者による作品の紹介。魔王討伐後から始まる物語の構成を、目的が済んだあとの旅として要約している。"
+    },
+    "frieren-and-solved-world:p-c8e8ff9fdb21117d": {
+      "tags": [
+        "meaning",
+        "work"
+      ],
+      "stance": "source",
+      "context": "Nick Bostrom『Deep Utopia』の問いの要約。安全なAI開発が成功したという仮定つきの「解決した世界」。"
+    },
+    "frieren-and-solved-world:p-540d689a84b3a754": {
+      "tags": [],
+      "excludeReason": "ネタバレ範囲を知らせる案内で、単独では概念を論じていない。"
+    },
+    "frieren-and-solved-world:p-8892fe36cacf3042": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の分析。勇者一行の10年には魔王討伐という外から与えられた目的があり、物語はそれが済んだ地点から始まるという読み。"
+    },
+    "frieren-and-solved-world:p-658992668839e614": {
+      "tags": [
+        "futures"
+      ],
+      "stance": "source",
+      "context": "批評家・成馬零一（文春オンライン）の指摘と、少年サンデー公式の「後日譚ファンタジー」という紹介。"
+    },
+    "frieren-and-solved-world:p-97c8c7c6f6359b6c": {
+      "tags": [
+        "work",
+        "plasticity",
+        "meaning"
+      ],
+      "stance": "mixed",
+      "context": "Bostromの著者公式ページによる「解決した世界」の条件（安全な超知能という仮定、ポスト道具性、人間の性質の可変性）。最後の一文は成馬の言葉を借りた筆者の言い換え。"
+    },
+    "frieren-and-solved-world:p-8daad9d3b0fac59f": {
+      "tags": [
+        "impermanence"
+      ],
+      "stance": "author",
+      "context": "筆者による作中設定の整理。エルフのフリーレンは人間より長い時間と高い魔法能力を持ち、時間の短さがあまり効かない。"
+    },
+    "frieren-and-solved-world:p-de4bfc06a0626662": {
+      "tags": [
+        "futures",
+        "plasticity"
+      ],
+      "stance": "mixed",
+      "context": "AIが医学研究を進め老化が克服されたなら、という筆者の仮定（予測ではない）。寿命が極端に延びた場合の話はBostromのJohnathan Bi対談での発言。"
+    },
+    "frieren-and-solved-world:p-70e9b5d516884f1b": {
+      "tags": [
+        "meaning",
+        "futures"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。作中世界には魔族の残党・戦争・老いが残ると断ったうえで、フリーレン個人を解決した世界の住人に近い位置に置く。"
+    },
+    "frieren-and-solved-world:p-88d7e8e7807f441f": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中第1話の場面。年老いた戦士アイゼンの台詞の要旨。"
+    },
+    "frieren-and-solved-world:p-e9bd38ea6a911560": {
+      "tags": [
+        "work",
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中の描写（ハイターの隠居とフェルンの養育、ヒンメルの50年後）についての筆者の要約。作品は討伐後の時間を失意として描かないという読みを含む。"
+    },
+    "frieren-and-solved-world:p-fc754d126905fd7e": {
+      "tags": [
+        "work"
+      ],
+      "stance": "source",
+      "context": "哲学者Matthew Hammerton（NDPR書評）によるBostromの議論の要約。仕事の不要化を「浅い冗長性」とし、余暇の文化で応える。"
+    },
+    "frieren-and-solved-world:p-2b3b4397f865b0f1": {
+      "tags": [
+        "work",
+        "wellbeing"
+      ],
+      "stance": "author",
+      "context": "筆者の比較。Hammertonが要約した余暇の文化の一覧と、フリーレン一行の旅の過ごし方を重ねている。"
+    },
+    "frieren-and-solved-world:p-b3ecee29cbf9d2d1": {
+      "tags": [
+        "plasticity",
+        "meaning"
+      ],
+      "stance": "mixed",
+      "context": "「深い冗長性」はBostromの議論（Hammertonの用語）。フリーレンの旅がそれに応えるというのは筆者の見立て。"
+    },
+    "frieren-and-solved-world:p-fa6c478136f3083d": {
+      "tags": [],
+      "excludeReason": "後続段落の比較の前提になる作中設定（魔法収集と報酬）の説明で、論点は次の段落以降にある。"
+    },
+    "frieren-and-solved-world:p-af0f64e082150538": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "mixed",
+      "context": "自分で決める目標とゴルフの例はBostrom（Clearer Thinking対談）。魔法収集がそれに近いというのは筆者の比較。"
+    },
+    "frieren-and-solved-world:p-0aeec7d22d8bec8a": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中（原作第3話、アニメ第2話）のフリーレンの台詞。魔法を集める理由を弟子フェルンに答える場面。"
+    },
+    "frieren-and-solved-world:p-c79ea98fae2aa767": {
+      "tags": [
+        "meaning",
+        "care"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。魔法を集める理由は性能や自分の目標ではなく、ヒンメルたちが喜んだという過去にある。蒼月草の場面を根拠にしている。"
+    },
+    "frieren-and-solved-world:p-3b9e9e92f32963e6": {
+      "tags": [
+        "meaning",
+        "commons"
+      ],
+      "stance": "mixed",
+      "context": "EconTalk対談。パンの例を出したのは聞き手Russ Robertsで、Bostromは相手が行為そのものを大切にするなら目的の源になりうると応じた。作中場面との対応づけは筆者。"
+    },
+    "frieren-and-solved-world:p-2cd4e0d5cf809571": {
+      "tags": [
+        "meaning",
+        "commons"
+      ],
+      "stance": "mixed",
+      "context": "取り決めで目的をつくる案はBostromの本、作為的という評はScott Alexander。フリーレンの目的は既にあった時間から受け取るものだというのは筆者の読み。"
+    },
+    "frieren-and-solved-world:p-760505238458f85d": {
+      "tags": [],
+      "excludeReason": "次の段落の場面を案内する一文で、単独の論点がない。"
+    },
+    "frieren-and-solved-world:p-59fb1205f6e2a75b": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中第21話の回想。大魔法使いゼーリエが望む魔法を授けると申し出て、フリーレンが断る場面。"
+    },
+    "frieren-and-solved-world:p-3dfc09e7cd025407": {
+      "tags": [
+        "meaning",
+        "futures"
+      ],
+      "stance": "source",
+      "context": "作中第21話。ゼーリエの失望と、師フランメの「平和な時代を切り開く」という返答の要旨。"
+    },
+    "frieren-and-solved-world:p-67a2b50c975fb48c": {
+      "tags": [
+        "plasticity",
+        "meaning"
+      ],
+      "stance": "mixed",
+      "context": "技能を脳へ直接書き込む近道はBostromの議論。ゼーリエの申し出をそれになぞらえるのは筆者の比較。"
+    },
+    "frieren-and-solved-world:p-1a803c36c8afe88c": {
+      "tags": [
+        "scarcity",
+        "impermanence",
+        "plasticity"
+      ],
+      "stance": "mixed",
+      "context": "BostromのJohnathan Bi対談での発言。寿命が極端に延びるなら謎を使い切らずに残す、無知が希少な財になるという仮定の話。フリーレンの答えと近いというのは筆者。"
+    },
+    "frieren-and-solved-world:p-3f923cc4b9c44140": {
+      "tags": [
+        "meaning",
+        "plasticity"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。Bostromが仮定として語った選び方を、フリーレンが物語のなかで実際にしているという対応づけ。"
+    },
+    "frieren-and-solved-world:p-970498a66d335666": {
+      "tags": [
+        "meaning",
+        "work"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。この場面のゼーリエは魔法を強さや野心で測っているように読める、という限定つき。道具としての必要が消えたあとの活動に結びつける。"
+    },
+    "frieren-and-solved-world:p-02dd75a7925902e7": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中（アニメ第2期第33話）。ドワーフのファスが200年以上探した皇帝酒がまずかったという挿話の要約。"
+    },
+    "frieren-and-solved-world:p-2cd95fb5b48e5d09": {
+      "tags": [
+        "wellbeing",
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "YouTubeチャンネル「人生の方程式」の話者による第2期の感想。結果が悪くてもよい、役に立つかの物差しで無駄と決めるとそれ以上は起きない、という読み。"
+    },
+    "frieren-and-solved-world:p-60c31874a5b4c0b6": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の分析。結果だけが目的なら近道で過程は不要になり、結果が外れれば過程は無駄になる。ファスとフリーレンは結果と過程を分けて持つ。"
+    },
+    "frieren-and-solved-world:p-bc43f0f957454a07": {
+      "tags": [],
+      "excludeReason": "直後の台詞の引用を導く一文で、単独の論点がない。"
+    },
+    "frieren-and-solved-world:p-3d65d37bb1116a9b": {
+      "tags": [
+        "impermanence"
+      ],
+      "stance": "source",
+      "context": "作中第1話、ヒンメルの葬儀でのフリーレンの台詞の引用。"
+    },
+    "frieren-and-solved-world:p-90d1266eb45f871a": {
+      "tags": [
+        "commons",
+        "work"
+      ],
+      "stance": "mixed",
+      "context": "筆者の考察。時間の余裕と人を知ることは別で、余暇が増えても関係は自然には育たない。関係を目的の残る場所とするのはBostrom。"
+    },
+    "frieren-and-solved-world:p-7deb3e8a6337efbc": {
+      "tags": [
+        "commons",
+        "wellbeing"
+      ],
+      "stance": "source",
+      "context": "Dr. Sho Showの解説動画の話者による読み。理解するとは仲良くやっていくことで、フリーレンの後悔は一緒に過ごさなかったことにある。"
+    },
+    "frieren-and-solved-world:p-8ccd6f1502a92349": {
+      "tags": [],
+      "excludeReason": "直前のDr. Sho Showの読みを一文で言い直したもので、独立した論点は前段落にある。"
+    },
+    "frieren-and-solved-world:p-f813408864b8822e": {
+      "tags": [
+        "impermanence",
+        "wellbeing"
+      ],
+      "stance": "source",
+      "context": "「人生の方程式」の話者による読み。人間の感動や怒りは有限さから来て、次があるフリーレンは感情の起伏が小さい。"
+    },
+    "frieren-and-solved-world:p-b7d145f2a68f2480": {
+      "tags": [
+        "impermanence",
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。長命でも悔やみ変わっていく。足りなかったのは自分の寿命ではなくヒンメルと重なる時間で、重みは誰と何をしたかで決まる。アイゼンの第5話の言葉を根拠にしている。"
+    },
+    "frieren-and-solved-world:p-f7dc2223e1aa738f": {
+      "tags": [
+        "meaning",
+        "impermanence"
+      ],
+      "stance": "mixed",
+      "context": "代わりがいても既存の関係を続ける価値は代えられないというのはBostromの議論。寿命が延びても特定の相手との時間は取り替えられないというのは筆者。"
+    },
+    "frieren-and-solved-world:p-d9da1ea7cb5ced1b": {
+      "tags": [
+        "care",
+        "impermanence"
+      ],
+      "stance": "mixed",
+      "context": "作中（アニメ第7話）のヒンメルの発言の要旨と、フリーレンの旅をその手がかりを受け取る旅とする筆者の読み。"
+    },
+    "frieren-and-solved-world:p-ae88ed96db21c46e": {
+      "tags": [
+        "futures",
+        "plasticity"
+      ],
+      "stance": "author",
+      "context": "筆者の思考実験。老化が克服され人間が数百年生きるようになったという仮定で、学び・熟達・関係の変化を問う。"
+    },
+    "frieren-and-solved-world:p-a04d5db8a7447900": {
+      "tags": [
+        "scarcity",
+        "impermanence"
+      ],
+      "stance": "mixed",
+      "context": "謎をとっておく話はBostrom。フリーレンの世界が別の答えを見せるというのは筆者。"
+    },
+    "frieren-and-solved-world:p-1284aca695905a22": {
+      "tags": [
+        "impermanence",
+        "growth"
+      ],
+      "stance": "mixed",
+      "context": "作中第3話のクヴァールの挿話の要約と、「人生の方程式」の話者による取り上げ方。80年は長命の者には短く人間には長い。"
+    },
+    "frieren-and-solved-world:p-adedc2140a74b860": {
+      "tags": [
+        "commons",
+        "scarcity"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。知ることが尽きるかは他の人が何を生み出すかにもかかる。無知が希少な財になるというBostromの言葉を受けている。条件つきの推論。"
+    },
+    "frieren-and-solved-world:p-12a9ac1014291ec6": {
+      "tags": [
+        "meaning",
+        "impermanence"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。長い時間を持つ人にとって熟達は早く着くほどよい目的地ではなくなり、どの道を通るかが問いになる。"
+    },
+    "frieren-and-solved-world:p-9b210ccf8ab2a50f": {
+      "tags": [
+        "meaning",
+        "commons"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。土地ごとに魔法を受け取る集め方では、身につけた技が出会った人の記録にもなる。"
+    },
+    "frieren-and-solved-world:p-0ea3a009d58a0ce3": {
+      "tags": [
+        "impermanence",
+        "commons"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。フリーレンの後悔は長命ゆえの先延ばしから生まれ、皆が長く生きる世界でも会わないままになる落とし穴は残る。仮定の上の推論。"
+    },
+    "frieren-and-solved-world:p-d0c1c3a910bc90e3": {
+      "tags": [
+        "care",
+        "commons"
+      ],
+      "stance": "source",
+      "context": "作中の描写の要約（フェルンとの旅と誕生日の贈り物、アイゼンとの再会とシュタルク、死後に知っていくヒンメル）。"
+    },
+    "frieren-and-solved-world:p-cd2f178dabc24f21": {
+      "tags": [
+        "commons",
+        "impermanence"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。寿命が延びた世界でも、時間は知ろうとすることで初めて関係になる。"
+    },
+    "frieren-and-solved-world:p-70078b4802f02eec": {
+      "tags": [
+        "plasticity"
+      ],
+      "stance": "mixed",
+      "context": "可塑性はBostromの思考実験の条件。フリーレンの旅をその条件に置いて読むのは筆者。"
+    },
+    "frieren-and-solved-world:p-2f6ee8ffc92b04b3": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中の動機の要約。フリーレンの旅は、ヒンメルを知ろうとしなかった後悔から始まる。"
+    },
+    "frieren-and-solved-world:p-4c1e59583857b7a4": {
+      "tags": [
+        "plasticity"
+      ],
+      "stance": "author",
+      "context": "筆者の思考実験。可塑性のある世界では悲しみを消すことも、知っていたという満足を直接つくることも選べる。"
+    },
+    "frieren-and-solved-world:p-c6274289edb5b5e9": {
+      "tags": [
+        "plasticity",
+        "ethics"
+      ],
+      "stance": "source",
+      "context": "Kirkus Reviewsが引用した『Deep Utopia』の一節。退屈の感情を除くと、態度が現実に見合うべきだという規範から遠ざかる倫理的代価がある。"
+    },
+    "frieren-and-solved-world:p-24866da8fed191ae": {
+      "tags": [
+        "plasticity",
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。後悔は事実に見合った感情で、感情だけ消しても失った時間は変わらない。フリーレンは感情が指す相手へ向かう、という応じ方を示すとする。"
+    },
+    "frieren-and-solved-world:p-30e6127e974ae080": {
+      "tags": [
+        "plasticity"
+      ],
+      "stance": "author",
+      "context": "筆者の思考実験。記憶や人柄を直接読み取れる技術があれば、観察を積み重ねる必要はなくなる。"
+    },
+    "frieren-and-solved-world:p-a57203698960642f": {
+      "tags": [
+        "representation"
+      ],
+      "stance": "source",
+      "context": "Dr. Sho Showの話者による原作「黄金郷」編の説明。魔族マハトの観察と、フリーレンによる批判の紹介。筆者は原作該当部分を動画経由で扱っている。"
+    },
+    "frieren-and-solved-world:p-0616708a45c37dc8": {
+      "tags": [
+        "representation",
+        "commons"
+      ],
+      "stance": "mixed",
+      "context": "行動主義批判としての読みは動画の話者。情報を得ても「知る」にはならず、関係は近道がききにくいというのは筆者の結論。"
+    },
+    "frieren-and-solved-world:p-03a7d055473d68c3": {
+      "tags": [
+        "plasticity",
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。記憶を書き込める場合に残る区別は来歴（Bostromの用語）で、フリーレンが大事にしているのもそれだとする。"
+    },
+    "frieren-and-solved-world:p-479da6f9767a663f": {
+      "tags": [
+        "care"
+      ],
+      "stance": "author",
+      "context": "筆者による作中設定の整理。民間魔法は依頼の報酬で、人助けには本物の必要がある。"
+    },
+    "frieren-and-solved-world:p-415556138b0bf899": {
+      "tags": [
+        "work",
+        "commons",
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の問い。解決した世界で必要が抜けたとき、残りで人は結びつくのか。Deep Utopia記事の共同の庭の例を引いている。"
+    },
+    "frieren-and-solved-world:p-f6fb462a913a72f4": {
+      "tags": [
+        "care",
+        "commons"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。蒼月草、ヒンメルの銅像、ファスが配った酒を、必要に応えるやりとりではない贈り物として挙げる。"
+    },
+    "frieren-and-solved-world:p-7dc302c1d6d61ee1": {
+      "tags": [
+        "commons",
+        "meaning"
+      ],
+      "stance": "mixed",
+      "context": "必要が消えた世界の結びつきは贈り物に近い形だろうという筆者の推測。目的は人や伝統との結びつきから来るというのはBostrom。"
+    },
+    "frieren-and-solved-world:p-12830fea8c3a0aca": {
+      "tags": [
+        "meaning",
+        "wellbeing"
+      ],
+      "stance": "author",
+      "context": "筆者の主張。この作品から、意味には苦難や死が要るという結論は出てこない。"
+    },
+    "frieren-and-solved-world:p-b850362357504213": {
+      "tags": [
+        "wellbeing",
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。作品が大事にしているのは苦労の量ではなく、過程が自分のものであることと、それを分け合ったこと。ヒンメルの望んだ楽しい旅を根拠にしている。"
+    },
+    "frieren-and-solved-world:p-905ce818ed8118f6": {
+      "tags": [],
+      "excludeReason": "後続の表を案内する導入で、単独では概念を論じていない。"
+    },
+    "frieren-and-solved-world:p-181a3a59a53fd9a1": {
+      "tags": [
+        "meaning",
+        "futures"
+      ],
+      "stance": "mixed",
+      "context": "意味の源の三分類はBostrom、物語がないという批判はScott Alexander。フリーレンがその空白の一部を埋めるというのは筆者の評価。"
+    },
+    "frieren-and-solved-world:p-4065bc6293a2fa6e": {
+      "tags": [
+        "plasticity",
+        "meaning",
+        "futures"
+      ],
+      "stance": "mixed",
+      "context": "所与が変数に変わるというのはBostrom。老化克服の仮定のもとでフリーレンの問いが人間の問いになるというのは筆者の結論。"
+    },
+    "frieren-and-solved-world:p-b9ee786856dd0b18": {
+      "tags": [],
+      "excludeReason": "元動画へのリンクのみ。"
+    },
+    "frieren-and-solved-world:p-409aea15576ee1a5": {
+      "tags": [],
+      "excludeReason": "動画が含むネタバレ範囲の注記。"
+    },
+    "frieren-and-solved-world:p-b9ee786856dd0b18-2": {
+      "tags": [],
+      "excludeReason": "元動画へのリンクのみ。"
+    },
+    "frieren-and-solved-world:p-b9ee786856dd0b18-3": {
+      "tags": [],
+      "excludeReason": "元動画へのリンクのみ。"
+    },
+    "frieren-and-solved-world:p-a90e5e35ea2a78fd": {
+      "tags": [],
+      "excludeReason": "動画が含むネタバレ範囲の注記。"
+    },
+    "frieren-and-solved-world:p-2057ca460be99f54": {
+      "tags": [],
+      "excludeReason": "作品のクレジット表記で、概念の議論ではない。"
+    },
     "game-theory-economic-behavior:p-901736f7b069186f": {
       "tags": [
         "decisions",
@@ -15325,521 +15840,6 @@
     "game-theory-economic-behavior:p-97fa9f7ed808387a": {
       "tags": [],
       "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
-    },
-    "frieren-and-solved-world:p-971bcd9f4ef355f7": {
-      "tags": [
-        "meaning",
-        "futures"
-      ],
-      "stance": "author",
-      "context": "筆者による作品の紹介。魔王討伐後から始まる物語の構成を、目的が済んだあとの旅として要約している。"
-    },
-    "frieren-and-solved-world:p-c8e8ff9fdb21117d": {
-      "tags": [
-        "meaning",
-        "work"
-      ],
-      "stance": "source",
-      "context": "Nick Bostrom『Deep Utopia』の問いの要約。安全なAI開発が成功したという仮定つきの「解決した世界」。"
-    },
-    "frieren-and-solved-world:p-540d689a84b3a754": {
-      "tags": [],
-      "excludeReason": "ネタバレ範囲を知らせる案内で、単独では概念を論じていない。"
-    },
-    "frieren-and-solved-world:p-8892fe36cacf3042": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の分析。勇者一行の10年には魔王討伐という外から与えられた目的があり、物語はそれが済んだ地点から始まるという読み。"
-    },
-    "frieren-and-solved-world:p-658992668839e614": {
-      "tags": [
-        "futures"
-      ],
-      "stance": "source",
-      "context": "批評家・成馬零一（文春オンライン）の指摘と、少年サンデー公式の「後日譚ファンタジー」という紹介。"
-    },
-    "frieren-and-solved-world:p-97c8c7c6f6359b6c": {
-      "tags": [
-        "work",
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "Bostromの著者公式ページによる「解決した世界」の条件（安全な超知能という仮定、ポスト道具性、人間の性質の可変性）。最後の一文は成馬の言葉を借りた筆者の言い換え。"
-    },
-    "frieren-and-solved-world:p-8daad9d3b0fac59f": {
-      "tags": [
-        "impermanence"
-      ],
-      "stance": "author",
-      "context": "筆者による作中設定の整理。エルフのフリーレンは人間より長い時間と高い魔法能力を持ち、時間の短さがあまり効かない。"
-    },
-    "frieren-and-solved-world:p-de4bfc06a0626662": {
-      "tags": [
-        "futures",
-        "plasticity"
-      ],
-      "stance": "mixed",
-      "context": "AIが医学研究を進め老化が克服されたなら、という筆者の仮定（予測ではない）。寿命が極端に延びた場合の話はBostromのJohnathan Bi対談での発言。"
-    },
-    "frieren-and-solved-world:p-70e9b5d516884f1b": {
-      "tags": [
-        "meaning",
-        "futures"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。作中世界には魔族の残党・戦争・老いが残ると断ったうえで、フリーレン個人を解決した世界の住人に近い位置に置く。"
-    },
-    "frieren-and-solved-world:p-88d7e8e7807f441f": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中第1話の場面。年老いた戦士アイゼンの台詞の要旨。"
-    },
-    "frieren-and-solved-world:p-e9bd38ea6a911560": {
-      "tags": [
-        "work",
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中の描写（ハイターの隠居とフェルンの養育、ヒンメルの50年後）についての筆者の要約。作品は討伐後の時間を失意として描かないという読みを含む。"
-    },
-    "frieren-and-solved-world:p-fc754d126905fd7e": {
-      "tags": [
-        "work"
-      ],
-      "stance": "source",
-      "context": "哲学者Matthew Hammerton（NDPR書評）によるBostromの議論の要約。仕事の不要化を「浅い冗長性」とし、余暇の文化で応える。"
-    },
-    "frieren-and-solved-world:p-2b3b4397f865b0f1": {
-      "tags": [
-        "work",
-        "wellbeing"
-      ],
-      "stance": "author",
-      "context": "筆者の比較。Hammertonが要約した余暇の文化の一覧と、フリーレン一行の旅の過ごし方を重ねている。"
-    },
-    "frieren-and-solved-world:p-b3ecee29cbf9d2d1": {
-      "tags": [
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "「深い冗長性」はBostromの議論（Hammertonの用語）。フリーレンの旅がそれに応えるというのは筆者の見立て。"
-    },
-    "frieren-and-solved-world:p-fa6c478136f3083d": {
-      "tags": [],
-      "excludeReason": "後続段落の比較の前提になる作中設定（魔法収集と報酬）の説明で、論点は次の段落以降にある。"
-    },
-    "frieren-and-solved-world:p-af0f64e082150538": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "自分で決める目標とゴルフの例はBostrom（Clearer Thinking対談）。魔法収集がそれに近いというのは筆者の比較。"
-    },
-    "frieren-and-solved-world:p-0aeec7d22d8bec8a": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中（原作第3話、アニメ第2話）のフリーレンの台詞。魔法を集める理由を弟子フェルンに答える場面。"
-    },
-    "frieren-and-solved-world:p-c79ea98fae2aa767": {
-      "tags": [
-        "meaning",
-        "care"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。魔法を集める理由は性能や自分の目標ではなく、ヒンメルたちが喜んだという過去にある。蒼月草の場面を根拠にしている。"
-    },
-    "frieren-and-solved-world:p-3b9e9e92f32963e6": {
-      "tags": [
-        "meaning",
-        "commons"
-      ],
-      "stance": "mixed",
-      "context": "EconTalk対談。パンの例を出したのは聞き手Russ Robertsで、Bostromは相手が行為そのものを大切にするなら目的の源になりうると応じた。作中場面との対応づけは筆者。"
-    },
-    "frieren-and-solved-world:p-2cd4e0d5cf809571": {
-      "tags": [
-        "meaning",
-        "commons"
-      ],
-      "stance": "mixed",
-      "context": "取り決めで目的をつくる案はBostromの本、作為的という評はScott Alexander。フリーレンの目的は既にあった時間から受け取るものだというのは筆者の読み。"
-    },
-    "frieren-and-solved-world:p-760505238458f85d": {
-      "tags": [],
-      "excludeReason": "次の段落の場面を案内する一文で、単独の論点がない。"
-    },
-    "frieren-and-solved-world:p-59fb1205f6e2a75b": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中第21話の回想。大魔法使いゼーリエが望む魔法を授けると申し出て、フリーレンが断る場面。"
-    },
-    "frieren-and-solved-world:p-3dfc09e7cd025407": {
-      "tags": [
-        "meaning",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "作中第21話。ゼーリエの失望と、師フランメの「平和な時代を切り開く」という返答の要旨。"
-    },
-    "frieren-and-solved-world:p-67a2b50c975fb48c": {
-      "tags": [
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "技能を脳へ直接書き込む近道はBostromの議論。ゼーリエの申し出をそれになぞらえるのは筆者の比較。"
-    },
-    "frieren-and-solved-world:p-1a803c36c8afe88c": {
-      "tags": [
-        "scarcity",
-        "impermanence",
-        "plasticity"
-      ],
-      "stance": "mixed",
-      "context": "BostromのJohnathan Bi対談での発言。寿命が極端に延びるなら謎を使い切らずに残す、無知が希少な財になるという仮定の話。フリーレンの答えと近いというのは筆者。"
-    },
-    "frieren-and-solved-world:p-3f923cc4b9c44140": {
-      "tags": [
-        "meaning",
-        "plasticity"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。Bostromが仮定として語った選び方を、フリーレンが物語のなかで実際にしているという対応づけ。"
-    },
-    "frieren-and-solved-world:p-970498a66d335666": {
-      "tags": [
-        "meaning",
-        "work"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。この場面のゼーリエは魔法を強さや野心で測っているように読める、という限定つき。道具としての必要が消えたあとの活動に結びつける。"
-    },
-    "frieren-and-solved-world:p-02dd75a7925902e7": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中（アニメ第2期第33話）。ドワーフのファスが200年以上探した皇帝酒がまずかったという挿話の要約。"
-    },
-    "frieren-and-solved-world:p-2cd95fb5b48e5d09": {
-      "tags": [
-        "wellbeing",
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "YouTubeチャンネル「人生の方程式」の話者による第2期の感想。結果が悪くてもよい、役に立つかの物差しで無駄と決めるとそれ以上は起きない、という読み。"
-    },
-    "frieren-and-solved-world:p-60c31874a5b4c0b6": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の分析。結果だけが目的なら近道で過程は不要になり、結果が外れれば過程は無駄になる。ファスとフリーレンは結果と過程を分けて持つ。"
-    },
-    "frieren-and-solved-world:p-bc43f0f957454a07": {
-      "tags": [],
-      "excludeReason": "直後の台詞の引用を導く一文で、単独の論点がない。"
-    },
-    "frieren-and-solved-world:p-3d65d37bb1116a9b": {
-      "tags": [
-        "impermanence"
-      ],
-      "stance": "source",
-      "context": "作中第1話、ヒンメルの葬儀でのフリーレンの台詞の引用。"
-    },
-    "frieren-and-solved-world:p-90d1266eb45f871a": {
-      "tags": [
-        "commons",
-        "work"
-      ],
-      "stance": "mixed",
-      "context": "筆者の考察。時間の余裕と人を知ることは別で、余暇が増えても関係は自然には育たない。関係を目的の残る場所とするのはBostrom。"
-    },
-    "frieren-and-solved-world:p-7deb3e8a6337efbc": {
-      "tags": [
-        "commons",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "Dr. Sho Showの解説動画の話者による読み。理解するとは仲良くやっていくことで、フリーレンの後悔は一緒に過ごさなかったことにある。"
-    },
-    "frieren-and-solved-world:p-8ccd6f1502a92349": {
-      "tags": [],
-      "excludeReason": "直前のDr. Sho Showの読みを一文で言い直したもので、独立した論点は前段落にある。"
-    },
-    "frieren-and-solved-world:p-f813408864b8822e": {
-      "tags": [
-        "impermanence",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "「人生の方程式」の話者による読み。人間の感動や怒りは有限さから来て、次があるフリーレンは感情の起伏が小さい。"
-    },
-    "frieren-and-solved-world:p-b7d145f2a68f2480": {
-      "tags": [
-        "impermanence",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。長命でも悔やみ変わっていく。足りなかったのは自分の寿命ではなくヒンメルと重なる時間で、重みは誰と何をしたかで決まる。アイゼンの第5話の言葉を根拠にしている。"
-    },
-    "frieren-and-solved-world:p-f7dc2223e1aa738f": {
-      "tags": [
-        "meaning",
-        "impermanence"
-      ],
-      "stance": "mixed",
-      "context": "代わりがいても既存の関係を続ける価値は代えられないというのはBostromの議論。寿命が延びても特定の相手との時間は取り替えられないというのは筆者。"
-    },
-    "frieren-and-solved-world:p-d9da1ea7cb5ced1b": {
-      "tags": [
-        "care",
-        "impermanence"
-      ],
-      "stance": "mixed",
-      "context": "作中（アニメ第7話）のヒンメルの発言の要旨と、フリーレンの旅をその手がかりを受け取る旅とする筆者の読み。"
-    },
-    "frieren-and-solved-world:p-ae88ed96db21c46e": {
-      "tags": [
-        "futures",
-        "plasticity"
-      ],
-      "stance": "author",
-      "context": "筆者の思考実験。老化が克服され人間が数百年生きるようになったという仮定で、学び・熟達・関係の変化を問う。"
-    },
-    "frieren-and-solved-world:p-a04d5db8a7447900": {
-      "tags": [
-        "scarcity",
-        "impermanence"
-      ],
-      "stance": "mixed",
-      "context": "謎をとっておく話はBostrom。フリーレンの世界が別の答えを見せるというのは筆者。"
-    },
-    "frieren-and-solved-world:p-1284aca695905a22": {
-      "tags": [
-        "impermanence",
-        "growth"
-      ],
-      "stance": "mixed",
-      "context": "作中第3話のクヴァールの挿話の要約と、「人生の方程式」の話者による取り上げ方。80年は長命の者には短く人間には長い。"
-    },
-    "frieren-and-solved-world:p-adedc2140a74b860": {
-      "tags": [
-        "commons",
-        "scarcity"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。知ることが尽きるかは他の人が何を生み出すかにもかかる。無知が希少な財になるというBostromの言葉を受けている。条件つきの推論。"
-    },
-    "frieren-and-solved-world:p-12a9ac1014291ec6": {
-      "tags": [
-        "meaning",
-        "impermanence"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。長い時間を持つ人にとって熟達は早く着くほどよい目的地ではなくなり、どの道を通るかが問いになる。"
-    },
-    "frieren-and-solved-world:p-9b210ccf8ab2a50f": {
-      "tags": [
-        "meaning",
-        "commons"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。土地ごとに魔法を受け取る集め方では、身につけた技が出会った人の記録にもなる。"
-    },
-    "frieren-and-solved-world:p-0ea3a009d58a0ce3": {
-      "tags": [
-        "impermanence",
-        "commons"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。フリーレンの後悔は長命ゆえの先延ばしから生まれ、皆が長く生きる世界でも会わないままになる落とし穴は残る。仮定の上の推論。"
-    },
-    "frieren-and-solved-world:p-d0c1c3a910bc90e3": {
-      "tags": [
-        "care",
-        "commons"
-      ],
-      "stance": "source",
-      "context": "作中の描写の要約（フェルンとの旅と誕生日の贈り物、アイゼンとの再会とシュタルク、死後に知っていくヒンメル）。"
-    },
-    "frieren-and-solved-world:p-cd2f178dabc24f21": {
-      "tags": [
-        "commons",
-        "impermanence"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。寿命が延びた世界でも、時間は知ろうとすることで初めて関係になる。"
-    },
-    "frieren-and-solved-world:p-70078b4802f02eec": {
-      "tags": [
-        "plasticity"
-      ],
-      "stance": "mixed",
-      "context": "可塑性はBostromの思考実験の条件。フリーレンの旅をその条件に置いて読むのは筆者。"
-    },
-    "frieren-and-solved-world:p-2f6ee8ffc92b04b3": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中の動機の要約。フリーレンの旅は、ヒンメルを知ろうとしなかった後悔から始まる。"
-    },
-    "frieren-and-solved-world:p-4c1e59583857b7a4": {
-      "tags": [
-        "plasticity"
-      ],
-      "stance": "author",
-      "context": "筆者の思考実験。可塑性のある世界では悲しみを消すことも、知っていたという満足を直接つくることも選べる。"
-    },
-    "frieren-and-solved-world:p-c6274289edb5b5e9": {
-      "tags": [
-        "plasticity",
-        "ethics"
-      ],
-      "stance": "source",
-      "context": "Kirkus Reviewsが引用した『Deep Utopia』の一節。退屈の感情を除くと、態度が現実に見合うべきだという規範から遠ざかる倫理的代価がある。"
-    },
-    "frieren-and-solved-world:p-24866da8fed191ae": {
-      "tags": [
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。後悔は事実に見合った感情で、感情だけ消しても失った時間は変わらない。フリーレンは感情が指す相手へ向かう、という応じ方を示すとする。"
-    },
-    "frieren-and-solved-world:p-30e6127e974ae080": {
-      "tags": [
-        "plasticity"
-      ],
-      "stance": "author",
-      "context": "筆者の思考実験。記憶や人柄を直接読み取れる技術があれば、観察を積み重ねる必要はなくなる。"
-    },
-    "frieren-and-solved-world:p-a57203698960642f": {
-      "tags": [
-        "representation"
-      ],
-      "stance": "source",
-      "context": "Dr. Sho Showの話者による原作「黄金郷」編の説明。魔族マハトの観察と、フリーレンによる批判の紹介。筆者は原作該当部分を動画経由で扱っている。"
-    },
-    "frieren-and-solved-world:p-0616708a45c37dc8": {
-      "tags": [
-        "representation",
-        "commons"
-      ],
-      "stance": "mixed",
-      "context": "行動主義批判としての読みは動画の話者。情報を得ても「知る」にはならず、関係は近道がききにくいというのは筆者の結論。"
-    },
-    "frieren-and-solved-world:p-03a7d055473d68c3": {
-      "tags": [
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。記憶を書き込める場合に残る区別は来歴（Bostromの用語）で、フリーレンが大事にしているのもそれだとする。"
-    },
-    "frieren-and-solved-world:p-479da6f9767a663f": {
-      "tags": [
-        "care"
-      ],
-      "stance": "author",
-      "context": "筆者による作中設定の整理。民間魔法は依頼の報酬で、人助けには本物の必要がある。"
-    },
-    "frieren-and-solved-world:p-415556138b0bf899": {
-      "tags": [
-        "work",
-        "commons",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の問い。解決した世界で必要が抜けたとき、残りで人は結びつくのか。Deep Utopia記事の共同の庭の例を引いている。"
-    },
-    "frieren-and-solved-world:p-f6fb462a913a72f4": {
-      "tags": [
-        "care",
-        "commons"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。蒼月草、ヒンメルの銅像、ファスが配った酒を、必要に応えるやりとりではない贈り物として挙げる。"
-    },
-    "frieren-and-solved-world:p-7dc302c1d6d61ee1": {
-      "tags": [
-        "commons",
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "必要が消えた世界の結びつきは贈り物に近い形だろうという筆者の推測。目的は人や伝統との結びつきから来るというのはBostrom。"
-    },
-    "frieren-and-solved-world:p-12830fea8c3a0aca": {
-      "tags": [
-        "meaning",
-        "wellbeing"
-      ],
-      "stance": "author",
-      "context": "筆者の主張。この作品から、意味には苦難や死が要るという結論は出てこない。"
-    },
-    "frieren-and-solved-world:p-b850362357504213": {
-      "tags": [
-        "wellbeing",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。作品が大事にしているのは苦労の量ではなく、過程が自分のものであることと、それを分け合ったこと。ヒンメルの望んだ楽しい旅を根拠にしている。"
-    },
-    "frieren-and-solved-world:p-905ce818ed8118f6": {
-      "tags": [],
-      "excludeReason": "後続の表を案内する導入で、単独では概念を論じていない。"
-    },
-    "frieren-and-solved-world:p-181a3a59a53fd9a1": {
-      "tags": [
-        "meaning",
-        "futures"
-      ],
-      "stance": "mixed",
-      "context": "意味の源の三分類はBostrom、物語がないという批判はScott Alexander。フリーレンがその空白の一部を埋めるというのは筆者の評価。"
-    },
-    "frieren-and-solved-world:p-4065bc6293a2fa6e": {
-      "tags": [
-        "plasticity",
-        "meaning",
-        "futures"
-      ],
-      "stance": "mixed",
-      "context": "所与が変数に変わるというのはBostrom。老化克服の仮定のもとでフリーレンの問いが人間の問いになるというのは筆者の結論。"
-    },
-    "frieren-and-solved-world:p-b9ee786856dd0b18": {
-      "tags": [],
-      "excludeReason": "元動画へのリンクのみ。"
-    },
-    "frieren-and-solved-world:p-409aea15576ee1a5": {
-      "tags": [],
-      "excludeReason": "動画が含むネタバレ範囲の注記。"
-    },
-    "frieren-and-solved-world:p-b9ee786856dd0b18-2": {
-      "tags": [],
-      "excludeReason": "元動画へのリンクのみ。"
-    },
-    "frieren-and-solved-world:p-b9ee786856dd0b18-3": {
-      "tags": [],
-      "excludeReason": "元動画へのリンクのみ。"
-    },
-    "frieren-and-solved-world:p-a90e5e35ea2a78fd": {
-      "tags": [],
-      "excludeReason": "動画が含むネタバレ範囲の注記。"
-    },
-    "frieren-and-solved-world:p-2057ca460be99f54": {
-      "tags": [],
-      "excludeReason": "作品のクレジット表記で、概念の議論ではない。"
     }
   }
 }

@@ -1,11 +1,12 @@
 import legacyTags from './legacyTags.json';
-export const POST_CATEGORIES = ['future-research', 'current-economy', 'engineering'] as const;
+export const POST_CATEGORIES = ['future-research', 'current-economy', 'engineering', 'strategy-and-decisions'] as const;
 export type PostCategory = typeof POST_CATEGORIES[number];
 export type PostListGroup = Exclude<PostCategory, 'future-research'>;
 export const BLOG_CATEGORIES = [
   { key: 'future-research', label: '未来研究' },
   { key: 'current-economy', label: '時事経済' },
   { key: 'engineering', label: 'エンジニアリング' },
+  { key: 'strategy-and-decisions', label: '戦略と意思決定' },
 ] as const;
 
 export type PostLang = 'ja' | 'en';
@@ -112,6 +113,10 @@ export const isLegacyTag = (tag: string | undefined) => !!tag && Object.hasOwn(l
 export function postListGroup(post: Pick<PostSummary, 'category'>, editorialCategory?: string): PostListGroup | undefined {
   if (post.category) return post.category === 'future-research' ? undefined : post.category;
   return editorialCategory === 'current-affairs' ? 'current-economy' : undefined;
+}
+/** Only known list groups from a URL; the default list has no `category` parameter. */
+export function listGroupFromSearch(value: unknown): PostListGroup | undefined {
+  return typeof value === 'string' && value !== 'future-research' && (POST_CATEGORIES as readonly string[]).includes(value) ? value as PostListGroup : undefined;
 }
 export function filterByListGroup<T extends PostSummary>(posts: T[], group?: PostListGroup) {
   return posts.filter(post => post.listGroup === group);
