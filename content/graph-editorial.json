@@ -317,6 +317,13 @@
       "decision": "exclude",
       "reason": "John C. Maxwellの日めくり読本の考え方（毎日の小さな行動、影響力、人への関心、人を育てること、失敗の扱い）を主題別に解説し、筆者の実践例を加える記事。個人の習慣と対人関係の実践法の紹介が主目的で、地図が扱う長期探究の主題を概念として論じるものではないため対象外。同種のDan Koe記事と同じ扱い。",
       "decidedBy": "ai"
+    },
+    "randomness-strategy-and-tarot": {
+      "sourceHash": "3578c5a84530cbbfb509795d7b885c7482742ac2b878fe7ce86bc88c5bd0d043",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "ゲーム理論の混合戦略、探索と活用・焼きなまし法、コイントス実験、創作の偶然技法、および78枚タロットを用いた個人の意思決定設計と具体例を主題とする記事であり、未来社会の制度・分配・労働・共同体設計を扱う社会哲学の段落グラフ対象外（strategy-and-decisions 一覧で公開）。",
+      "decidedBy": "ai"
     }
   }
 }
