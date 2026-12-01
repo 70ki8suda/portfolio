@@ -281,6 +281,20 @@
       "decision": "exclude",
       "reason": "Xで広まった設計の手引きの出どころを確かめたうえで、エージェントの設計（最小構成の選び方、ツールの契約、上限つきループ、記憶の分け方）とカスタム評価の作り方、規則ファイルとして使う条件を、元のGoogle Cloud Techの動画と照らして整理する実装・運用の技法が本文の主目的。所有・暮らし・制度・技術と社会の関係を主題にした長期探究ではないため。engineeringカテゴリーを理由にした一括除外ではなく、本文の目的による判断。",
       "decidedBy": "ai"
+    },
+    "dan-koe-fix-your-life-in-one-day": {
+      "sourceHash": "f0c8b1ddbc11351863a153262afe609fd0f139151a774ecebd43a0e26d10df4a",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Dan Koeの自己変革論（自己像、発達段階、1日の内省手順）を解説する記事。個人の実践法の紹介が主目的で、地図が扱う長期探究の主題（経済・社会の構造、未来像）を論じるものではないため対象外。",
+      "decidedBy": "ai"
+    },
+    "dan-koe-multiple-interests": {
+      "sourceHash": "0c2c0ba4acd46770af186b00204bfc5d8ff616e35ac39ca3d6bd841624f0cbb2",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Dan Koeの「関心の多さを一人事業に載せる」議論と実践手順を解説する記事。個人のキャリアと発信の方法論の紹介が主目的で、地図が扱う長期探究の主題を独立に論じるものではないため対象外。",
+      "decidedBy": "ai"
     }
   }
 }

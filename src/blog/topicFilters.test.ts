@@ -22,8 +22,8 @@ describe('topic and editorial listing filters',()=>{
   const locale=vi.spyOn(String.prototype,'localeCompare').mockImplementation(function(this:string,other:string){return new Intl.Collator('ja').compare(this.toString(),other);});
   try { expect(collectTags(tied)).toEqual(before); } finally { locale.mockRestore(); }
  });
- it('provides twenty-two topics without broad name-only tags and preserves old URLs',()=>{
-  expect(collectTags(posts)).toHaveLength(22);
+ it('provides twenty-three topics without broad name-only tags and preserves old URLs',()=>{
+  expect(collectTags(posts)).toHaveLength(23);
   expect(filterByTag(posts,'ゲーム理論').map(p=>p.slug)).toEqual(['game-theory-economic-behavior']);
   expect(filterByListGroup(filterByTag(posts,'意識と実在')).map(p=>p.slug)).toEqual(['quantum-consciousness-simulation']);
   expect(collectTags(posts)).not.toContain('Garys Economics');
@@ -42,7 +42,7 @@ describe('topic and editorial listing filters',()=>{
   expect(filterByListGroup(filterByTag(posts,'株式市場'),'current-economy')).toHaveLength(3);
   expect(filterByListGroup(posts,'current-economy').every(p=>p.graph===false)).toBe(true);
   expect(filterByTag(posts,'成長と限界')).toHaveLength(2);
-  expect(filterByTag(posts,'労働と余暇')).toHaveLength(10);
+  expect(filterByTag(posts,'労働と余暇')).toHaveLength(11);
   expect(posts.some(p=>p.slug==='bullshit-jobs-value-pay')).toBe(false);
   expect(allPosts.find(p=>p.slug==='bullshit-jobs-value-pay')?.graph).toBe(true);
   expect(posts.some(p=>p.slug==='essential-work-rents-and-abundance')).toBe(false);
