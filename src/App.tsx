@@ -12,6 +12,7 @@ import { githubProfile } from './site';
 import { HomeParagraphGraph } from './blog/HomeParagraphGraph';
 import { HomeMusic } from './music/HomeMusic';
 import { FutureGallery } from './components/FutureGallery';
+import { FlowerField } from './components/FlowerField';
 
 export default function App() {
   const [camera, setCamera] = useState<CameraTurn>(CAMERA_REST);
@@ -76,6 +77,7 @@ export default function App() {
           </a>
         </div>
 
+        <FlowerField disabled={reducedMotion} />
         <FutureGallery />
 
         <HomeParagraphGraph />
