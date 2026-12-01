@@ -4,6 +4,7 @@ date: "2026-12-01"
 updatedAt: "2026-12-01"
 description: "成果を分けるのは大きな決意ではなく、毎日していることだ。John C. Maxwellの1日1ページの読本『The Maxwell Daily Reader』の考え方を、小さく始めて毎日管理すること、肩書きによらない影響力、人への関心と励まし、人を育てて力を手渡すこと、失敗と変化の扱いに分けて整理し、読むときの注意と、自分の一日に置き換える例を加えます。"
 tags: [生き方の設計]
+category: self-development
 lang: ja
 draft: false
 graph: false

@@ -1,5 +1,5 @@
 import legacyTags from './legacyTags.json';
-export const POST_CATEGORIES = ['future-research', 'current-economy', 'engineering', 'strategy-and-decisions'] as const;
+export const POST_CATEGORIES = ['future-research', 'current-economy', 'engineering', 'strategy-and-decisions', 'self-development'] as const;
 export type PostCategory = typeof POST_CATEGORIES[number];
 export type PostListGroup = Exclude<PostCategory, 'future-research'>;
 export const BLOG_CATEGORIES = [
@@ -7,6 +7,7 @@ export const BLOG_CATEGORIES = [
   { key: 'current-economy', label: '時事経済' },
   { key: 'engineering', label: 'エンジニアリング' },
   { key: 'strategy-and-decisions', label: '戦略と意思決定' },
+  { key: 'self-development', label: '自己啓発' },
 ] as const;
 
 export type PostLang = 'ja' | 'en';

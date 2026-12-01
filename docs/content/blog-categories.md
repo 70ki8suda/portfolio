@@ -8,8 +8,11 @@
 | `current-economy` | 時事経済 | `/knowdes?category=current-economy` |
 | `engineering` | エンジニアリング | `/knowdes?category=engineering` |
 | `strategy-and-decisions` | 戦略と意思決定 | `/knowdes?category=strategy-and-decisions` |
+| `self-development` | 自己啓発 | `/knowdes?category=self-development` |
 
 「戦略と意思決定」は、株の売買、麻雀、ポーカーのように、不確かな状況で情報と相手を読み、リスクを考えて選ぶ営みを扱う。
+
+「自己啓発」は、個人の習慣、学び方、関心の生かし方、人との関わり方など、自分の暮らしと仕事をどう組み立てるかを扱う。
 
 新しい技術記事の下書き例:
 

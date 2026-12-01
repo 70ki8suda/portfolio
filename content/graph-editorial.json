@@ -283,28 +283,28 @@
       "decidedBy": "ai"
     },
     "dan-koe-fix-your-life-in-one-day": {
-      "sourceHash": "f0c8b1ddbc11351863a153262afe609fd0f139151a774ecebd43a0e26d10df4a",
+      "sourceHash": "4be7d46910f81854e06c2c44313c9ec0b5494d691748f4c6ee5a660a272915d6",
       "category": "other",
       "decision": "exclude",
       "reason": "Dan Koeの自己変革論（自己像、発達段階、1日の内省手順）を解説する記事。個人の実践法の紹介が主目的で、地図が扱う長期探究の主題（経済・社会の構造、未来像）を論じるものではないため対象外。",
       "decidedBy": "ai"
     },
     "dan-koe-multiple-interests": {
-      "sourceHash": "0c2c0ba4acd46770af186b00204bfc5d8ff616e35ac39ca3d6bd841624f0cbb2",
+      "sourceHash": "05d6682008b99d3330428042ddfb9d74ac857950aa5206b90f13349c12af5c83",
       "category": "other",
       "decision": "exclude",
       "reason": "Dan Koeの「関心の多さを一人事業に載せる」議論と実践手順を解説する記事。個人のキャリアと発信の方法論の紹介が主目的で、地図が扱う長期探究の主題を独立に論じるものではないため対象外。",
       "decidedBy": "ai"
     },
     "crossing-fields-leonardo-kukai-franklin": {
-      "sourceHash": "ebfefe2945030d053fa49e13d55e5f617532ab8da891341186352bdcbde98f88",
+      "sourceHash": "c8521795d444ecb1362b196343d3b3a3625b6dcf6ba7506aef26b58e3cf2658d",
       "category": "other",
       "decision": "exclude",
       "reason": "ダ・ヴィンチ、空海、フランクリンの具体的な仕事を史料からたどる人物・歴史の記事。分野をまたぐ学び方についての筆者の考察とAIへの短い言及を含むが、主目的は三人の事例の叙述であり、地図が扱う長期探究の主題（所有・経済・未来像など）を概念として論じる記事ではないため対象外。関心の横断を扱う既存のDan Koe記事と同じ扱い。",
       "decidedBy": "ai"
     },
     "maxwell-daily-reader": {
-      "sourceHash": "c9569e5917e53c8345b1dad2ed688fbf538259551553f40e8424e35a8843863f",
+      "sourceHash": "fc977042078c646ee9e511ef1f532bd8c4b45cc67eed79b2c0abf7fa4e5d6afe",
       "category": "other",
       "decision": "exclude",
       "reason": "John C. Maxwellの日めくり読本の考え方（毎日の小さな行動、影響力、人への関心、人を育てること、失敗の扱い）を主題別に解説し、筆者の実践例を加える記事。個人の習慣と対人関係の実践法の紹介が主目的で、地図が扱う長期探究の主題を概念として論じるものではないため対象外。同種のDan Koe記事と同じ扱い。",
