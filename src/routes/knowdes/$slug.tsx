@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { createFileRoute, Link, redirect } from '@tanstack/react-router';
 import { canonicalPostUrl, legacyRouteRedirect } from '../../blog/postPaths';
+import { ArticleInteractions } from '../../interactions/ArticleInteractions';
 import { fetchPost } from '../../blog/api';
 import { CommentProvider, ArticleComments } from '../../blog/ArticleCommentPanel';
 import { ArticleGraphRelated } from '../../blog/ArticleGraphRelated';
@@ -81,6 +82,7 @@ function PostPage() {
           <ArticleGraphRelated key={`${post.slug}:${sourceHash}`} slug={post.slug} sourceHash={sourceHash} enabled={post.graph === true}>
             <CommentProvider key={post.slug} post={post}><Markdown source={post.body} /><ArticleComments /></CommentProvider>
           </ArticleGraphRelated>
+          <ArticleInteractions key={post.slug} slug={post.slug} title={post.title} canonical={canonicalPostUrl(post.slug)} />
         </article>
 
         {children.length > 0 && <nav aria-label="この記事を掘り下げる" {...stylex.props(seriesNav.root)}>

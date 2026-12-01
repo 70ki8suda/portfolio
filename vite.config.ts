@@ -13,6 +13,7 @@ export default defineConfig(({ command, isPreview }) => ({
     'process.env.GRAPH_CLAIM_PREVIEW': JSON.stringify(command === 'serve' && !isPreview && process.env.GRAPH_CLAIM_PREVIEW === '1' ? '1' : '0'),
     'process.env.BLOG_FIXTURES': JSON.stringify(command === 'serve' && !isPreview && process.env.BLOG_FIXTURES === '1' ? '1' : '0'),
     'process.env.BLOG_DRAFTS': JSON.stringify(command === 'serve' && !isPreview && process.env.BLOG_DRAFTS === '1' ? '1' : '0'),
+    'process.env.INTERACTIONS_FIXTURE_ADMIN': JSON.stringify(command === 'serve' && !isPreview && process.env.INTERACTIONS_FIXTURE_ADMIN === '1' ? '1' : '0'),
   },
   plugins: [
     musicPreviewServer(command === 'serve' && !isPreview && process.env.MUSIC_GRAPH_PREVIEW === '1'),

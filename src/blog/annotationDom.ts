@@ -1,4 +1,4 @@
-import type {AnnotationParagraph,AnnotationRange,AnnotationSegment} from './commentAnnotations';
+import type {AnnotationParagraph,AnnotationRange} from './commentAnnotations';
 export function annotationParagraphs(root:HTMLElement):AnnotationParagraph[]{
  return Array.from(root.querySelectorAll<HTMLParagraphElement>('p[id^="p-"]')).map(p=>({anchor:p.id,text:p.textContent??''}));
 }
@@ -20,7 +20,7 @@ export function selectedAnnotationRanges(root:HTMLElement,selection:Selection):A
   return {anchor:p.id,start:from,end:to};
  });
 }
-export function annotationRange(root:HTMLElement,segment:AnnotationSegment):Range|null{
+export function annotationRange(root:HTMLElement,segment:AnnotationRange):Range|null{
  const p=Array.from(root.querySelectorAll<HTMLElement>('p[id^="p-"]')).find(p=>p.id===segment.anchor);if(!p)return null;
  const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),range=document.createRange();let offset=0,start=false,end=false;
  while(walker.nextNode()){
