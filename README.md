@@ -28,6 +28,7 @@ React・TypeScript・TanStack Startで構成し、StyleXでスタイルを管理
 
 | 対象 | ドキュメント |
 | --- | --- |
+| ローカル開発・非公開情報の置き場所 | [管理者向け開発手順](docs/local-development.md) |
 | ビルド・公開・復旧 | [Cloudflareへの公開](docs/deployment.md) |
 | 記事のカテゴリー | [カテゴリーの方針](docs/content/blog-categories.md) |
 | 関連グラフ・記事更新時の処理 | [グラフ運用](docs/content/paragraph-graph.md) |

@@ -15,3 +15,6 @@ playwright-report/
 .graph-update-work-*/
 
 __pycache__/
+
+# Private operator notes and local backups; never place these under public/.
+.local-private/
