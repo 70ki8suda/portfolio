@@ -276,7 +276,7 @@
       "decidedBy": "ai"
     },
     "agent-design-and-evals": {
-      "sourceHash": "9383c57b7347eb51ddae5a5c22f9eb96760f3f9e49b9e07defb4c8a4c330df92",
+      "sourceHash": "137d579195273ba8938c3e6638e19c46bb6e21bafcfe8097678768b06381f53f",
       "category": "other",
       "decision": "exclude",
       "reason": "Xで広まった設計の手引きの出どころを確かめたうえで、エージェントの設計（最小構成の選び方、ツールの契約、上限つきループ、記憶の分け方）とカスタム評価の作り方、規則ファイルとして使う条件を、元のGoogle Cloud Techの動画と照らして整理する実装・運用の技法が本文の主目的。所有・暮らし・制度・技術と社会の関係を主題にした長期探究ではないため。engineeringカテゴリーを理由にした一括除外ではなく、本文の目的による判断。",
