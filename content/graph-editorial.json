@@ -269,14 +269,14 @@
       "decidedBy": "ai"
     },
     "agent-work-and-verification": {
-      "sourceHash": "fe16a682163f66e959ada7bb83fa955beeddd083e93f1497645bfef66395ff4d",
+      "sourceHash": "ec9d3860a0523850ee72cb7a2bda8181deb4291723499a31e42fa57fc149c280",
       "category": "other",
       "decision": "exclude",
       "reason": "Addy Osmaniの長文をもとに、エージェントに任せた開発作業を人がどう確かめるか（仮説を先に立てる、検証の定義、差分と決定の読み方、依頼文、責任の所在、日々の習慣）を整理する記事。認知的降伏や技能の衰えにもふれるが、扱いはエージェントを使う開発・プロダクト作業の進め方としてであり、技術と社会・労働の制度を主題にした長期の概念探究には至っていない。分離して単体になった本文を読み直したうえでの判断で、engineeringカテゴリーによる一括除外ではない。",
       "decidedBy": "ai"
     },
     "agent-design-and-evals": {
-      "sourceHash": "137d579195273ba8938c3e6638e19c46bb6e21bafcfe8097678768b06381f53f",
+      "sourceHash": "46631c2d2d1fc22fc8b14f97b64a56ed61c09b73cbb1c5178ae5bf4813944964",
       "category": "other",
       "decision": "exclude",
       "reason": "Xで広まった設計の手引きの出どころを確かめたうえで、エージェントの設計（最小構成の選び方、ツールの契約、上限つきループ、記憶の分け方）とカスタム評価の作り方、規則ファイルとして使う条件を、元のGoogle Cloud Techの動画と照らして整理する実装・運用の技法が本文の主目的。所有・暮らし・制度・技術と社会の関係を主題にした長期探究ではないため。engineeringカテゴリーを理由にした一括除外ではなく、本文の目的による判断。",

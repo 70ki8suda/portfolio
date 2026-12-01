@@ -12,7 +12,7 @@ graph: false
 
 AIエージェントが本番で崩れるとき、原因はモデルの賢さよりも、モデルのまわりに組んだ仕組みの側にあることが少なくありません。どこまでをモデルに任せ、どこからを普通のコードと評価で押さえるのか。
 
-ここで読むのは、Xで「Googleの公式講座」として広まった設計の手引きです。実際には、Google Cloud Techが公開している複数の動画をもとに第三者がまとめた文書で、Googleが書いたものでも、特定のモデルのための資料でもありません。[文書](https://docs.google.com/document/d/1hf0lKt1NqZoJ8pdXcOgArjJULEgaFw5a/edit) この手引きと元の動画から、設計の要点、評価の作り方、規則ファイルとして使うときの条件を整理します。
+以下の内容は、Google Cloud Techが公開している複数の動画と、それをもとに第三者がまとめた[設計の手引き](https://docs.google.com/document/d/1hf0lKt1NqZoJ8pdXcOgArjJULEgaFw5a/edit)にもとづいています。手引きはXで「Googleの公式講座」として広まりましたが、Googleが書いたものでも、特定のモデルのための資料でもありません。
 
 ## 目次
 
