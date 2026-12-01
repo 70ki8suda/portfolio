@@ -12,7 +12,7 @@ describe('topic and editorial listing filters',()=>{
   expect(economy.map(p=>p.slug).sort()).toEqual(['anthropic-financials-and-valuation','dalio-ai-bubble-and-japan-economy','memory-stocks-cycle-and-valuation']);
   expect(essays.some(p=>p.slug==='solarpunk-three-tracks')).toBe(true);
   expect(new Set([...essays,...economy,...engineering,...strategy,...self].map(p=>p.slug)).size).toBe(posts.length);
-  expect(self.map(p=>p.slug).sort()).toEqual(['crossing-fields-leonardo-kukai-franklin','dan-koe-fix-your-life-in-one-day','dan-koe-multiple-interests','maxwell-daily-reader']);
+  expect(self.map(p=>p.slug).sort()).toEqual(['dan-koe-fix-your-life-in-one-day','dan-koe-multiple-interests']);
   expect(self.every(p=>p.graph===false)).toBe(true);
   expect(strategy.map(p=>p.slug)).toEqual(['game-theory-economic-behavior']);
   expect(strategy[0].graph).toBe(true);

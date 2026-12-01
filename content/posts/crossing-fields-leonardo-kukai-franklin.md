@@ -8,6 +8,7 @@ category: self-development
 lang: ja
 draft: false
 graph: false
+parentArticle: dan-koe-multiple-interests
 ---
 
 レオナルド・ダ・ヴィンチは絵を描き、人体を解剖し、機械を設計しました。空海は密教を伝え、書に優れ、ため池を直しました。ベンジャミン・フランクリンは印刷業者で、電気を研究し、図書館や病院を作りました。こう並べると三人とも「何でもできた人」に見えます。けれども、手がけた分野の数を数えても、その人が何をしたのかは分かりません。

@@ -8,6 +8,7 @@ category: self-development
 lang: ja
 draft: false
 graph: false
+parentArticle: dan-koe-fix-your-life-in-one-day
 ---
 
 目標を立てた日は気持ちが高まります。けれども、その目標に近づいたかどうかは、その日のあとに続く何でもない日々に何をしたかで決まります。

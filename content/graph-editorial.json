@@ -297,14 +297,14 @@
       "decidedBy": "ai"
     },
     "crossing-fields-leonardo-kukai-franklin": {
-      "sourceHash": "c8521795d444ecb1362b196343d3b3a3625b6dcf6ba7506aef26b58e3cf2658d",
+      "sourceHash": "02bdeb631f59f2387799399fd86dae0fc0c9f78683cc3c05f207e32f5122f8f6",
       "category": "other",
       "decision": "exclude",
       "reason": "ダ・ヴィンチ、空海、フランクリンの具体的な仕事を史料からたどる人物・歴史の記事。分野をまたぐ学び方についての筆者の考察とAIへの短い言及を含むが、主目的は三人の事例の叙述であり、地図が扱う長期探究の主題（所有・経済・未来像など）を概念として論じる記事ではないため対象外。関心の横断を扱う既存のDan Koe記事と同じ扱い。",
       "decidedBy": "ai"
     },
     "maxwell-daily-reader": {
-      "sourceHash": "fc977042078c646ee9e511ef1f532bd8c4b45cc67eed79b2c0abf7fa4e5d6afe",
+      "sourceHash": "0fe170b3e060f3d61c0db00376c0486f0809a66ddcb6464f0cb4ee3667c33dd0",
       "category": "other",
       "decision": "exclude",
       "reason": "John C. Maxwellの日めくり読本の考え方（毎日の小さな行動、影響力、人への関心、人を育てること、失敗の扱い）を主題別に解説し、筆者の実践例を加える記事。個人の習慣と対人関係の実践法の紹介が主目的で、地図が扱う長期探究の主題を概念として論じるものではないため対象外。同種のDan Koe記事と同じ扱い。",
