@@ -324,6 +324,20 @@
       "decision": "exclude",
       "reason": "ゲーム理論の混合戦略、探索と活用・焼きなまし法、コイントス実験、創作の偶然技法、および78枚タロットを用いた個人の意思決定設計と具体例を主題とする記事であり、未来社会の制度・分配・労働・共同体設計を扱う社会哲学の段落グラフ対象外（strategy-and-decisions 一覧で公開）。",
       "decidedBy": "ai"
+    },
+    "anthropic-courses-prompt-eval-tool-use": {
+      "sourceHash": "d9823a1f443c89d9549b1782f68803300bdeb2fba782efb248b91addad0b4b49",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Anthropic公式コース集（anthropics/courses）のプロンプト構造化・Promptfoo評価・Tool Use実行ループと現行API読み替えを扱う実践エンジニアリング記事であり、未来社会の制度・分配・共同体を扱う社会哲学の段落グラフ対象外（engineering一覧で公開）。",
+      "decidedBy": "ai"
+    },
+    "multi-agent-orchestrator-orca-t3code": {
+      "sourceHash": "9ccce0149ef898d039ae5ef516390c0b43674381cd7ea2d1d9abe1a3d391b834",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "OrcaとT3 Codeの一次コードをもとにマルチエージェント・オーケストレーターの耐障害性・通信・能力注入・コンテキスト引き継ぎを整理する実践エンジニアリング記事であり、社会哲学の段落グラフ対象外（engineering一覧で公開）。",
+      "decidedBy": "ai"
     }
   }
 }
