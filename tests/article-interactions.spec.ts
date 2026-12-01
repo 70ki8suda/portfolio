@@ -71,7 +71,7 @@ for(const width of [1280,390])test.describe(`article interactions at ${width}`,(
   const authorMarks=await page.locator('article mark').count();
   await select(page,anchor,2,8);
   await expect(page.locator('[data-marker-action]')).toHaveCount(0);await expect(page.locator('[data-editor-mode]')).toHaveCount(0);
-  await page.goto(`/admin/music/editor-session?next=${path}`);await expect(page).toHaveURL(new RegExp(path+'$'));
+  await page.goto(`/auth/admin/login?next=${path}`);await expect(page).toHaveURL(new RegExp(path+'$'));
   await expect(page.locator('[data-editor-mode]')).toBeVisible();
   const before=(await shared(page)).length;
   const marked=page.locator('article p[id^="p-"]',{has:page.locator('mark')}).first(),markedAnchor=(await marked.getAttribute('id'))!,markedText=(await marked.textContent())!;
@@ -116,8 +116,17 @@ for(const width of [1280,390])test.describe(`article interactions at ${width}`,(
   await page.locator('[data-editor-end]').click();await expect(page.locator('[data-editor-mode]')).toHaveCount(0);
   await page.reload();await ready(page);await expect(page.locator('[data-editor-mode]')).toHaveCount(0);
  });
+ test('the footer login link returns to the page it was pressed on, as the editor',async({page})=>{
+  await ready(page);await expect(page.locator('[data-editor-mode]')).toHaveCount(0);
+  const link=page.locator('footer [data-admin-login]');await link.scrollIntoViewIfNeeded();await expect(link).toBeVisible();
+  const box=(await link.boundingBox())!;expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(width);
+  await link.click();await expect(page).toHaveURL(new RegExp(path+'$'));
+  await expect(page.locator('[data-editor-mode]')).toBeVisible();
+  await page.locator('[data-editor-end]').click();await expect(page.locator('[data-editor-mode]')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ });
  test('a marker can cross a line break inside one paragraph',async({page})=>{
-  await page.goto('/admin/music/editor-session?next=/knowdes/kukai-heart-sutra-ai-simulation-quantum');
+  await page.goto('/auth/admin/login?next=/knowdes/kukai-heart-sutra-ai-simulation-quantum');
   await expect(bar(page).locator('[data-like-count]')).not.toHaveText('—');
   const found=await page.evaluate(()=>{const p=[...document.querySelectorAll<HTMLElement>('article p[id^="p-"]')].find(p=>/\S\n\S/.test(p.textContent??''));if(!p)return null;const at=p.textContent!.search(/\n/);return {anchor:p.id,start:Math.max(0,at-3),end:at+4,quote:p.textContent!.slice(Math.max(0,at-3),at+4)};});
   expect(found).not.toBeNull();

@@ -5,8 +5,8 @@ import {checkMarker,markerContext} from './markers';
 import {renderedParagraphs} from './post.server';
 import {memoryStore} from './store.server';
 
-const origin='https://70ki8suda.com',key='k'.repeat(43),subject='owner-sub';
-const env:InteractionsEnv={INTERACTIONS_SESSION_KEY:key,INTERACTIONS_RATE_SALT:'rate-salt-for-tests-only',MUSIC_ORIGIN:origin,MUSIC_ACCESS_ISSUER:'https://t.cloudflareaccess.com',MUSIC_ACCESS_AUD:'aud',MUSIC_OWNER_SUB:subject};
+const origin='https://70ki8suda.com',key='k'.repeat(43),adminId=24717695,subject=`github:${adminId}`;
+const env:InteractionsEnv={INTERACTIONS_SESSION_KEY:key,INTERACTIONS_RATE_SALT:'rate-salt-for-tests-only',MUSIC_ORIGIN:origin,GITHUB_OAUTH_CLIENT_ID:'client-id',GITHUB_OAUTH_CLIENT_SECRET:'client-secret',ADMIN_GITHUB_ID:String(adminId)};
 const text='ブラフは、強い手を持ったときの備えである。そして頻度の話が続く。';
 const paragraphs=[{anchor:'p-0123456789abcdef',text},{anchor:'p-fedcba9876543210',text:'別の段落。'}];
 const post=(slug:string)=>slug==='game'?{slug,sourceHash:'hash-1',paragraphs}:undefined;
@@ -14,7 +14,7 @@ function setup(now=1_000_000){
  const store=memoryStore(),clock={now};
  const call=(path:string,init:RequestInit&{cookie?:string;ip?:string}={})=>{
   const headers=new Headers(init.headers);if(init.cookie)headers.set('Cookie',init.cookie);headers.set('CF-Connecting-IP',init.ip??'203.0.113.7');
-  return handleInteractions(new Request(origin+path,{...init,headers}),env,{store,post,verify:async t=>t==='good'?subject:null,now:()=>clock.now});
+  return handleInteractions(new Request(origin+path,{...init,headers}),env,{store,post,now:()=>clock.now});
  };
  const write=(path:string,body:unknown,extra:RequestInit&{cookie?:string;ip?:string}={})=>call(path,{method:extra.method??'PUT',body:typeof body==='string'?body:JSON.stringify(body),...extra,headers:{'Content-Type':'application/json',Origin:origin,...extra.headers}});
  return {store,clock,call,write};
@@ -75,16 +75,6 @@ describe('article interactions over HTTP',()=>{
   expect(seen.every(b=>/^[\w-]{43}$/.test(b)&&!b.includes('203.0.113.7'))).toBe(true);
   clock.now+=61_000;expect((await write('/api/article/game/like',{liked:true}))!.status).toBe(200);
  });
- it('opens an editor session only for the verified owner and only redirects inside the site',async()=>{
-  const {call}=setup();
-  const denied=(await call('/admin/music/editor-session?next=/knowdes/game'))!;expect(denied.status).toBe(403);expect(denied.headers.get('Set-Cookie')).toBeNull();
-  const bad=(await call('/admin/music/editor-session',{headers:{'Cf-Access-Jwt-Assertion':'forged'}}))!;expect(bad.status).toBe(403);
-  const ok=(await call('/admin/music/editor-session?next=/knowdes/game',{headers:{'Cf-Access-Jwt-Assertion':'good'}}))!;
-  expect(ok.status).toBe(303);expect(ok.headers.get('Location')).toBe('/knowdes/game');
-  expect(ok.headers.get('Set-Cookie')).toMatch(/^__Host-kn_editor=[\w.-]+; Path=\/; Max-Age=43200; Secure; HttpOnly; SameSite=Strict$/);
-  for(const next of ['https://evil.example/','//evil.example','/admin/music','/knowdes/../admin','/knowdes/a\\b',''])
-   expect((await call('/admin/music/editor-session?next='+encodeURIComponent(next),{headers:{'Cf-Access-Jwt-Assertion':'good'}}))!.headers.get('Location')).toBe('/knowdes');
- });
  it('accepts markers only from a valid session and only when they match the current text',async()=>{
   const {call,write,store,clock}=setup();
   const session='__Host-kn_editor='+await issueSession(key,subject,clock.now);
@@ -122,14 +112,6 @@ describe('article interactions over HTTP',()=>{
   store.likeState=async()=>{throw new Error('db down');};store.setLike=async()=>{throw new Error('db down');};
   const read=(await call('/api/article/game/interactions'))!;expect(read.status).toBe(503);expect(await read.json()).toEqual({error:'unavailable'});
   expect((await write('/api/article/game/like',{liked:true}))!.status).toBe(503);
- });
- it('ends an editor session only for its holder and from the site itself',async()=>{
-  const {call,clock}=setup();const session='__Host-kn_editor='+await issueSession(key,subject,clock.now);
-  expect((await call('/admin/music/editor-session/end',{cookie:session}))!.status).toBe(405);
-  expect((await call('/admin/music/editor-session/end',{method:'POST',cookie:session}))!.status).toBe(403);
-  expect((await call('/admin/music/editor-session/end',{method:'POST',headers:{Origin:origin}}))!.status).toBe(403);
-  const ended=(await call('/admin/music/editor-session/end',{method:'POST',cookie:session,headers:{Origin:origin}}))!;
-  expect(ended.status).toBe(204);expect(ended.headers.get('Set-Cookie')).toBe('__Host-kn_editor=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict');
  });
  it('refuses a short rate salt as missing configuration',async()=>{
   const {store}=setup();
@@ -176,5 +158,120 @@ describe('paragraph text for markers',()=>{
   const text=p[1].text,start=4,end=10;
   expect(checkMarker({anchor:p[1].anchor,start,end,quote:text.slice(start,end),...markerContext(text,start,end)},p)).toBe(true);
   expect(text.slice(start,end)).toContain('\n');
+ });
+});
+
+describe('admin login with GitHub',()=>{
+ type Github={token?:unknown;tokenStatus?:number;user?:unknown;userStatus?:number;fail?:boolean};
+ function world(github:Github={},now=1_000_000){
+  const store=memoryStore(),clock={now},calls:{url:string;init?:RequestInit}[]=[];
+  const fetcher=(async(input:RequestInfo|URL,init?:RequestInit)=>{
+   const url=String(input);calls.push({url,init});
+   if(github.fail)throw new Error('network');
+   if(url==='https://github.com/login/oauth/access_token')return Response.json(github.token??{access_token:'gho_test',token_type:'bearer',scope:''},{status:github.tokenStatus??200});
+   if(url==='https://api.github.com/user')return Response.json(github.user??{id:adminId,type:'User',login:'someone'},{status:github.userStatus??200});
+   return new Response(null,{status:204});
+  }) as typeof fetch;
+  const call=(path:string,init:RequestInit&{cookie?:string;ip?:string}={},e:InteractionsEnv=env)=>{
+   const headers=new Headers(init.headers);if(init.cookie)headers.set('Cookie',init.cookie);headers.set('CF-Connecting-IP',init.ip??'203.0.113.7');
+   return handleInteractions(new Request(origin+path,{...init,headers}),e,{store,post,now:()=>clock.now,fetch:fetcher});
+  };
+  const begin=async(next='/knowdes/game')=>{
+   const r=(await call('/auth/admin/login?next='+encodeURIComponent(next)))!,to=new URL(r.headers.get('Location')!);
+   const pending=r.headers.getSetCookie().find(c=>c.startsWith('__Host-kn_oauth='))!;
+   return {r,to,pending,cookie:pending.split(';')[0],state:to.searchParams.get('state')!};
+  };
+  return {store,clock,calls,call,begin};
+ }
+ const editorCookie=(r:Response)=>r.headers.getSetCookie().find(c=>c.startsWith('__Host-kn_editor=')&&!c.startsWith('__Host-kn_editor=;'));
+ it('sends the browser to GitHub with a state and a PKCE challenge kept in a short-lived cookie',async()=>{
+  const {begin}=world(),{r,to,pending,cookie}=await begin();
+  expect(r.status).toBe(302);expect(to.origin+to.pathname).toBe('https://github.com/login/oauth/authorize');expect(r.headers.get('Referrer-Policy')).toBe('no-referrer');
+  expect(to.searchParams.get('client_id')).toBe('client-id');expect(to.searchParams.get('redirect_uri')).toBe(origin+'/auth/admin/callback');
+  expect(to.searchParams.get('code_challenge_method')).toBe('S256');expect(to.searchParams.get('scope')).toBe('');expect(to.searchParams.get('allow_signup')).toBe('false');
+  expect(to.searchParams.get('state')).toMatch(/^[\w-]{43}$/);expect(to.toString()).not.toContain('client-secret');
+  expect(pending).toMatch(/; Path=\/; Max-Age=600; Secure; HttpOnly; SameSite=Lax$/);expect(editorCookie(r)).toBeUndefined();
+  const [,,verifier]=cookie.split('=')[1].split('.');
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+  expect(to.searchParams.get('code_challenge')).toBe(btoa(String.fromCharCode(...digest)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_'));
+  expect(verifier.length).toBeGreaterThanOrEqual(43);
+ });
+ it('opens an editor session only when GitHub says the caller is the fixed account',async()=>{
+  const {begin,call,calls,clock}=world(),{cookie,state,pending}=await begin();
+  const done=(await call(`/auth/admin/callback?code=abc&state=${state}`,{cookie}))!;
+  expect(done.status).toBe(303);expect(done.headers.get('Location')).toBe('/knowdes/game');
+  const session=editorCookie(done)!;expect(session).toMatch(/; Path=\/; Max-Age=43200; Secure; HttpOnly; SameSite=Strict$/);
+  expect(done.headers.getSetCookie()).toContain('__Host-kn_oauth=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax');
+  expect(await readSession(key,session.split(';')[0].split('=')[1],subject,clock.now)).toBe(true);
+  const exchange=calls.find(c=>c.url.endsWith('/access_token'))!,form=new URLSearchParams(String(exchange.init!.body));
+  expect(exchange.init!.method).toBe('POST');expect(form.get('code')).toBe('abc');expect(form.get('client_secret')).toBe('client-secret');
+  expect(form.get('redirect_uri')).toBe(origin+'/auth/admin/callback');expect(form.get('code_verifier')).toBe(pending.split(';')[0].split('=')[1].split('.')[2]);
+  expect(new Headers(calls.find(c=>c.url==='https://api.github.com/user')!.init!.headers).get('Authorization')).toBe('Bearer gho_test');
+  // The token is neither stored nor sent to the browser.
+  expect(JSON.stringify([...done.headers])).not.toContain('gho_test');
+  expect((await (await call('/api/article/game/interactions',{cookie:session.split(';')[0]}))!.json()).admin).toBe(true);
+ });
+ it('refuses every other outcome and never issues a session',async()=>{
+  const refused=async(github:Github,change:(x:{cookie:string;state:string})=>{path?:string;cookie?:string}=()=>({}),advance=0)=>{
+   const w=world(github),b=await w.begin(),c=change(b);w.clock.now+=advance;
+   const r=(await w.call(c.path??`/auth/admin/callback?code=abc&state=${b.state}`,{cookie:'cookie' in c?c.cookie:b.cookie}))!;
+   expect(editorCookie(r)).toBeUndefined();expect(r.headers.get('Location')).toBeNull();return r.status;
+  };
+  expect(await refused({user:{id:adminId+1,type:'User'}})).toBe(403);
+  expect(await refused({user:{id:String(adminId),type:'User'}})).toBe(403);
+  expect(await refused({user:{id:adminId,type:'Organization'}})).toBe(403);
+  expect(await refused({user:{login:'70ki8suda'}})).toBe(403);
+  expect(await refused({userStatus:401})).toBe(403);
+  expect(await refused({token:{error:'bad_verification_code'}})).toBe(403);
+  expect(await refused({token:{access_token:'t',token_type:'mac'}})).toBe(403);
+  expect(await refused({tokenStatus:500})).toBe(403);
+  expect(await refused({fail:true})).toBe(403);
+  expect(await refused({},()=>({cookie:undefined}))).toBe(403);
+  expect(await refused({},b=>({path:`/auth/admin/callback?code=abc&state=${b.state.slice(0,-1)}x`}))).toBe(403);
+  expect(await refused({},()=>({path:'/auth/admin/callback?code=abc'}))).toBe(403);
+  expect(await refused({},b=>({path:`/auth/admin/callback?state=${b.state}`}))).toBe(403);
+  expect(await refused({},b=>({path:`/auth/admin/callback?error=access_denied&state=${b.state}`}))).toBe(403);
+  expect(await refused({},b=>({cookie:b.cookie.replace(/\.[^.]+$/,'.L2V2aWw')}))).toBe(403);
+  expect(await refused({},()=>({}),601_000)).toBe(403);
+ });
+ it('never contacts GitHub when the state does not match',async()=>{
+  const w=world(),b=await w.begin();
+  await w.call('/auth/admin/callback?code=abc&state=wrong',{cookie:b.cookie});
+  expect(w.calls).toHaveLength(0);
+ });
+ it('returns only to pages of this site',async()=>{
+  for(const [next,want] of [['/knowdes/game','/knowdes/game'],['/knowdes','/knowdes'],['/','/'],['https://evil.example/','/knowdes'],['//evil.example','/knowdes'],['/knowdes/../admin/music','/knowdes'],['/admin/music','/knowdes'],['/knowdes/game?x=1','/knowdes']] as const){
+   const w=world(),b=await w.begin(next);
+   expect([next,(await w.call(`/auth/admin/callback?code=abc&state=${b.state}`,{cookie:b.cookie}))!.headers.get('Location')]).toEqual([next,want]);
+  }
+ });
+ it('logs out only its holder and only from the site itself',async()=>{
+  const {call,clock}=world();const session='__Host-kn_editor='+await issueSession(key,subject,clock.now);
+  expect((await call('/auth/admin/logout',{cookie:session}))!.status).toBe(405);
+  expect((await call('/auth/admin/logout',{method:'POST',cookie:session}))!.status).toBe(403);
+  expect((await call('/auth/admin/logout',{method:'POST',headers:{Origin:origin}}))!.status).toBe(403);
+  const ended=(await call('/auth/admin/logout',{method:'POST',cookie:session,headers:{Origin:origin}}))!;
+  expect(ended.status).toBe(204);expect(ended.headers.get('Set-Cookie')).toBe('__Host-kn_editor=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict');
+ });
+ it('is unavailable without its configuration, while reading and liking keep working',async()=>{
+  for(const missing of ['GITHUB_OAUTH_CLIENT_ID','GITHUB_OAUTH_CLIENT_SECRET','ADMIN_GITHUB_ID'] as const){
+   const w=world(),partial={...env,[missing]:undefined};
+   expect((await w.call('/auth/admin/login',{},partial))!.status).toBe(503);
+   expect((await w.call('/auth/admin/callback?code=a&state=b',{},partial))!.status).toBe(503);
+   expect((await w.call('/api/article/game/interactions',{},partial))!.status).toBe(200);
+  }
+  const w=world();
+  expect((await w.call('/auth/admin/login',{},{...env,ADMIN_GITHUB_ID:'not-a-number'}))!.status).toBe(503);
+  expect((await w.call('/auth/admin/login',{},{...env,ADMIN_GITHUB_ID:'9999999999999999'}))!.status).toBe(503);
+  const liked=(await w.call('/api/article/game/like',{method:'PUT',headers:{'Content-Type':'application/json',Origin:origin},body:'{"liked":true}'},{...env,GITHUB_OAUTH_CLIENT_ID:undefined}))!;expect(liked.status).toBe(200);
+  // A session signed for the old Access subject, or for another account, is not an editor.
+  for(const other of ['owner-sub','github:1'])expect((await (await w.call('/api/article/game/interactions',{cookie:'__Host-kn_editor='+await issueSession(key,other,w.clock.now)}))!.json()).admin).toBe(false);
+  expect(await w.call('/admin/music/editor-session')).toBeNull();
+ });
+ it('limits login attempts per address',async()=>{
+  const w=world();
+  for(let i=0;i<10;i++)expect((await w.call('/auth/admin/login'))!.status).toBe(302);
+  expect((await w.call('/auth/admin/login'))!.status).toBe(429);
+  expect((await w.call('/auth/admin/login',{ip:'203.0.113.8'}))!.status).toBe(302);
  });
 });

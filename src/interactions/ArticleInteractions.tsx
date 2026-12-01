@@ -132,7 +132,7 @@ export function ArticleInteractions({slug,title,canonical}:{slug:string;title:st
 
  async function endSession(){
   setFloating(null);
-  try{const response=await fetch('/admin/music/editor-session/end',{method:'POST',credentials:'same-origin'});if(!response.ok)throw new Error();setState(s=>({...s,admin:false,unplaced:0}));}
+  try{const response=await fetch('/auth/admin/logout',{method:'POST',credentials:'same-origin'});if(!response.ok)throw new Error();setState(s=>({...s,admin:false,unplaced:0}));}
   catch{setNotice('編集セッションを終了できませんでした。');}
  }
  const count=state.likes===null?'—':String(state.likes);

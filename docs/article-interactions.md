@@ -33,8 +33,9 @@ npx wrangler d1 migrations apply knowdes-interactions --remote
 
 ## 共有マーカー
 
-- 管理者が `https://70ki8suda.com/admin/music/editor-session?next=/knowdes/<slug>` を開くと、Cloudflare Accessのログインのあと記事へ戻り、12時間の編集セッションが始まる。この経路は、すでにAccessで保護している `/admin/music` の配下に置いてあるので、Accessの設定は変えていない。
-- Workerは `Cf-Access-Jwt-Assertion` の署名、issuer、audience、有効期間、固定のsubjectを検証する（音楽の管理画面と同じ `MUSIC_ACCESS_ISSUER` / `MUSIC_ACCESS_AUD` / `MUSIC_OWNER_SUB`）。合格したときだけ、編集セッションCookie `__Host-kn_editor`（HMAC署名、`Secure; HttpOnly; SameSite=Strict`）を発行する。
+- 管理者は、各ページのフッターにある「管理者ログイン」（`/auth/admin/login?next=<元のページ>`）からGitHubでログインする。成功すると元のページへ戻り、12時間の編集セッションが始まる。Cloudflare Accessは記事の編集には使わない（音楽の管理画面のAccessは変えていない）。
+- ログインはGitHubのOAuth（認可コード＋PKCE、scopeなし）。Workerは、1回限りの `state` とPKCEの検証値を10分のCookie `__Host-kn_oauth`（`Secure; HttpOnly; SameSite=Lax`）に置き、戻ってきた `state` が一致したときだけコードをトークンに交換し、`https://api.github.com/user` をサーバー側で呼ぶ。返ってきた数値の `id` が `ADMIN_GITHUB_ID` と一致し、`type` が `User` のときだけ、編集セッションCookie `__Host-kn_editor`（HMAC署名、`Secure; HttpOnly; SameSite=Strict`）を発行する。ログイン名ではなく数値のidで照合するのは、名前は変更や再取得がありうるからである。トークンは保存もログ出力もせず、照合のあと失効させる。それ以外の結果（別のアカウント、拒否、stateの不一致、期限切れ、GitHubの障害）はすべて403で、セッションは発行しない。
+- 戻り先は `/`、`/knowdes`、`/knowdes/<slug>` だけ。ログインの試行は1アドレスあたり1分10回まで。ログアウトは `POST /auth/admin/logout`（同一Origin、セッション保持者のみ）。
 - 編集セッション中は、本文を選ぶと「マーカーを付ける」、共有マーカーをクリックすると「マーカーを外す」が出る。保存は即時で、再deployは要らない。
 - マーカーは段落アンカー（段落テキストのhash）とオフセットで保存する。書き込み時にサーバーが現在の記事本文と照合し、引用文と前後の文脈が一致しなければ保存しない。本文を編集して段落が変わると、その段落のマーカーは表示されなくなる（別の場所へ移すことはしない）。編集セッション中は、配置できない件数が記事の下に出る。
 - 表示はCSS Custom Highlight API（`::highlight(shared-markers)`）で行い、記事のDOMは変えない。コメントのハイライト、Reactが管理するノード、著者マーカーの `<mark>` に触れないためである。この APIがないブラウザでは共有マーカーは表示されない（コメントのハイライトと同じ扱い）。
@@ -51,6 +52,9 @@ npx wrangler d1 migrations apply knowdes-interactions --remote
 | `INTERACTIONS_DB` | D1 binding | 上のデータベース |
 | `INTERACTIONS_SESSION_KEY` | secret | 編集セッションの署名鍵。32文字以上の乱数 |
 | `INTERACTIONS_RATE_SALT` | secret | 回数制限のキーに混ぜる乱数 |
+| `GITHUB_OAUTH_CLIENT_ID` | secret | GitHub OAuth AppのClient ID |
+| `GITHUB_OAUTH_CLIENT_SECRET` | secret | 同じAppのClient secret |
+| `ADMIN_GITHUB_ID` | secret | 編集を許すGitHubアカウントの数値id（秘密ではないが、設定ファイルを変えずに済むようsecretとして置く） |
 
 どれかが欠けているとAPIは503を返し、ページ側は件数を「—」と表示する。
 
@@ -63,6 +67,21 @@ openssl rand -base64 48 | tr -d '\n' | npx wrangler secret put INTERACTIONS_RATE
 
 ## 開発サーバー
 
-`npm run dev` ではD1もAccessも使わず、メモリ上の保存と仮の鍵で動く。`INTERACTIONS_FIXTURE_ADMIN=1` を付けて起動したときだけ、`/admin/music/editor-session` がローカルの編集者として通る。この分岐は本番ビルドには含まれない。
+`npm run dev` ではD1もGitHubも使わず、メモリ上の保存と仮の鍵で動く。`INTERACTIONS_FIXTURE_ADMIN=1` を付けて起動したときだけ、「管理者ログイン」がその場でローカルの編集者として通る。付けないときはログインは使えない。この分岐は本番ビルドには含まれない。
 
 テスト: `npx vitest run src/interactions`、`tests/article-interactions.spec.ts`（`INTERACTIONS_FIXTURE_ADMIN=1` の開発サーバーが必要）。
+
+## GitHub OAuth Appの登録
+
+GitHubの Settings → Developer settings → OAuth Apps → New OAuth App で作る。
+
+- Homepage URL：`https://70ki8suda.com`
+- Authorization callback URL：`https://70ki8suda.com/auth/admin/callback`
+- Device Flowは有効にしない。
+
+Client IDとClient secretを、値を画面やログに残さない形でWorkerのsecretに入れる。
+
+```sh
+npx wrangler secret put GITHUB_OAUTH_CLIENT_ID
+npx wrangler secret put GITHUB_OAUTH_CLIENT_SECRET
+```

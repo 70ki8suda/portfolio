@@ -5,7 +5,7 @@ async function sign(key:string,subject:string,expires:number){
  const k=await crypto.subtle.importKey('raw',encoder.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  return b64(await crypto.subtle.sign('HMAC',k,encoder.encode(`kn-editor-v1\n${subject}\n${expires}`)));
 }
-/** Issued only after the Access assertion has been verified for the fixed owner. */
+/** Issued only after the login has confirmed the fixed owner. */
 export async function issueSession(key:string,subject:string,now:number){
  const expires=now+SESSION_MS;return `v1.${expires}.${await sign(key,subject,expires)}`;
 }

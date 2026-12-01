@@ -12,6 +12,7 @@ import { githubProfile } from './site';
 import { HomeParagraphGraph } from './blog/HomeParagraphGraph';
 import { HomeMusic } from './music/HomeMusic';
 import { FutureGallery } from './components/FutureGallery';
+import { AdminLogin } from './components/AdminLogin';
 import { FlowerField } from './components/FlowerField';
 
 export default function App() {
@@ -101,6 +102,7 @@ export default function App() {
       <footer {...stylex.props(page.footer)}>
         <a href="#top" {...stylex.props(page.footerIdentity)}><SignalMark /><span>70ki8suda</span></a>
         <span {...stylex.props(shared.label, page.footerNote)}>Made of code. Open to possibility.</span>
+        <AdminLogin />
         <a href="#top" {...stylex.props(shared.textLink, page.backTop)}>Back to top <span aria-hidden="true">↑</span></a>
       </footer>
     </div>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AdminLogin } from './AdminLogin';
 import * as stylex from '@stylexjs/stylex';
 import { Link } from '@tanstack/react-router';
 import { ArrowIcon, SignalMark } from './Icons';
@@ -32,6 +33,7 @@ export function PageShell({ section, immersive = false, children }: PageShellPro
       {!immersive && <footer {...stylex.props(page.footer)}>
         <Link to="/" activeOptions={{ exact: true }} {...stylex.props(page.footerIdentity)}><SignalMark /><span>{siteName}</span></Link>
         <span {...stylex.props(shared.label, page.footerNote)}>Made of code. Open to possibility.</span>
+        <AdminLogin />
         <a href="#main" {...stylex.props(shared.textLink, page.backTop)}>Back to top <span aria-hidden="true">↑</span></a>
       </footer>}
     </div>
