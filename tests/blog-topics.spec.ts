@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 for (const width of [1280,390]) test(`editorial tabs and topic URLs at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});await page.goto('/knowdes');
  const main=page.locator('#main'),groups=main.getByRole('navigation',{name:'記事の区分'});
- const essays=groups.getByRole('link',{name:'未来研究'}),economy=groups.getByRole('link',{name:'時事経済'});
+ const essays=groups.getByRole('link',{name:'社会哲学・未来構想'}),economy=groups.getByRole('link',{name:'時事経済'});
  await expect(essays).toHaveAttribute('aria-current','page');
  await expect(main.locator('time')).toHaveCount(0);
  await expect(main.locator('h2 a[href="/knowdes/dalio-ai-bubble-and-japan-economy"]')).toHaveCount(0);

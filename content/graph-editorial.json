@@ -199,10 +199,10 @@
       "decidedBy": "ai"
     },
     "attention-and-awareness": {
-      "sourceHash": "215c0b9b06dcbd7401360ed27d6b7103e5937aa13048019ac2253d6503839b7d",
-      "category": "long-term",
-      "decision": "include",
-      "reason": "Transformerの計算、対談の体験、上座部の分類と初期経典を比較し、注意の向け方・習慣・苦・気づきと評価制度の関係を問い直す概念探究。実装手順や時事判断を主目的とせず、比較の限界と話者の条件を伴う独立論点がある。",
+      "sourceHash": "19f996a5ab9f2d4ded1fcecb96f78a9539e80aab0856469309dce72f40974c54",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Transformerの注意の計算と、初期仏典・上座部の教理が説く心の向け方を比べる記事。個人の心の実践が中心で、制度・労働・分配・共同体の構想を論じるものではない。地図を社会哲学に集中する方針（2026-12-01）により、仏教カテゴリーの記事として一覧に残し、地図から除外する。",
       "decidedBy": "ai"
     },
     "agent-design-first-agent-to-multi-agent": {
@@ -220,10 +220,10 @@
       "decidedBy": "ai"
     },
     "kukai-heart-sutra-ai-simulation-quantum": {
-      "sourceHash": "d2d927e1a68def6e49798521ed572423224e2a26a4a0d6390cefd0c4104b493a",
-      "category": "long-term",
-      "decision": "include",
-      "reason": "空海の般若心経読解と中観の空をAIの表象・シミュレーション・量子解釈と比較する概念探究。宗教的実践/科学の前提と根拠/筆者の類比を区別する独立論点を含み、時事や実装手順を主目的としない。",
+      "sourceHash": "b97683ee3b6a88f6f1f9c5d5ac7f13d1431344557f35ea2fccfd6eee8b9e59bc",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "空海『般若心経秘鍵』の読み方と空の教理を、AIの内部表現・シミュレーション仮説・量子力学の解釈と認識論の面で比べる記事。未来社会の制度や暮らしの構想には接続しない。地図を社会哲学に集中する方針（2026-12-01）により、仏教カテゴリーの記事として一覧に残し、地図から除外する。",
       "decidedBy": "ai"
     },
     "ai-formal-verification": {
@@ -238,20 +238,24 @@
       "category": "long-term",
       "decision": "include",
       "reason": "量子観測、意識による収縮、simulation仮説について、実験・解釈・形而上学・筆者の条件付き比較を区別し、何が根拠となるかを問う長期の概念探究。特定時点の相場や実装手順ではなく、認識と実在の関係を主要論点として扱う。",
-      "decidedBy": "ai"
+      "decidedBy": "ai",
+      "override": {
+        "decision": "exclude",
+        "reason": "ユーザー指定の方針（2026-12-01）による判断: 地図は未来社会の構想に関わる社会哲学に集中する。量子力学の解釈・意識・シミュレーション仮説を扱う認識論の記事で、制度・労働・分配・共同体・暮らしの構想には接続しないため、一覧には残し地図から除外する。"
+      }
     },
     "kukai-inner-light-mitsugon": {
-      "sourceHash": "1730fb78c85709908efb2500b578cf4ea907491e4e367d3a94d1d6288f01f0c2",
-      "category": "long-term",
-      "decision": "include",
-      "reason": "空海の即身成仏・菩提心・密厳国土を原典と現代宗派の説明からたどり、仏教の慈悲と日常への筆者の応用を条件・帰属を分けて論じる概念探究。",
+      "sourceHash": "2a51686cc4f98c92e59cb4cab0e0d23fb6611978882c2bfc5db5e0874a73f8f1",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "空海の即身成仏と密厳国土の教理を、著作と典拠から確かめる記事。心の変化が身近な世界に届く道筋に触れるが、制度・共同体・労働・分配の構想を論じるものではない。地図を未来社会の構想に関わる社会哲学に集中する方針（2026-12-01）により、仏教カテゴリーの記事として一覧に残し、地図から除外する。",
       "decidedBy": "ai"
     },
     "craving-and-enough": {
-      "sourceHash": "078ad0a1547aff33064e057672dc2d3ca9faf40140d406131b3da40bc6a5d282",
+      "sourceHash": "2a3dbdb56ff45a7b5e4f2b26782e5900b64e963a14f2bf1a3b1275fa8d2998f9",
       "category": "long-term",
       "decision": "include",
-      "reason": "仏典の渇愛と意欲、研究の条件、企業収益と社会比較、自由と生活基盤、遊びと必要十分を比較する長期的概念探究。本人経験は入口であり、時事判断や商品紹介が主目的ではない。",
+      "reason": "仏典の渇愛と意欲、研究の条件、企業収益と社会比較、自由と生活基盤、遊びと必要十分を比較する長期的概念探究。本人経験は入口であり、時事判断や商品紹介が主目的ではない。 仏教カテゴリーの記事だが、欲望を収益にする経済の仕組みと、必要十分な暮らしの決め方を論じており、暮らしと経済の未来の構想に実質的に接続するため、地図への参加を続ける（2026-12-01の方針で再確認）。",
       "decidedBy": "ai"
     },
     "game-theory-economic-behavior": {
@@ -259,7 +263,11 @@
       "category": "long-term",
       "decision": "include",
       "reason": "戦略的相互依存、期待効用、提携と配分、形式的な公平と複数秩序を原著から検討し、麻雀と市場への適用条件を比較する長期的概念探究。個別売買推奨や時事判断が主目的ではない。",
-      "decidedBy": "ai"
+      "decidedBy": "ai",
+      "override": {
+        "decision": "exclude",
+        "reason": "ユーザー指定（2026-12-01）: 地図は未来社会の構想に関わる社会哲学に集中する。ゲーム理論は「戦略と意思決定」の記事として一覧に残し、地図からは除外する。"
+      }
     },
     "frieren-and-solved-world": {
       "sourceHash": "beeabda1bbf51005778ad059d36ef15ff6475e5dd22b341f76f53461a097d6fc",

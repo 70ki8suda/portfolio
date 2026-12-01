@@ -1,13 +1,14 @@
 import legacyTags from './legacyTags.json';
-export const POST_CATEGORIES = ['future-research', 'current-economy', 'engineering', 'strategy-and-decisions', 'self-development'] as const;
+export const POST_CATEGORIES = ['future-research', 'current-economy', 'engineering', 'strategy-and-decisions', 'self-development', 'buddhism'] as const;
 export type PostCategory = typeof POST_CATEGORIES[number];
 export type PostListGroup = Exclude<PostCategory, 'future-research'>;
 export const BLOG_CATEGORIES = [
-  { key: 'future-research', label: '未来研究' },
+  { key: 'future-research', label: '社会哲学・未来構想' },
   { key: 'current-economy', label: '時事経済' },
   { key: 'engineering', label: 'エンジニアリング' },
   { key: 'strategy-and-decisions', label: '戦略と意思決定' },
   { key: 'self-development', label: '自己啓発' },
+  { key: 'buddhism', label: '仏教' },
 ] as const;
 
 export type PostLang = 'ja' | 'en';

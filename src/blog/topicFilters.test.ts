@@ -8,15 +8,18 @@ const allPosts = collectPosts(sources, {includeDrafts:false});
 const posts = listedPosts(allPosts).map(p=>({...p,listGroup:postListGroup(p,(editorial.articles as Record<string,{category:string}>)[p.slug]?.category)}));
 describe('topic and editorial listing filters',()=>{
  it('partitions the three current economy articles and keeps music in essays',()=>{
-  const economy=filterByListGroup(posts,'current-economy'),essays=filterByListGroup(posts),engineering=filterByListGroup(posts,'engineering'),strategy=filterByListGroup(posts,'strategy-and-decisions'),self=filterByListGroup(posts,'self-development');
+  const economy=filterByListGroup(posts,'current-economy'),essays=filterByListGroup(posts),engineering=filterByListGroup(posts,'engineering'),strategy=filterByListGroup(posts,'strategy-and-decisions'),self=filterByListGroup(posts,'self-development'),buddhism=filterByListGroup(posts,'buddhism');
   expect(economy.map(p=>p.slug).sort()).toEqual(['anthropic-financials-and-valuation','dalio-ai-bubble-and-japan-economy','memory-stocks-cycle-and-valuation']);
   expect(essays.some(p=>p.slug==='solarpunk-three-tracks')).toBe(true);
-  expect(new Set([...essays,...economy,...engineering,...strategy,...self].map(p=>p.slug)).size).toBe(posts.length);
+  expect(new Set([...essays,...economy,...engineering,...strategy,...self,...buddhism].map(p=>p.slug)).size).toBe(posts.length);
+  // Category and graph membership are separate: one Buddhism article stays on the map because it argues about an economy built on craving.
+  expect(buddhism.map(p=>[p.slug,p.graph]).sort()).toEqual([['attention-and-awareness',false],['craving-and-enough',true],['kukai-heart-sutra-ai-simulation-quantum',false],['kukai-inner-light-mitsugon',false]]);
+  expect(essays.find(p=>p.slug==='quantum-consciousness-simulation')?.graph).toBe(false);
   expect(self.map(p=>p.slug).sort()).toEqual(['dan-koe-fix-your-life-in-one-day','dan-koe-multiple-interests']);
   expect(self.every(p=>p.graph===false)).toBe(true);
   expect(strategy.map(p=>p.slug)).toEqual(['game-theory-economic-behavior']);
-  expect(strategy[0].graph).toBe(true);
-  expect(essays.some(p=>economy.includes(p)||engineering.includes(p)||strategy.includes(p)||self.includes(p))).toBe(false);
+  expect(strategy[0].graph).toBe(false);
+  expect(essays.some(p=>economy.includes(p)||engineering.includes(p)||strategy.includes(p)||self.includes(p)||buddhism.includes(p))).toBe(false);
   expect(engineering.map(p=>p.slug).sort()).toEqual(['agent-design-and-evals','agent-design-first-agent-to-multi-agent','agent-engineering-setup','agent-work-and-verification','ai-formal-verification','harness-loop-graph-engineering','ontology-for-ai-workflows']);
   expect(engineering.some(p=>economy.includes(p))).toBe(false);
  });

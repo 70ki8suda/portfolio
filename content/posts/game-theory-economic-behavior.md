@@ -6,7 +6,7 @@ tags: [ゲーム理論]
 category: strategy-and-decisions
 lang: ja
 draft: false
-graph: true
+graph: false
 updatedAt: "2026-12-01"
 ---
 

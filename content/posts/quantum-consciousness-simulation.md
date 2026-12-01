@@ -5,7 +5,7 @@ description: "「見るまで決まらない」という量子力学の語られ
 tags: [意識と実在]
 lang: ja
 draft: false
-graph: true
+graph: false
 updatedAt: "2026-11-26"
 ---
 

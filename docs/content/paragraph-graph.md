@@ -1,6 +1,6 @@
 # 段落の地図を更新する
 
-`/knowdes?view=graph` は長く育てるテーマの地図です。通常の記事一覧やタグとは別に、記事の frontmatter に `graph: true` を書いた公開記事だけが参加します。省略時は対象外、`draft: true` は常に対象外です。通常一覧は「未来研究」と「時事経済」に分かれ、地図の参加資格とは独立です。現在は Gary の経済観、ソーラーパンク入門、e/acc、Deep Utopia、資本主義リアリズムと精神性（solarpunk-capitalist-realism-and-spirituality）、ソーラーパンクとd/acc（solarpunk-and-dacc）、プルラリティ（plurality）、ラディカル・マーケット（radical-markets）、MasonとGabrielの資本主義論（postcapitalism-mason-gabriel）、風の谷とマタギドライヴ（kazenotani-and-matagi-drive）、侘び・寂び・無常（wabi-sabi-impermanence-solarpunk）、HickelとMcAfeeの成長・資源論とAI（less-is-more-and-more-from-less）、Graeberと能力主義・AI労働論（bullshit-jobs-meritocracy-and-ai）の13記事を選んでいます。時事の企業・株式調査と、概念を論じる本文のない音楽セレクションは一覧で読めます。
+`/knowdes?view=graph` は長く育てるテーマの地図です。通常の記事一覧やタグとは別に、記事の frontmatter に `graph: true` を書いた公開記事だけが参加します。省略時は対象外、`draft: true` は常に対象外です。一覧のカテゴリー（社会哲学・未来構想、仏教、自己啓発、エンジニアリング、時事経済、戦略と意思決定）は、地図の参加資格とは独立です。地図の対象は、未来社会の制度・労働・分配・共同体・暮らしの構想に実質的に接続する社会哲学の記事です（ポスト資本主義、風の谷とマタギドライヴ、Deep Utopia、ソーラーパンク、AIと仕事・分配など）。仏教の教義の深掘り、個人の実践、ゲーム理論、認識論の記事は原則として対象外ですが、カテゴリー名や単語では決めず、本文が制度や暮らしの未来に実質的に接続していれば参加させます（例：渇愛と、欲望で稼ぐ仕組みを論じる craving-and-enough は仏教カテゴリーのまま参加）。時事の企業・株式調査と、概念を論じる本文のない音楽セレクションは一覧で読めます。
 
 ## AI執筆・改稿の完了手順
 
@@ -129,7 +129,7 @@ Reagraphのcustom固定座標を使い、記事も段落も保存座標×同じ�
 
 ### 内容の更新日
 
-執筆AIは `graph:update` の前に `npm run posts:update-dates` を実行する。未来研究（時事経済以外）の `updatedAt` はGitで記録された本文変更日（日本時間）を基にし、公開日より前にはしない。初回公開は `date` と同日。本文が未commitなら当日を記録し、タグ・UI変更では維持する。`--check` は更新漏れの読み取り専用検査。Gitのないclean buildで日付を書き換えない。旧データで更新日が欠けている場合は詳細の日付表示を省き、公開日を最終更新日とは呼ばない。SEOの公開日と更新日も分ける。Gitの日付は内容変更の記録で、実際の配信開始時刻の精密な証明ではない。
+執筆AIは `graph:update` の前に `npm run posts:update-dates` を実行する。時事経済以外の記事の `updatedAt` はGitで記録された本文変更日（日本時間）を基にし、公開日より前にはしない。初回公開は `date` と同日。本文が未commitなら当日を記録し、タグ・UI変更では維持する。`--check` は更新漏れの読み取り専用検査。Gitのないclean buildで日付を書き換えない。旧データで更新日が欠けている場合は詳細の日付表示を省き、公開日を最終更新日とは呼ばない。SEOの公開日と更新日も分ける。Gitの日付は内容変更の記録で、実際の配信開始時刻の精密な証明ではない。
 
 ### 主要主張のローカル比較
 

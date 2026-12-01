@@ -11308,2446 +11308,520 @@
       "tags": [],
       "excludeReason": "動画リンク。"
     },
-    "attention-and-awareness:p-bbe1a1b841de6a0a": {
-      "tags": [],
-      "excludeReason": "論文発表と記事主題の導入で、独立論点は後段の仕組み説明で扱う。"
-    },
-    "attention-and-awareness:p-7a2a098efc971f7a": {
+    "frieren-and-solved-world:p-971bcd9f4ef355f7": {
       "tags": [
-        "attention"
-      ],
-      "stance": "source",
-      "context": "Vaswaniらのモデルで参照先の割合を計算する仕組みの説明。人の注意と同一の機構とはしない。"
-    },
-    "attention-and-awareness:p-2e32a4d7f22872bd": {
-      "tags": [
-        "attention",
-        "spirituality"
+        "meaning",
+        "futures"
       ],
       "stance": "author",
-      "context": "筆者が一日の受け取り方と初期仏典を比較する問いを提示。心理効果の実証ではない。"
+      "context": "筆者による作品の紹介。魔王討伐後から始まる物語の構成を、目的が済んだあとの旅として要約している。"
     },
-    "attention-and-awareness:p-57dda6354b79d391": {
+    "frieren-and-solved-world:p-c8e8ff9fdb21117d": {
       "tags": [
-        "attention"
+        "meaning",
+        "work"
       ],
       "stance": "source",
-      "context": "Transformerが語や断片を数値ベクトルとして扱う説明。"
+      "context": "Nick Bostrom『Deep Utopia』の問いの要約。安全なAI開発が成功したという仮定つきの「解決した世界」。"
     },
-    "attention-and-awareness:p-03cefc981c9795ee": {
-      "tags": [
-        "attention"
-      ],
-      "stance": "source",
-      "context": "Vaswaniらのエンコーダ自己注意の一ヘッド。スケーリングとsoftmax、重み付き和を説明しデコーダの使い方と区別。"
-    },
-    "attention-and-awareness:p-b57a96265a05b534": {
-      "tags": [
-        "attention"
-      ],
-      "stance": "source",
-      "context": "論文の6層エンコーダで入力文でなく内部表現に文脈情報が入る説明。"
-    },
-    "attention-and-awareness:p-95545ffff3e1f489": {
-      "tags": [
-        "attention",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "bankの語彙埋め込みと文脈表現の違いを説明する筆者の単純化した作例。実測例ではない。"
-    },
-    "attention-and-awareness:p-64eda1577f0b7551": {
-      "tags": [
-        "attention"
-      ],
-      "stance": "source",
-      "context": "訓練で学ぶQKV変換パラメータと推論時に入力から計算する注意重みを区別する。"
-    },
-    "attention-and-awareness:p-1c93da50d06f0082": {
-      "tags": [
-        "attention"
-      ],
-      "stance": "source",
-      "context": "Bahdanauらの先行研究と2017年Transformerの再帰や畳み込みを使わない構成の位置づけ。"
-    },
-    "attention-and-awareness:p-c70086c7db6d861d": {
-      "tags": [
-        "attention",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Transformerは注意だけの計算ではなく埋め込み等も含む。英独翻訳の当時の成果と後年の発展要因を区別。"
-    },
-    "attention-and-awareness:p-bf67fa21717ac577": {
-      "tags": [
-        "attention",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "論文著者の付録図への慎重な説明。代名詞解決への関与に見えるという範囲で、重みから説明が確定するとはしない。"
-    },
-    "attention-and-awareness:p-07caf3a2a45c0256": {
+    "frieren-and-solved-world:p-540d689a84b3a754": {
       "tags": [],
-      "excludeReason": "話者の経歴と対談資料への案内。"
+      "excludeReason": "ネタバレ範囲を知らせる案内で、単独では概念を論じていない。"
     },
-    "attention-and-awareness:p-3cd5dbaf2286b4df": {
+    "frieren-and-solved-world:p-8892fe36cacf3042": {
       "tags": [
-        "wellbeing",
         "meaning"
       ],
-      "stance": "source",
-      "context": "小野龍光本人の喜びの変化の回想。天井、挨拶、呼吸と地位や数字の喜びを対比。"
-    },
-    "attention-and-awareness:p-1723f3118ed034ed": {
-      "tags": [
-        "attention",
-        "spirituality",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "小野の17:00の説明。身近なことへの注意から感謝や喜びが生まれるという本人の経験的解釈。"
-    },
-    "attention-and-awareness:p-7459ba05ef7a9c07": {
-      "tags": [
-        "attention",
-        "wellbeing"
-      ],
       "stance": "author",
-      "context": "小野の現在の喜びと注意から感謝という語りの順序を筆者が読む。出家前後の環境同一の認定ではない。"
+      "context": "筆者の分析。勇者一行の10年には魔王討伐という外から与えられた目的があり、物語はそれが済んだ地点から始まるという読み。"
     },
-    "attention-and-awareness:p-5f2c4b0a6b1a9ae2": {
+    "frieren-and-solved-world:p-658992668839e614": {
       "tags": [
-        "attention",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "小野の数字への集中の回想を、筆者が機械の重みと比較。人の注意の総和制約や生活環境同一を仮定しない。"
-    },
-    "attention-and-awareness:p-cfd9f0c9bd01f0cd": {
-      "tags": [
-        "attention",
-        "wellbeing"
+        "futures"
       ],
       "stance": "source",
-      "context": "13:00はスーツの風や緑への関心、17:30は話者を固定しない幸福追求についての発言。二つの帰属を混ぜない。"
+      "context": "批評家・成馬零一（文春オンライン）の指摘と、少年サンデー公式の「後日譚ファンタジー」という紹介。"
     },
-    "attention-and-awareness:p-d1ac4d8e0ce802be": {
-      "tags": [],
-      "excludeReason": "後続の経典説明への短い導入。"
-    },
-    "attention-and-awareness:p-1f7595c5d18b2e41": {
+    "frieren-and-solved-world:p-97c8c7c6f6359b6c": {
       "tags": [
-        "attention",
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "中部2の如理作意と非如理作意による煩悩への向け方の説明。仏教の注意がこの二種だけとはしない。"
-    },
-    "attention-and-awareness:p-3a2333cf944dfd0f": {
-      "tags": [
-        "attention",
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "相応部46.51の欲や怒りへの食べ物の比喩。繰り返す心の向け方を扱う。"
-    },
-    "attention-and-awareness:p-52bab89aa3ac85b6": {
-      "tags": [],
-      "excludeReason": "取り上げる二語への案内のみ。"
-    },
-    "attention-and-awareness:p-6f350186b29b5f74": {
-      "tags": [
-        "attention",
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "上座部のアビダンマッタ・サンガハとBodhiらの解説。作意は七つの遍行心所の一つという範囲。"
-    },
-    "attention-and-awareness:p-2b9c5275fa4d26f9": {
-      "tags": [
-        "attention",
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "Bodhiらの解説による念。記憶と守る働き、美しいsobhana心所の分類。全ての心に伴うとはしない。"
-    },
-    "attention-and-awareness:p-4dd0ceef2533bfb9": {
-      "tags": [
-        "attention",
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "相応部35.245の門番と中部10の観察対象。快だけでなく苦の感受も含む。"
-    },
-    "attention-and-awareness:p-85f9328df1fefa5d": {
-      "tags": [
-        "attention",
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "念とメタ認知には重なりがあるが、記憶や規範的方向と修行全体を一語で置き換えられないという筆者の整理。"
-    },
-    "attention-and-awareness:p-42702b6d43da770b": {
-      "tags": [
-        "attention",
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "作意と機械の注意、念の門番を筆者が比較。AIの主観的経験についての結論ではない。"
-    },
-    "attention-and-awareness:p-17e1270427667f24": {
-      "tags": [
-        "spirituality",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "小野が自分の解釈と断る40:30の八つの道と客観視の訓練の説明。"
-    },
-    "attention-and-awareness:p-09c5d738abf16af2": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "小野の二つしか説かないという要約と中部22、Bodhiのonly訳批判を筆者が区別。"
-    },
-    "attention-and-awareness:p-441a38c87dd4e04a": {
-      "tags": [],
-      "excludeReason": "既出の二つの区別の再掲で後続説明への導入。"
-    },
-    "attention-and-awareness:p-eeec56749915b026": {
-      "tags": [
-        "attention"
-      ],
-      "stance": "source",
-      "context": "訓練で変わるパラメータと、固定した傾向と新入力から生じる重みの違い。"
-    },
-    "attention-and-awareness:p-55097fe9443cfc6b": {
-      "tags": [
-        "attention"
-      ],
-      "stance": "author",
-      "context": "人のその場の注意と繰り返しから育つ癖を二層として考える筆者の比較。同一機構の実証ではない。"
-    },
-    "attention-and-awareness:p-50d4e2d64f35c92a": {
-      "tags": [],
-      "excludeReason": "次の二事例への案内のみ。"
-    },
-    "attention-and-awareness:p-0ea9a4b6fa8a5806": {
-      "tags": [
-        "attention",
-        "wellbeing",
+        "work",
+        "plasticity",
         "meaning"
       ],
-      "stance": "source",
-      "context": "小野自身の経営時代の回想。顧客の喜びを売上で測り数字と自己価値が結びついたという本人の見方。"
-    },
-    "attention-and-awareness:p-088352e01b2c4468": {
-      "tags": [
-        "attention",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "福田の証券アプリを繰り返し開き削除後も気になる体験。別時刻の他者の応答と結びつけない。"
-    },
-    "attention-and-awareness:p-d9c29b242da051ca": {
-      "tags": [
-        "attention",
-        "attribution"
-      ],
-      "stance": "author",
-      "context": "指標と道具が注意の癖の形成に関わるという筆者の読み。二人の体験から因果を実証したわけではない。"
-    },
-    "attention-and-awareness:p-a3dd61006fca7e36": {
-      "tags": [
-        "attention",
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "小野が多面的な見方や囚われから離れる訓練を述べる。筋肉は本人の比喩で能力への一般的実験結果ではない。"
-    },
-    "attention-and-awareness:p-ed1dc2551a6ce4bf": {
-      "tags": [
-        "attention",
-        "spirituality"
-      ],
       "stance": "mixed",
-      "context": "中部20の対象を向け直し収まらなければ次手順という条件を紹介し、筆者が技術に近いと読む。"
+      "context": "Bostromの著者公式ページによる「解決した世界」の条件（安全な超知能という仮定、ポスト道具性、人間の性質の可変性）。最後の一文は成馬の言葉を借りた筆者の言い換え。"
     },
-    "attention-and-awareness:p-6315fee4dfde62ce": {
+    "frieren-and-solved-world:p-8daad9d3b0fac59f": {
       "tags": [
-        "attention",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "機械の訓練と人の修練は違うと限定し、繰り返しを見直すことを癖を変える方法の一つとして提案。"
-    },
-    "attention-and-awareness:p-5a6dac3dc7cf98a7": {
-      "tags": [
-        "attention",
-        "attribution"
-      ],
-      "stance": "author",
-      "context": "評価制度や道具が注意を形づくるため心がけだけに帰さないという筆者の議論。個人技法が社会条件を温存する批判へ接続。"
-    },
-    "attention-and-awareness:p-11d45bcb7da61663": {
-      "tags": [],
-      "excludeReason": "次の経典比較への問いの導入。"
-    },
-    "attention-and-awareness:p-6e2df0aaecc98d14": {
-      "tags": [
-        "spirituality",
-        "ethics"
-      ],
-      "stance": "source",
-      "context": "増支部2.32/2.119と吉祥経の知恩。徳や幸いとしての説明。"
-    },
-    "attention-and-awareness:p-d8b6c68c42588b3a": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "直前に取り上げた経の感謝は徳・幸いであり解放の段階ではないという筆者の限定した整理。"
-    },
-    "attention-and-awareness:p-c376ca970810d3bf": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "相応部12.23の苦、信、喜び、集中、洞察、解脱の条件の連なりを取り出した説明。"
-    },
-    "attention-and-awareness:p-e1db59f3f6d661b1": {
-      "tags": [
-        "spirituality",
-        "ethics"
-      ],
-      "stance": "source",
-      "context": "増支部11.2の倫理的実践から無後悔と喜びが生じる条件。主観的な無反省だけを条件にはしない。"
-    },
-    "attention-and-awareness:p-8397c0a2204364b8": {
-      "tags": [
-        "spirituality",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "相応部56.11が苦の原因を渇愛とする説明。感謝不足という説明の不存在はこの経に限定。"
-    },
-    "attention-and-awareness:p-fc6ac6b19bb5c5d3": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "選んだ経典では感謝から解脱という単一路線でなく、喜びと小野の感謝を起きるものとして重ねる筆者の読み。"
-    },
-    "attention-and-awareness:p-c26529fd4db38deb": {
-      "tags": [
-        "wellbeing",
-        "attribution",
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "感謝を命じることが自己非難を増やしかねないという筆者の懸念。万人への心理効果の断定ではない。"
-    },
-    "attention-and-awareness:p-b259be4f6b0f6f97": {
-      "tags": [
-        "attention",
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "辞書の語義史、小野の縁の解釈、筆者の注意と感謝への連想を区別。語義史で心理的順序を証明しない。"
-    },
-    "attention-and-awareness:p-dd625be0cc22239c": {
-      "tags": [],
-      "excludeReason": "直前までの比較の再掲で新たな独立論点を加えない。"
-    },
-    "attention-and-awareness:p-b6372b4015cb171a": {
-      "tags": [],
-      "excludeReason": "違いの列挙への進行案内のみ。"
-    },
-    "attention-and-awareness:p-79455cebae1ffb0d": {
-      "tags": [
-        "attention",
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "計算の説明に気づきの主体を仮定しないこととAI主観経験の未決を区別し、上座部分類から注意だけでは足りないと読む。"
-    },
-    "attention-and-awareness:p-523032d3d96c5577": {
-      "tags": [
-        "attention",
-        "wellbeing"
-      ],
-      "stance": "author",
-      "context": "翻訳誤差と苦を減らす向け方の目的の違いを筆者が比較。小野と福田の話を指標の位置づけへ接続。"
-    },
-    "attention-and-awareness:p-7c0851d22953b9b4": {
-      "tags": [
-        "attention",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "Jain/WallaceのNLP実験と異論の存在を紹介し、注意先と理由の違いを人へ広げるのは筆者の比較。"
-    },
-    "attention-and-awareness:p-f92cb506a1d3fbb6": {
-      "tags": [
-        "attention",
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "小野と福田の自己観察を門番の比喩で読むのは筆者。仏教の修習達成を認定しない。"
-    },
-    "attention-and-awareness:p-af4c4bac557a0c7c": {
-      "tags": [
-        "attention",
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "注意を中心とするモデルと選んだ上座部分類・経典から筆者が受け取る問い。念だけで十分、感謝へ必ず至るとはしない。"
-    },
-    "attention-and-awareness:p-559b605ffcad0425": {
-      "tags": [],
-      "excludeReason": "参考資料の分類見出し。"
-    },
-    "attention-and-awareness:p-f78ff8494d0e39af": {
-      "tags": [],
-      "excludeReason": "参考資料の分類見出し。"
-    },
-    "attention-and-awareness:p-3ab1de3bf116fe25": {
-      "tags": [],
-      "excludeReason": "依拠した翻訳と経番号の出典注記。"
-    },
-    "attention-and-awareness:p-fd33c462004ab00c": {
-      "tags": [],
-      "excludeReason": "参考資料の分類見出し。"
-    },
-    "attention-and-awareness:p-3f7407d20060337c": {
-      "tags": [],
-      "excludeReason": "参考資料の分類見出し。"
-    },
-    "attention-and-awareness:p-f1963c0bdbcd644f": {
-      "tags": [],
-      "excludeReason": "発言時点と本人解釈についての出典注記。"
-    },
-    "attention-and-awareness:p-b9ee786856dd0b18": {
-      "tags": [],
-      "excludeReason": "動画への外部リンク案内。"
-    },
-    "quantum-consciousness-simulation:p-e6d79c59fd9b03e9": {
-      "tags": [
-        "representation",
-        "futures"
-      ],
-      "stance": "author",
-      "context": "筆者が観測とゲーム描画の類似から生じる連想を紹介。模擬の実証ではない。"
-    },
-    "quantum-consciousness-simulation:p-b0f909225b5b3340": {
-      "tags": [],
-      "excludeReason": "資料と記事の進行案内が中心。"
-    },
-    "quantum-consciousness-simulation:p-a520d53e7fb64718": {
-      "tags": [
-        "futures",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bostromの2003年三分岐論証。計算の基盤独立性の前提つきで模擬の観測確定ではない。"
-    },
-    "quantum-consciousness-simulation:p-30695ae5ebeb3413": {
-      "tags": [
-        "representation",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "Bostromが人に不自然さが分からない細部に限って模擬費用を見積もる説明。量子測定の解説ではない。"
-    },
-    "quantum-consciousness-simulation:p-f3eaec7b2098805d": {
-      "tags": [
-        "representation",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "Bostrom FAQのゲーム描画の類比。実験結果による証明ではない。"
-    },
-    "quantum-consciousness-simulation:p-dcc149c5c6155e37": {
-      "tags": [
-        "representation",
-        "evidence",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "Campbellら2017年の有限資源・観測可能時描画という仮定と実験提案。実施済み結果ではない。"
-    },
-    "quantum-consciousness-simulation:p-fe90668ffbe8312b": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者はBostromの計算省略と量子測定の説明を区別する。"
-    },
-    "quantum-consciousness-simulation:p-c3ba6187e57dd35b": {
-      "tags": [],
-      "excludeReason": "実験説明へ進む導入だけ。"
-    },
-    "quantum-consciousness-simulation:p-973cbf80e50f7a6a": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "経路情報の判別可能性と干渉の説明。情報の程度に応じ縞の鮮明さが変わる。"
-    },
-    "quantum-consciousness-simulation:p-edc43f0f43172bb9": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Feinら2019年の分子干渉と環境への経路情報、最大原子数/質量条件。人の視聴と相互作用を区別。"
-    },
-    "quantum-consciousness-simulation:p-51570eb1075b7a81": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "SEPのデコヒーレンスの限界を踏まえ、筆者が同一予測の解釈と異なる力学模型を区別する。"
-    },
-    "quantum-consciousness-simulation:p-73a2b3921f571ba2": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bell1964の変数・局所性・測定設定独立性等の仮定下の相関不等式。"
-    },
-    "quantum-consciousness-simulation:p-d3021875c49fa65b": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Hensenら2015年の1.3km/245試行/2.42±0.20と二つの抜け道を塞ぐ実験。SEPの整理。"
-    },
-    "quantum-consciousness-simulation:p-a182e24daab40a61": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "仮定の組の不成立と各仮定の選択を分ける筆者。非局所理論等を一律否定しない。"
-    },
-    "quantum-consciousness-simulation:p-a3cf06c60efb50ca": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Wheelerの遅延選択とJacquesら2007年の配置決定・94%/1%未満の条件つき実験。"
-    },
-    "quantum-consciousness-simulation:p-187837da0b42c968": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Ma/Kofler/Zeilinger総説の前もって粒子か波かに決まる素朴な像への評価。"
-    },
-    "quantum-consciousness-simulation:p-8d4f1c0d40bbb6f7": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "Kimら1999年実験を筆者が記録の条件付き仕分けとして説明。過去改変を示すものではない。"
-    },
-    "quantum-consciousness-simulation:p-bd32661a7a259250": {
-      "tags": [
-        "representation"
-      ],
-      "stance": "source",
-      "context": "Wigner1961の友人と外部観測者という思考実験。意識実験を実施した話ではない。"
-    },
-    "quantum-consciousness-simulation:p-7f3c97b2efac3c24": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bongら2020年の三仮定の組と量子的制御条件。実験の観測者役は光子の経路で意識ではない。"
-    },
-    "quantum-consciousness-simulation:p-6c0bb821a1cfb3dd": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者は干渉統計の再現と描画省略を比較。外部計算方式や全経路の逐次計算を導かない。"
-    },
-    "quantum-consciousness-simulation:p-faa64ea17cad24af": {
-      "tags": [
-        "representation",
-        "futures"
-      ],
-      "stance": "mixed",
-      "context": "Bostromの計算機例外から量子計算機への困難を推論するのは筆者。本人が量子計算機を論じたとはしない。"
-    },
-    "quantum-consciousness-simulation:p-a83858cb317b8c19": {
-      "tags": [],
-      "excludeReason": "歴史節への導入で後続の人物説明に依存する。"
-    },
-    "quantum-consciousness-simulation:p-6d3f543145d2c101": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "SEPを通じたvon Neumannの測定連鎖と境界移動の読み。経験の脳過程との対応前提を保持。"
-    },
-    "quantum-consciousness-simulation:p-0f7189be625f85f0": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Chalmers/McQueen2021のvon Neumann読解。知覚への言及と意識が収縮原因との断定を分ける。"
-    },
-    "quantum-consciousness-simulation:p-f08fdbafe6b823c1": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "筆者のvon Neumann帰属への留保とSEPによるLondon/Bauer1939の位置づけ。"
-    },
-    "quantum-consciousness-simulation:p-38faa2ef8e923553": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "SEP/Chalmersらを通じたWigner1961の提案とMackintoshの出版文脈。"
-    },
-    "quantum-consciousness-simulation:p-d816aee15fc3c0e9": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "SEPとLawrence2025が説明するWignerの後年の撤回。環境相互作用を考えた見解変化。"
-    },
-    "quantum-consciousness-simulation:p-367367a8c1f7b276": {
-      "tags": [],
-      "excludeReason": "直前のWigner撤回の要約で独立論点を加えない。"
-    },
-    "quantum-consciousness-simulation:p-158725716e1a5f95": {
-      "tags": [
-        "representation",
-        "attention"
-      ],
-      "stance": "source",
-      "context": "SEPによるStappの脳内境界・経験と収縮の対応という立場。確定した機構ではない。"
-    },
-    "quantum-consciousness-simulation:p-91be2340d5c76e66": {
-      "tags": [
-        "representation",
-        "attention",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Stapp2001の心の問い選択・量子ゼノン効果の仮説と2005共著のイオン説明。本人の主張として扱う。"
-    },
-    "quantum-consciousness-simulation:p-ba2ff259460daf73": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "critic",
-      "context": "SEP/Tegmark/Georgievによる別々の模型と批判。Tegmarkは主にPenrose、Georgievの留保も保持。"
-    },
-    "quantum-consciousness-simulation:p-c41f74e0bcd58e12": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Chalmers/McQueenの理論構築。単純版のゼノン問題、複雑版の検証可能性は本人の研究提案。"
-    },
-    "quantum-consciousness-simulation:p-ef1248cdc3a72d67": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "Yu/Nikolicの反証主張とde Barros/Oas・Knightの反論。反証論争を決着済みにしない。"
-    },
-    "quantum-consciousness-simulation:p-700ed0efe03ca8fb": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Chalmers/McQueenとSEPによる別系統の区分。意識が収縮原因か、収縮が意識を生むかを混同しない。"
-    },
-    "quantum-consciousness-simulation:p-82f54f18d2eb06d4": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者の現状評価。標準理解ではなく仮説、両立と支持実験ありを分ける。"
-    },
-    "quantum-consciousness-simulation:p-5d7a2edb95dced55": {
-      "tags": [
-        "representation",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "Chalmersの模擬でも日常信念の大半が誤りにならないという形而上学的主張。"
-    },
-    "quantum-consciousness-simulation:p-ef7e12a4f388404a": {
-      "tags": [],
-      "excludeReason": "直後の三つの仮説の箇条書きへの導入のみ。"
-    },
-    "quantum-consciousness-simulation:p-db78d4b9013bdce7": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Chalmersの量子力学/相対論との類比は日常対象の実在の話で、模擬の証拠ではない。"
-    },
-    "quantum-consciousness-simulation:p-78c964b2e1f5c312": {
-      "tags": [
-        "representation",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "Chalmersの映画型の外部認知と入出力による二元論の具体像。収縮の仕組みは含まない。"
-    },
-    "quantum-consciousness-simulation:p-a5af981539f6d741": {
-      "tags": [
-        "representation",
-        "futures",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "外部認知が内側状態を確定させる設計は筆者の追加仮説。Chalmers本人の提案や実証ではない。"
-    },
-    "quantum-consciousness-simulation:p-ffa4422ebd27ccc0": {
-      "tags": [],
-      "excludeReason": "後続条件への接続文のみ。"
-    },
-    "quantum-consciousness-simulation:p-438132ae5e1ec458": {
-      "tags": [],
-      "excludeReason": "前節の未確認状況を参照する留保だけ。"
-    },
-    "quantum-consciousness-simulation:p-34af3f8232e0bff4": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "Chalmers/McQueenの二元論不要という議論を踏まえ筆者は収縮から模擬への飛躍を退ける。"
-    },
-    "quantum-consciousness-simulation:p-88b71d39db53c2e1": {
-      "tags": [
-        "representation",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "Chalmersは脳も内側の模擬を区別しBostromの議論との適合を説明。外部プレイヤーが必須でない。"
-    },
-    "quantum-consciousness-simulation:p-84e99e6361145927": {
-      "tags": [
-        "representation",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "Chalmersの省略型模擬と信念の範囲。遠方や微視的構造と目の前の日常対象の実在を分ける。"
-    },
-    "quantum-consciousness-simulation:p-2d35a0a38697d68b": {
-      "tags": [],
-      "excludeReason": "筆者の整理であるという帰属案内のみ。"
-    },
-    "quantum-consciousness-simulation:p-816bf5bbc48bbc6d": {
-      "tags": [
-        "evidence",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "筆者の比較仮説での起こりやすさという証拠の基準。類似だけでは支持にならない。"
-    },
-    "quantum-consciousness-simulation:p-1e797cc5c3db60cf": {
-      "tags": [
-        "evidence",
-        "futures"
-      ],
-      "stance": "author",
-      "context": "模擬側の目的/法則と非模擬側の分布が未定では比較できないという筆者の条件整理。"
-    },
-    "quantum-consciousness-simulation:p-904d4303abcbf23d": {
-      "tags": [
-        "evidence",
-        "futures"
-      ],
-      "stance": "author",
-      "context": "作り手に制約を置かない版では比較不能、信頼度が上下したと結論できないという筆者評価。"
-    },
-    "quantum-consciousness-simulation:p-b00a52575c3c7637": {
-      "tags": [
-        "evidence",
-        "representation"
-      ],
-      "stance": "mixed",
-      "context": "Aaronsonの未証明の計算困難性の見立てと筆者の有限古典資源/忠実再現という限定。目的や再現範囲で負担が違う。"
-    },
-    "quantum-consciousness-simulation:p-cf17f727a30b81b5": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "Aaronsonを参照した筆者の量子計算機版比較。同じ法則を忠実に模擬する場合だけ予測一致。"
-    },
-    "quantum-consciousness-simulation:p-dfbf1f44bb65989c": {
-      "tags": [],
-      "excludeReason": "Campbell版の詳細を後節に案内する短い参照。"
-    },
-    "quantum-consciousness-simulation:p-25aaed8bd40eb425": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者は各版を比較し計算負担と観測予測を区別。省略と統計のずれの具体化が必要。"
-    },
-    "quantum-consciousness-simulation:p-14070070a8532bf0": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者は模擬以外の解釈/模型と比較。何でも説明できることを特定観測の支持と同一視しない。"
-    },
-    "quantum-consciousness-simulation:p-cd663d434bd3ad99": {
-      "tags": [],
-      "excludeReason": "検証節への問いかけのみ。"
-    },
-    "quantum-consciousness-simulation:p-ebddc228a33b4112": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Campbellらの人が利用可能な情報に応じる描画の予測。標準量子論と区別する提案。"
-    },
-    "quantum-consciousness-simulation:p-e1c1ababec574b31": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者の実験条件整理。装置/仕分け/デコヒーレンスを揃え予測固定・再現性が必要、二模型の区別も未確定。"
-    },
-    "quantum-consciousness-simulation:p-8b0e20a978dcf8a1": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Chalmers/McQueenの意識理論と収縮模型を量子計算機で検証する案。隔離条件/代替原因を保持。"
-    },
-    "quantum-consciousness-simulation:p-07b17076597f89d2": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "支持対象が物理的収縮仮説でも模擬の独立根拠が必要という筆者の整理。"
-    },
-    "quantum-consciousness-simulation:p-88c7d337ae0b9ca5": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Beaneら2012の初期の格子計算を仮定した宇宙線制約と異方性予測。一般の模擬全体の結論ではない。"
-    },
-    "quantum-consciousness-simulation:p-d9995720e544fb22": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "筆者の格子構造から人工模擬への非含意とBostrom FAQの洗練された手法の指摘。"
-    },
-    "quantum-consciousness-simulation:p-0c1fe1c912e7660f": {
-      "tags": [
-        "futures",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bostrom FAQの証拠例と文明の存続条件による間接推論。他条件同じという前提。"
-    },
-    "quantum-consciousness-simulation:p-e51471c54ce2b6a1": {
-      "tags": [
-        "futures",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Kipping2020の二模型/等事前の設定下の50%未満と将来変化。観測で測定した確率ではない。"
-    },
-    "quantum-consciousness-simulation:p-d8453904ea0a5b36": {
-      "tags": [],
-      "excludeReason": "後続の忠実な模擬の定義を導く仮定の導入。"
-    },
-    "quantum-consciousness-simulation:p-5bf84e29a692cc3f": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者の忠実な模擬の定義による統計一致。検出可能な非忠実性/介入と区別。"
-    },
-    "quantum-consciousness-simulation:p-e6973f74d1c74d62": {
-      "tags": [
-        "futures",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "筆者の反証の非対称性とAaronsonの莫大時間/量子計算機の選択肢。特定の有限設計と広い仮説を区別。"
-    },
-    "quantum-consciousness-simulation:p-44c49021a9afc0a5": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "Chalmersの形而上学的位置づけと、筆者の科学的検証との意味の区分。"
-    },
-    "quantum-consciousness-simulation:p-55bc3b656a1e7aa3": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者結論は広い仮説の比較条件未定。類似だけで支持が増えたとは結論できない。"
-    },
-    "quantum-consciousness-simulation:p-6f2b4ea0ab1addea": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者は人の視聴と物理的相互作用/記録を区別し類比の限界を述べる。"
-    },
-    "quantum-consciousness-simulation:p-c487e1f117122f13": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者の有限古典計算資源と忠実量子法則の模擬との条件つき比較。"
-    },
-    "quantum-consciousness-simulation:p-1c8efa82405f53ee": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者が意識収縮の実証欠如と、確認されても二元論が必須でないことを結論へ整理。"
-    },
-    "quantum-consciousness-simulation:p-707a3f9b39e5f9af": {
-      "tags": [
-        "representation",
-        "evidence",
-        "futures"
-      ],
-      "stance": "author",
-      "context": "装置差で説明できない結果が条件付きで再現された場合という筆者の仮定。実験成功の報告ではない。"
-    },
-    "quantum-consciousness-simulation:p-9b02cce535cd9de1": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者は実装/物理測定の問いを分け、模型と異なる予測を具体化する必要を整理。"
-    },
-    "quantum-consciousness-simulation:p-f48ac70bcf6933d9": {
-      "tags": [],
-      "excludeReason": "参考資料の分類ラベル。"
-    },
-    "quantum-consciousness-simulation:p-1f77807020912122": {
-      "tags": [],
-      "excludeReason": "参考資料の分類ラベル。"
-    },
-    "quantum-consciousness-simulation:p-af29657dd45f1e53": {
-      "tags": [],
-      "excludeReason": "参考資料の分類ラベル。"
-    },
-    "kukai-inner-light-mitsugon:p-af72fbcf02661ad7": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "浄土経典の極楽の説明。西方の来世の往生先という教説であり地理的実証ではない。"
-    },
-    "kukai-inner-light-mitsugon:p-631d1ae8fc941c32": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "東寺真言宗の現代的説明として密厳国土と菩提心・利他を紹介する。"
-    },
-    "kukai-inner-light-mitsugon:p-9869edff98c03161": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "浄土宗辞典と阿弥陀経にもとづく極楽の語義と教説。"
-    },
-    "kukai-inner-light-mitsugon:p-9b1c7932c4d278c4": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "三標語は現代の東寺真言宗のまとめ。空海自身の三標語の提唱を独立確認した意味でない。"
-    },
-    "kukai-inner-light-mitsugon:p-46fadd022bfb265e": {
-      "tags": [],
-      "excludeReason": "後続の菩提心論引用への導入。定義と解釈は後段で独立採用。"
-    },
-    "kukai-inner-light-mitsugon:p-46678c7d2549c557": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海が引用する菩提心論の書き下し。修証して現れる場合と本に帰す場合の教理。"
-    },
-    "kukai-inner-light-mitsugon:p-94728f36aed9ae70": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "菩提心論の引用と直後の偈を筆者が説明。密厳国土・即身成仏の教理。"
-    },
-    "kukai-inner-light-mitsugon:p-e259b0fe1801358e": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の弁顕密二教論の密厳華厳の注釈。仏の徳と三密で身と国土を荘厳する教理。"
-    },
-    "kukai-inner-light-mitsugon:p-8a198867230f9d65": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海より後の覚鑁の議論。当処往生と行の浅い人の次生往生の両方を含む。"
-    },
-    "kukai-inner-light-mitsugon:p-f982605617a62ede": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "SEPのKrummelによる空海の法身の特徴の整理。"
-    },
-    "kukai-inner-light-mitsugon:p-232228c00fa3362c": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "取り上げた空海の文章と東寺真言宗の説明に範囲を限る筆者の比較と問い。"
-    },
-    "kukai-inner-light-mitsugon:p-551ec23cabf2e7f2": {
-      "tags": [],
-      "excludeReason": "大日の名について後続引用を案内する導入。"
-    },
-    "kukai-inner-light-mitsugon:p-64047fc6d6606d14": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の大日経開題の書き下し。大日の語義を表す比喩。"
-    },
-    "kukai-inner-light-mitsugon:p-2c4c7d151b5b13bb": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の説明が踏まえる一行記大日経疏の語義。"
-    },
-    "kukai-inner-light-mitsugon:p-d13b0217b7fe9897": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "大日経疏の太陽と如来の智慧の比較。物理的光の性質の主張ではない。"
-    },
-    "kukai-inner-light-mitsugon:p-85ecd0491ccb0583": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "大日経疏の育てる日光の比喩。善根と世間・出世間の働きについての教説。"
-    },
-    "kukai-inner-light-mitsugon:p-33a3971a1cf7c7e4": {
-      "tags": [
-        "spirituality",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "大日経疏の雲と太陽の比喩。煩悩に覆われても仏心が減らないという教説。"
-    },
-    "kukai-inner-light-mitsugon:p-227c0109b39b62e9": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "大日経疏自身が比喩の部分的類似を断る。智慧と慈悲を物理光と同一視しない。"
-    },
-    "kukai-inner-light-mitsugon:p-a15e7e0f20b983db": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "author",
-      "context": "日光の比喩から筆者が着目する育ちの違いと世間の仕事への広がり。"
-    },
-    "kukai-inner-light-mitsugon:p-e65d2ec125a3dcf7": {
-      "tags": [],
-      "excludeReason": "後続する大日経開題の句を案内するだけ。"
-    },
-    "kukai-inner-light-mitsugon:p-c3da2b1211cb808e": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の大日経開題の書き下し。業転の霧が赫日を覆えないという句。"
-    },
-    "kukai-inner-light-mitsugon:p-1f5f0325259a4785": {
-      "tags": [
-        "spirituality",
-        "wellbeing"
-      ],
-      "stance": "author",
-      "context": "空海の句に対する筆者の説明。曇りと光の欠損を分ける宗教的比喩。"
-    },
-    "kukai-inner-light-mitsugon:p-721f421401522800": {
-      "tags": [],
-      "excludeReason": "加持の引用を導入する問いで説明は後段。"
-    },
-    "kukai-inner-light-mitsugon:p-1a2c0f32f9ddd2be": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の即身成仏義の加持の書き下し。如来の慈悲と衆生の信心の関係。"
-    },
-    "kukai-inner-light-mitsugon:p-b3efefe6bf02c20a": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の加持の句の現代語説明。太陽と水は比喩。"
-    },
-    "kukai-inner-light-mitsugon:p-9d1a68d5194722bf": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "SEPが後世の自力・他力の言葉で加持を整理した解釈。"
-    },
-    "kukai-inner-light-mitsugon:p-189aa79a1d76590a": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "mixed",
-      "context": "空海の金剛頂経開題をDreitlein訳注で参照。外からの光と内なる宝の関係は筆者の読み。"
-    },
-    "kukai-inner-light-mitsugon:p-24fcfa0192416e9b": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "即身成仏義の帝網のたとえ。珠が互いを映す宗教的描写。"
-    },
-    "kukai-inner-light-mitsugon:p-74cb8e4adb8daa36": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "即身成仏義の書き下し。仏身と衆生身の相互不可分の教理。"
-    },
-    "kukai-inner-light-mitsugon:p-e13950ef877e61ed": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の帝網の説明。平等と差異の両面を保持。"
-    },
-    "kukai-inner-light-mitsugon:p-a6adcb545c7abc4e": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "空海の帝網を灯の相互浸透で説明する筆者の解釈。個々の灯の区別も残る。"
-    },
-    "kukai-inner-light-mitsugon:p-5873ab73a40139b5": {
-      "tags": [
-        "spirituality",
-        "attention"
-      ],
-      "stance": "source",
-      "context": "大日経疏は三昧の完成により仏心が明らかになると説く。何もしなくてよいという主張ではない。"
-    },
-    "kukai-inner-light-mitsugon:p-01364c809b2a72c8": {
-      "tags": [
-        "spirituality",
-        "attention"
-      ],
-      "stance": "source",
-      "context": "空海の三昧耶戒序の書き下し。観想・真言・三密加持・四印の条件付き教理。"
-    },
-    "kukai-inner-light-mitsugon:p-061eda5b060db60d": {
-      "tags": [
-        "spirituality",
-        "attention"
-      ],
-      "stance": "source",
-      "context": "Dreitlein訳注を参照した三昧耶戒序の説明。修行の条件付きで、効果の実証ではない。"
-    },
-    "kukai-inner-light-mitsugon:p-569a6eec42be61f0": {
-      "tags": [
-        "spirituality",
-        "attention"
-      ],
-      "stance": "source",
-      "context": "空海の修行条件と菩提心論の月輪観の説明。心・声・身体を使う宗教実践。"
-    },
-    "kukai-inner-light-mitsugon:p-da146ea3a477a937": {
-      "tags": [
-        "spirituality",
-        "attention"
-      ],
-      "stance": "source",
-      "context": "高野山真言宗の公式説明による三密加持と入我我入。"
-    },
-    "kukai-inner-light-mitsugon:p-a1ab178923575f3f": {
-      "tags": [
-        "spirituality",
-        "attention"
-      ],
-      "stance": "source",
-      "context": "SEPによる空海の身と修行体系の整理。身は肉体だけに限定されない。"
-    },
-    "kukai-inner-light-mitsugon:p-4a22912138c4d2fb": {
-      "tags": [
-        "spirituality",
-        "attention"
-      ],
-      "stance": "source",
-      "context": "筆者が空海の伝授と戒を含む修行の性格を説明。単なる気分や独学の達成とは分ける。"
-    },
-    "kukai-inner-light-mitsugon:p-55b9e9b8976fd6ea": {
-      "tags": [],
-      "excludeReason": "四心の列挙から後続の大悲心引用を導入する。"
-    },
-    "kukai-inner-light-mitsugon:p-a6d3eaa6178fa6fe": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "三昧耶戒序の大悲心の書き下し。無縁の一切衆生を含む他者優先の教理。"
-    },
-    "kukai-inner-light-mitsugon:p-e69ed5e30794f5bf": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "空海の大悲心の句を現代語で説明。現につながりが見えない相手も含む。"
-    },
-    "kukai-inner-light-mitsugon:p-f03fb80cc473b928": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "空海の四恩の説明とDreitlein注による典拠。輪廻を前提とした慈悲の理由である。"
-    },
-    "kukai-inner-light-mitsugon:p-bdf58627e303f031": {
-      "tags": [],
-      "excludeReason": "同趣旨の引用を予告するだけ。"
-    },
-    "kukai-inner-light-mitsugon:p-903e52eaddd922d6": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "大日経開題の書き下し。六道四生を父母とみる仏性の教理。"
-    },
-    "kukai-inner-light-mitsugon:p-bfeb4019bc3aee15": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "空海の句の現代語説明。輪廻と仏性の宗教的前提。"
-    },
-    "kukai-inner-light-mitsugon:p-bfd7d360f754532e": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海が恵果の言葉として伝える三心平等。他人の具体的心理を読み取れるという意味でない。"
-    },
-    "kukai-inner-light-mitsugon:p-513a64a925f34233": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "mixed",
-      "context": "空海の四恩と大悲心を筆者が現代へ言い換える。原典は輪廻を前提にしている。"
-    },
-    "kukai-inner-light-mitsugon:p-2ba844ce905752d4": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "東寺真言宗の育てるという解説を大日経にたどる筆者の整理。"
-    },
-    "kukai-inner-light-mitsugon:p-6bd55a13e74871db": {
-      "tags": [],
-      "excludeReason": "後続の三句の問いを導入し単独回答を持たない。"
-    },
-    "kukai-inner-light-mitsugon:p-f743e1e6148d868c": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "大日経の三句法門。菩提心・悲・方便の教理。"
-    },
-    "kukai-inner-light-mitsugon:p-140d1e826b33acca": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "大日経の三句と東寺真言宗の説明を区別して紹介する。"
-    },
-    "kukai-inner-light-mitsugon:p-8f2567c2a7574938": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "大日経の世間善心の成長段階。身内・親しくない人など施す対象と心の変化。"
-    },
-    "kukai-inner-light-mitsugon:p-92c94ce3b99fbebf": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "mixed",
-      "context": "竹村牧男の研究と筆者の着目。世間善心の段階であり悟りそのものとはしない。"
-    },
-    "kukai-inner-light-mitsugon:p-3296908a4f333684": {
-      "tags": [
-        "spirituality",
-        "attention"
-      ],
-      "stance": "source",
-      "context": "東寺真言宗による五相成身観の説明。菩提心の自覚と育成を区別する。"
-    },
-    "kukai-inner-light-mitsugon:p-49ad989d7c42c981": {
-      "tags": [],
-      "excludeReason": "既出説明を振り返り後続の問いを導入する。"
-    },
-    "kukai-inner-light-mitsugon:p-022893bbebadfc39": {
-      "tags": [],
-      "excludeReason": "後続の結びの引用を案内するだけ。"
-    },
-    "kukai-inner-light-mitsugon:p-24e2bdfaf1139db0": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の大日経開題の書き下し。密教修行の文脈の心の国と外の城郭。"
-    },
-    "kukai-inner-light-mitsugon:p-bda080767a743e38": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の結びの比喩の説明。心と外界の安らぎを語る教理。"
-    },
-    "kukai-inner-light-mitsugon:p-41c0387208c9f0d4": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "筆者は空海の修行文脈と日常への応用を分ける。心だけで外の問題が消える意味にはしない。"
-    },
-    "kukai-inner-light-mitsugon:p-96bfb6c23464b592": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "mixed",
-      "context": "東寺真言宗の三密行と十善戒を手がかりに身体・言葉へ着目する筆者の整理。"
-    },
-    "kukai-inner-light-mitsugon:p-97f0f88288c7cac0": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "mixed",
-      "context": "大日経疏の比喩を延ばす筆者の読み。歴史的事績は東寺真言宗の説明への帰属。"
-    },
-    "kukai-inner-light-mitsugon:p-19af2a111599d153": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "author",
-      "context": "帝網から日常へ延ばす筆者の推論。大日経の善心の段は別文脈であり同一の順序とはしない。"
-    },
-    "kukai-inner-light-mitsugon:p-6d13828bc5980ed3": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "author",
-      "context": "筆者の日常実践への読み。慈悲の対象はすべての生きもの、身近から始めるのは筆者の応用。"
-    },
-    "kukai-inner-light-mitsugon:p-33db5a1530963b01": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "author",
-      "context": "筆者の応用の限界と行為による変化の道筋。病貧困争いが心の変化だけで消えるとはしない。"
-    },
-    "kukai-inner-light-mitsugon:p-cccb74eccf688c72": {
-      "tags": [],
-      "excludeReason": "筆者の考えへの切替だけ。"
-    },
-    "kukai-inner-light-mitsugon:p-e010520af1b17d5e": {
-      "tags": [
-        "spirituality",
-        "wellbeing"
-      ],
-      "stance": "author",
-      "context": "日常の一瞬を極楽のようと感じる筆者の考え。教理の定義や実証ではない。"
-    },
-    "kukai-inner-light-mitsugon:p-bb3253066e1f6570": {
-      "tags": [
-        "spirituality",
-        "wellbeing"
-      ],
-      "stance": "author",
-      "context": "筆者が空海・覚鑁・大日経疏と日常感覚の重なりを読む。曇った日を落ち度としない解釈。"
-    },
-    "kukai-inner-light-mitsugon:p-5194007c36405f88": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "筆者が日常の美しさへの気づきと密教の道の違いを述べる。智慧と慈悲は気分と同じでない。"
-    },
-    "kukai-inner-light-mitsugon:p-30c439175731646f": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "author",
-      "context": "筆者の志向。三句を日常の言葉と行いへ育てる手がかりとして読む。"
-    },
-    "kukai-inner-light-mitsugon:p-a8f01b2214d3cd3a": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "author",
-      "context": "密厳国土を日常の行いで飾られる世界として受け取る筆者の読み。教理全体の唯一の定義でない。"
-    },
-    "kukai-inner-light-mitsugon:p-77d0b6ee74ab9758": {
-      "tags": [],
-      "excludeReason": "書き下しの作成方法の注記。"
-    },
-    "kukai-inner-light-mitsugon:p-3ab6cbcbcd93890d": {
-      "tags": [],
-      "excludeReason": "参考資料の区分名。"
-    },
-    "kukai-inner-light-mitsugon:p-d85da5fb16073317": {
-      "tags": [],
-      "excludeReason": "参考資料の区分名。"
-    },
-    "kukai-inner-light-mitsugon:p-f63b36b5f8f5b779": {
-      "tags": [],
-      "excludeReason": "参考資料の区分名。"
-    },
-    "kukai-inner-light-mitsugon:p-c59da9bbfb6d8c09": {
-      "tags": [],
-      "excludeReason": "参考資料の区分名。"
-    },
-    "kukai-inner-light-mitsugon:p-9579915d5861471b": {
-      "tags": [],
-      "excludeReason": "別記事への案内だけ。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-61a5c351a3e05013": {
-      "tags": [],
-      "excludeReason": "記事主題の導入で、空の意味は後続の独立説明にある。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-7fa95013fd92ca7d": {
-      "tags": [],
-      "excludeReason": "空海の読み方の導入要約。詳しい論点は後続で扱う。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-7fd3a515f76898b3": {
-      "tags": [],
-      "excludeReason": "記事の三比較への進行案内。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-57f3603bcd25ed2f": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "玄奘訳の冒頭における五蘊の空と苦からの解放の記述。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-1f34398843af07be": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "浄土宗辞典による五蘊と仮の集合としての自己の説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-289bd551865c95ad": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "浄土宗辞典の縁起・無自性・空の説明。独立した実体を欠くという範囲。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-32b2805adb6f0b84": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "SEPによる龍樹と中観の自性否定。虚無論と同一視しない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-473a9a4c186164b0": {
-      "tags": [
-        "spirituality",
         "impermanence"
       ],
       "stance": "author",
-      "context": "川の仮定例で依存と無自性を説明する筆者の比喩。"
+      "context": "筆者による作中設定の整理。エルフのフリーレンは人間より長い時間と高い魔法能力を持ち、時間の短さがあまり効かない。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-3177501dedc7d9c7": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "色不異空と空不異色を、物の消滅や空からの生成としない経文の説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-8e947aba0908d944": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "経が五蘊だけでなく仏教の分析枠組みにも無を付す説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-f82a64bad8b5c6d2": {
-      "tags": [
-        "spirituality",
-        "attribution"
-      ],
-      "stance": "mixed",
-      "context": "経文と辞典による無所得・執着・苦を踏まえ、空の目的を筆者が整理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-2ff967e4ea457eb4": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "経末の真言と法蔵の秘密の言葉として誦える理解。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-a24ac6840b7d01ca": {
-      "tags": [],
-      "excludeReason": "既存記事への案内と後続論点への橋渡し。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-1d500dd6aa4a6080": {
-      "tags": [],
-      "excludeReason": "引用への導入のみ。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-7565fbf982e7791d": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "秘鍵が引く明曠の文の自作書き下し。真如を身心の外に求めない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-f0a65d8ab954b74a": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "mixed",
-      "context": "明曠からの引用の説明と、身心へ引き寄せる秘鍵の書き方についての筆者の読み。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-f024a7957836a881": {
-      "tags": [],
-      "excludeReason": "次の引用への導入のみ。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-d5a9d8a893cd726e": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の大心真言三摩地法門という経の位置づけの書き下し引用。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-1746c1cae664ab82": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の宣言を説明し、智慧を菩薩の姿で表すことを述べる。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-d614872ef36c2a62": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "経題の心を心真言と読む空海の論。要約の比喩との違いを説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-5cf87bb88574d2b6": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Dreitlein訳注による陀羅尼集経の対応と、通説に深層を重ねたという訳注者の解釈。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-dc0c70734ba17fd5": {
-      "tags": [],
-      "excludeReason": "五分表への導入だけで表に依存。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-ac26734804f664f2": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海が冒頭を因・行・証・入・時の修行の道筋として読む説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-296edc98f10cc21a": {
-      "tags": [],
-      "excludeReason": "配当表への導入で個別の論点は後続説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-0d0931c02b1beba2": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の華厳への配当と金/水の比喩。色と空を分けない読み。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-cb9e965d31d0c4b1": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海の三論への配当。対概念の否定と戯論・妄執を絶つ説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-386c43d413a7bb28": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海の法相への配当をDreitleinが意識と認識対象の関係として説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-798bfd368acac8c8": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の二乗と天台への配当。知る側と知られる側の融合の説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-8fe34892b675fd10": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "十住心論との対応と七つの教えを経へ収める空海の読み。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-5ce077cdee492b5b": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海が四つの呪を声聞・縁覚・大乗・密教へ配当する。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-d9f9260bc3f4b4bb": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海による真言の語ごとの配当と、浅深の意味を尽くせないという説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-a5588b31c5d46535": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "秘鍵の観誦・即身・一心についての頌の書き下し引用。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-c397a9ea9fcda7ac": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "直前の空海の頌の現代語による説明。観誦による無明除去は宗教的主張。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-ff2b79378d165c15": {
-      "tags": [],
-      "excludeReason": "次の引用/説明への問いの導入。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-4c95f63beabf8c3f": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "秘鍵の医王と宝石の比喩の書き下し引用。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-2b7ad0f0737e2f46": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海が顕密の区別を読み手に置く説明。文字を不要とする主張ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-16eccf7a2df36c2a": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "source",
-      "context": "空海の説く/黙ることと聞き手の器・時についての説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-39c2a72dfd6c36a5": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "秘鍵の本文から空の否定でなく位置づけの変更と読む筆者の整理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-9ba303c6f32bc86a": {
-      "tags": [
-        "spirituality"
-      ],
-      "stance": "mixed",
-      "context": "SEPの空海解釈に基づく法身と相互依存を、筆者が現象の肯定として読む。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-d3d6a155c79e76ff": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Dreitlein訳注の上表文の真偽・818年との接続への疑義。奇跡を史実と認定しない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-60649980f9293436": {
-      "tags": [],
-      "excludeReason": "現代研究の紹介への接続。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-947dce32f19008f0": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "Floating Storiesが紹介する福井の心/陀羅尼と玄奘訳の説明。福井原著の独立読解ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-c070c8ffae170f29": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Nattierの賛同は読誦用陀羅尼という性格づけに限定。小本の結びと写本題を根拠とする。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-5b9dc7d5821c7c7d": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Nattierの中国成立・訳し戻し説。異論があり未決の説として保持。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-82bcadae4f02ba7a": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "Dreitleinの注を踏まえ、空海の心真言の読みの文献的手掛かりと筆者が整理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-f7489d5867ffaf88": {
-      "tags": [],
-      "excludeReason": "比較の帰属についての注記だけで独立論点なし。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-8dc08f14fbfd6be8": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Mikolovらの語ベクトルの類似関係の評価。意味論全般の実証ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-4f28cb32b87297de": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Anthropicの線形表現/重ね合わせ仮説とClaude3Sonnetの対象層での抽出。全素子の法則とはしない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-42b389670fe2cc61": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Golden Gate Bridge特徴を解析データの最大活動の十倍にした介入とモデルの応答。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-47c4628a7ecba1f8": {
-      "tags": [
-        "representation",
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "分散表現と無自性の形の重なりを筆者が比較。同一機構の実証ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-d64149a65e9cf2ec": {
-      "tags": [
-        "representation",
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "特定機械の仮説と、執着を離れる目的の空の主張の対象範囲を区別する。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-21825e9445a43b7a": {
-      "tags": [],
-      "excludeReason": "二つの研究を紹介する前置き。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-10f92a0e6c5d7c8c": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bender/Kollerの形式だけから意味を学べないという議論と蛸の思考実験。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-cfd8d6e5a23489c9": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Liらの棋譜学習によるオセロ盤面表現と介入。人間の意味理解の認定ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-a0bb60b7259c53c9": {
-      "tags": [
-        "representation"
-      ],
-      "stance": "author",
-      "context": "モデルの表象と実物を区別する筆者の整理。橋への自己同一化と現実の橋の変化を混同しない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-3d370dcc4076792e": {
-      "tags": [
-        "representation",
-        "spirituality"
-      ],
-      "stance": "mixed",
-      "context": "五蘊とDreitleinの唯識説明を、写しと実物の区別として筆者が読む。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-5fb57fb3904b935d": {
-      "tags": [
-        "representation",
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "自分の認識の外に立てないことと経の行から始まる構成を結びつける筆者の考察。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-4c87e2014ff1bed9": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "経が識も否定することと秘鍵の名賓の説明。心だけを独立実体としない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-28ce0b7da264e743": {
-      "tags": [
-        "representation",
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "空海・Bender/Koller・モデルを読み手/文脈での意味の違いとして並べる筆者比較。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-d5e691a3ce1f65fd": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海の文字/音の深さと大日経の真言法爾。読み手依存から文字不要を導かない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-4d0696e308b3e475": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "固定した語分割でIDと入出力重みを一貫置換する計算の同値性。再学習結果を保証しない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-29b93d60f65117ec": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "mixed",
-      "context": "空海の伝授・観誦・身体実践を筆者が文章学習モデルの目的と比較。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-7eaa791fcf1f27a1": {
-      "tags": [],
-      "excludeReason": "シミュレーション比較への問いの導入。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-302e557154cf9d5b": {
+    "frieren-and-solved-world:p-de4bfc06a0626662": {
       "tags": [
         "futures",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bostromの三分岐の論証。模擬世界にいると観測で確定する主張ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-b81f654188380a8b": {
-      "tags": [
-        "futures",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bostromの基盤独立性と計算能力の前提。前提付き確率論と実証を区別。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-366491bf011eb8d9": {
-      "tags": [
-        "representation",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "Chalmersの模擬世界でも日常信念は大半正しいという形而上学的説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-c33a6a0d97c34f61": {
-      "tags": [
-        "representation",
-        "spirituality"
-      ],
-      "stance": "author",
-      "context": "Chalmersの実装層と日常対象を色/空の二方向へ重ねる筆者比較。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-c8ddcb8151628d1b": {
-      "tags": [],
-      "excludeReason": "三点列挙への導入のみ。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-7f32db50d83a376a": {
-      "tags": [
-        "spirituality",
-        "representation",
-        "evidence"
+        "plasticity"
       ],
       "stance": "mixed",
-      "context": "Bostrom多層/終点留保を保持し、筆者が実装依存と自性を問う範囲の違いを整理。矛盾を自動認定しない。"
+      "context": "AIが医学研究を進め老化が克服されたなら、という筆者の仮定（予測ではない）。寿命が極端に延びた場合の話はBostromのJohnathan Bi対談での発言。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-3779939aa77a18c4": {
+    "frieren-and-solved-world:p-70e9b5d516884f1b": {
       "tags": [
-        "spirituality",
+        "meaning",
         "futures"
       ],
       "stance": "author",
-      "context": "模擬世界の外側実装と空海の法身/一心を比較する筆者の読み。"
+      "context": "筆者の考察。作中世界には魔族の残党・戦争・老いが残ると断ったうえで、フリーレン個人を解決した世界の住人に近い位置に置く。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-17d50db47163e714": {
+    "frieren-and-solved-world:p-88d7e8e7807f441f": {
       "tags": [
-        "spirituality",
-        "evidence"
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中第1話の場面。年老いた戦士アイゼンの台詞の要旨。"
+    },
+    "frieren-and-solved-world:p-e9bd38ea6a911560": {
+      "tags": [
+        "work",
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中の描写（ハイターの隠居とフェルンの養育、ヒンメルの50年後）についての筆者の要約。作品は討伐後の時間を失意として描かないという読みを含む。"
+    },
+    "frieren-and-solved-world:p-fc754d126905fd7e": {
+      "tags": [
+        "work"
+      ],
+      "stance": "source",
+      "context": "哲学者Matthew Hammerton（NDPR書評）によるBostromの議論の要約。仕事の不要化を「浅い冗長性」とし、余暇の文化で応える。"
+    },
+    "frieren-and-solved-world:p-2b3b4397f865b0f1": {
+      "tags": [
+        "work",
+        "wellbeing"
       ],
       "stance": "author",
-      "context": "確率評価と苦を越える実践という目的差を筆者が整理。"
+      "context": "筆者の比較。Hammertonが要約した余暇の文化の一覧と、フリーレン一行の旅の過ごし方を重ねている。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-5bd68b2542e0d0cd": {
+    "frieren-and-solved-world:p-b3ecee29cbf9d2d1": {
       "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "唯識の心を世界外の計算装置と同一視しないという筆者の整理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-04d50af03e192a2a": {
-      "tags": [],
-      "excludeReason": "後続の声字実相義の引用への導入。独立論点は引用と直後の説明で保持。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-6dfc76db4f382571": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海の声字実相義の頌。六塵と文字・法身と実相の教理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-6a254c7e93d8bbf6": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海の六塵と文字の定義。経巻の字だけでなく感覚対象全体を文字とする。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-b0873a540d36cb94": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海の声・字・実相の定義。名が指す体を実相と呼ぶ教理的説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-1e9d833a8d6c6a06": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "声字実相義に伝わる色塵の解釈。顕色・形色・表色を列挙し他五塵へは進まない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-4ca8ea43d3123ddb": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海原文の差別・相・文・名字の引用。色形等の違いの意味。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-2c6b3684ed281626": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海の差別と文字の説明。社会的差別でなく色形動きの違い、梵字や絵織物も色の文字の例。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-9696e98721662d2b": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "村上保壽の空海解釈。六塵文字を存在の個別化と読むが、人の概念が世界を構成する意味とはしない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-a50cbe5617cebf6c": {
-      "tags": [
-        "spirituality",
-        "representation"
+        "plasticity",
+        "meaning"
       ],
       "stance": "mixed",
-      "context": "Chalmersの計算的説明と空海の文字を並べる筆者比較。純粋な差異だけの世界は未決、計算のさらに基礎的な実装を認める留保。"
+      "context": "「深い冗長性」はBostromの議論（Hammertonの用語）。フリーレンの旅がそれに応えるというのは筆者の見立て。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-c61cdb117fd154f7": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "筆者の技術的補足。符号割当変更時に演算と入出力も整合変換すれば同じ計算を表せる条件。"
+    "frieren-and-solved-world:p-fa6c478136f3083d": {
+      "tags": [],
+      "excludeReason": "後続段落の比較の前提になる作中設定（魔法収集と報酬）の説明で、論点は次の段落以降にある。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-7ecf4e222a06f2c2": {
+    "frieren-and-solved-world:p-af0f64e082150538": {
       "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "空海の文字を計算符号と対比する筆者の説明。色形の違いそのものが文字であるという読み。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-ba9ab4465274dbfc": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "空海の六離合釈の浅深。相違釈と持業釈・隣近釈を区別する教理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-ae7e91728b719c76": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "村上保壽が浅い読みを概念としての声字と説明し不可知論への帰結を論じる。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-a26b9bce616e7d62": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "筆者がChalmersと空海を並べる解釈。模擬も実在するというChalmersの議論と現象外に実相を置かない空海の読みを区別。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-3c151f2984b82881": {
-      "tags": [
-        "spirituality",
-        "representation"
+        "meaning"
       ],
       "stance": "mixed",
-      "context": "筆者による実装関係と依正の比較。Chalmersの外側の認知系と模擬間の入出力、空海の色の頌と村上の相互依存解釈を区別。"
+      "context": "自分で決める目標とゴルフの例はBostrom（Clearer Thinking対談）。魔法収集がそれに近いというのは筆者の比較。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-ee9579d9d19acef7": {
+    "frieren-and-solved-world:p-0aeec7d22d8bec8a": {
       "tags": [
-        "spirituality",
-        "representation"
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中（原作第3話、アニメ第2話）のフリーレンの台詞。魔法を集める理由を弟子フェルンに答える場面。"
+    },
+    "frieren-and-solved-world:p-c79ea98fae2aa767": {
+      "tags": [
+        "meaning",
+        "care"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。魔法を集める理由は性能や自分の目標ではなく、ヒンメルたちが喜んだという過去にある。蒼月草の場面を根拠にしている。"
+    },
+    "frieren-and-solved-world:p-3b9e9e92f32963e6": {
+      "tags": [
+        "meaning",
+        "commons"
       ],
       "stance": "mixed",
-      "context": "空海の法然・随縁と願行の教説を説明し、外部設計者を置かないという読みは筆者に帰属。"
+      "context": "EconTalk対談。パンの例を出したのは聞き手Russ Robertsで、Bostromは相手が行為そのものを大切にするなら目的の源になりうると応じた。作中場面との対応づけは筆者。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-064c4d2e6351efb0": {
-      "tags": [],
-      "excludeReason": "後続の声字実相義の引用への導入。独立論点は引用と直後の説明で保持。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-f62dbafce685950c": {
+    "frieren-and-solved-world:p-2cd4e0d5cf809571": {
       "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "声字実相義原文の迷悟。因縁を観じ取らず捨てず、法界曼荼羅・供仏・利生・自利利他の教理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-6075c3c68852764a": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "空海の引用を説明。迷いの執着と智者の因縁観・不取不捨の対比。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-18fe42b6be522c58": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
-      ],
-      "stance": "source",
-      "context": "空海原文の内外諸色の毒薬の比喩。物理的な毒薬という意味ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-03a3f11623adba5c": {
-      "tags": [
-        "spirituality",
-        "ethics",
-        "care"
+        "meaning",
+        "commons"
       ],
       "stance": "mixed",
-      "context": "空海の不取不捨と村上の法然随縁の読み。筆者は同じ差異への関わりが変わると整理。"
+      "context": "取り決めで目的をつくる案はBostromの本、作為的という評はScott Alexander。フリーレンの目的は既にあった時間から受け取るものだというのは筆者の読み。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-2d7d7721f111269b": {
+    "frieren-and-solved-world:p-760505238458f85d": {
+      "tags": [],
+      "excludeReason": "次の段落の場面を案内する一文で、単独の論点がない。"
+    },
+    "frieren-and-solved-world:p-59fb1205f6e2a75b": {
       "tags": [
-        "spirituality",
-        "ethics",
-        "care"
+        "meaning"
       ],
-      "stance": "author",
-      "context": "空海の曼荼羅の記述から筆者が目の前の違いの位置づけとして読む解釈。"
+      "stance": "source",
+      "context": "作中第21話の回想。大魔法使いゼーリエが望む魔法を授けると申し出て、フリーレンが断る場面。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-125d892e7c502836": {
+    "frieren-and-solved-world:p-3dfc09e7cd025407": {
       "tags": [
-        "spirituality",
-        "ethics",
-        "care"
+        "meaning",
+        "futures"
       ],
-      "stance": "author",
-      "context": "背の高さや持ち物などは筆者の日常への応用例。理解の手がかりという可能性と原典の利他を区別。"
+      "stance": "source",
+      "context": "作中第21話。ゼーリエの失望と、師フランメの「平和な時代を切り開く」という返答の要旨。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-2dbb5ddb86df412d": {
+    "frieren-and-solved-world:p-67a2b50c975fb48c": {
       "tags": [
-        "spirituality",
-        "ethics",
-        "care"
+        "plasticity",
+        "meaning"
       ],
       "stance": "mixed",
-      "context": "空海の妄語・真言と抜苦与楽の記述、辞典の慈悲の定義を接続する筆者の説明。"
+      "context": "技能を脳へ直接書き込む近道はBostromの議論。ゼーリエの申し出をそれになぞらえるのは筆者の比較。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-4ccc0a8555af47b9": {
+    "frieren-and-solved-world:p-1a803c36c8afe88c": {
       "tags": [
-        "spirituality",
-        "ethics",
+        "scarcity",
+        "impermanence",
+        "plasticity"
+      ],
+      "stance": "mixed",
+      "context": "BostromのJohnathan Bi対談での発言。寿命が極端に延びるなら謎を使い切らずに残す、無知が希少な財になるという仮定の話。フリーレンの答えと近いというのは筆者。"
+    },
+    "frieren-and-solved-world:p-3f923cc4b9c44140": {
+      "tags": [
+        "meaning",
+        "plasticity"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。Bostromが仮定として語った選び方を、フリーレンが物語のなかで実際にしているという対応づけ。"
+    },
+    "frieren-and-solved-world:p-970498a66d335666": {
+      "tags": [
+        "meaning",
+        "work"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。この場面のゼーリエは魔法を強さや野心で測っているように読める、という限定つき。道具としての必要が消えたあとの活動に結びつける。"
+    },
+    "frieren-and-solved-world:p-02dd75a7925902e7": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中（アニメ第2期第33話）。ドワーフのファスが200年以上探した皇帝酒がまずかったという挿話の要約。"
+    },
+    "frieren-and-solved-world:p-2cd95fb5b48e5d09": {
+      "tags": [
+        "wellbeing",
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "YouTubeチャンネル「人生の方程式」の話者による第2期の感想。結果が悪くてもよい、役に立つかの物差しで無駄と決めるとそれ以上は起きない、という読み。"
+    },
+    "frieren-and-solved-world:p-60c31874a5b4c0b6": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の分析。結果だけが目的なら近道で過程は不要になり、結果が外れれば過程は無駄になる。ファスとフリーレンは結果と過程を分けて持つ。"
+    },
+    "frieren-and-solved-world:p-bc43f0f957454a07": {
+      "tags": [],
+      "excludeReason": "直後の台詞の引用を導く一文で、単独の論点がない。"
+    },
+    "frieren-and-solved-world:p-3d65d37bb1116a9b": {
+      "tags": [
+        "impermanence"
+      ],
+      "stance": "source",
+      "context": "作中第1話、ヒンメルの葬儀でのフリーレンの台詞の引用。"
+    },
+    "frieren-and-solved-world:p-90d1266eb45f871a": {
+      "tags": [
+        "commons",
+        "work"
+      ],
+      "stance": "mixed",
+      "context": "筆者の考察。時間の余裕と人を知ることは別で、余暇が増えても関係は自然には育たない。関係を目的の残る場所とするのはBostrom。"
+    },
+    "frieren-and-solved-world:p-7deb3e8a6337efbc": {
+      "tags": [
+        "commons",
+        "wellbeing"
+      ],
+      "stance": "source",
+      "context": "Dr. Sho Showの解説動画の話者による読み。理解するとは仲良くやっていくことで、フリーレンの後悔は一緒に過ごさなかったことにある。"
+    },
+    "frieren-and-solved-world:p-8ccd6f1502a92349": {
+      "tags": [],
+      "excludeReason": "直前のDr. Sho Showの読みを一文で言い直したもので、独立した論点は前段落にある。"
+    },
+    "frieren-and-solved-world:p-f813408864b8822e": {
+      "tags": [
+        "impermanence",
+        "wellbeing"
+      ],
+      "stance": "source",
+      "context": "「人生の方程式」の話者による読み。人間の感動や怒りは有限さから来て、次があるフリーレンは感情の起伏が小さい。"
+    },
+    "frieren-and-solved-world:p-b7d145f2a68f2480": {
+      "tags": [
+        "impermanence",
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。長命でも悔やみ変わっていく。足りなかったのは自分の寿命ではなくヒンメルと重なる時間で、重みは誰と何をしたかで決まる。アイゼンの第5話の言葉を根拠にしている。"
+    },
+    "frieren-and-solved-world:p-f7dc2223e1aa738f": {
+      "tags": [
+        "meaning",
+        "impermanence"
+      ],
+      "stance": "mixed",
+      "context": "代わりがいても既存の関係を続ける価値は代えられないというのはBostromの議論。寿命が延びても特定の相手との時間は取り替えられないというのは筆者。"
+    },
+    "frieren-and-solved-world:p-d9da1ea7cb5ced1b": {
+      "tags": [
+        "care",
+        "impermanence"
+      ],
+      "stance": "mixed",
+      "context": "作中（アニメ第7話）のヒンメルの発言の要旨と、フリーレンの旅をその手がかりを受け取る旅とする筆者の読み。"
+    },
+    "frieren-and-solved-world:p-ae88ed96db21c46e": {
+      "tags": [
+        "futures",
+        "plasticity"
+      ],
+      "stance": "author",
+      "context": "筆者の思考実験。老化が克服され人間が数百年生きるようになったという仮定で、学び・熟達・関係の変化を問う。"
+    },
+    "frieren-and-solved-world:p-a04d5db8a7447900": {
+      "tags": [
+        "scarcity",
+        "impermanence"
+      ],
+      "stance": "mixed",
+      "context": "謎をとっておく話はBostrom。フリーレンの世界が別の答えを見せるというのは筆者。"
+    },
+    "frieren-and-solved-world:p-1284aca695905a22": {
+      "tags": [
+        "impermanence",
+        "growth"
+      ],
+      "stance": "mixed",
+      "context": "作中第3話のクヴァールの挿話の要約と、「人生の方程式」の話者による取り上げ方。80年は長命の者には短く人間には長い。"
+    },
+    "frieren-and-solved-world:p-adedc2140a74b860": {
+      "tags": [
+        "commons",
+        "scarcity"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。知ることが尽きるかは他の人が何を生み出すかにもかかる。無知が希少な財になるというBostromの言葉を受けている。条件つきの推論。"
+    },
+    "frieren-and-solved-world:p-12a9ac1014291ec6": {
+      "tags": [
+        "meaning",
+        "impermanence"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。長い時間を持つ人にとって熟達は早く着くほどよい目的地ではなくなり、どの道を通るかが問いになる。"
+    },
+    "frieren-and-solved-world:p-9b210ccf8ab2a50f": {
+      "tags": [
+        "meaning",
+        "commons"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。土地ごとに魔法を受け取る集め方では、身につけた技が出会った人の記録にもなる。"
+    },
+    "frieren-and-solved-world:p-0ea3a009d58a0ce3": {
+      "tags": [
+        "impermanence",
+        "commons"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。フリーレンの後悔は長命ゆえの先延ばしから生まれ、皆が長く生きる世界でも会わないままになる落とし穴は残る。仮定の上の推論。"
+    },
+    "frieren-and-solved-world:p-d0c1c3a910bc90e3": {
+      "tags": [
+        "care",
+        "commons"
+      ],
+      "stance": "source",
+      "context": "作中の描写の要約（フェルンとの旅と誕生日の贈り物、アイゼンとの再会とシュタルク、死後に知っていくヒンメル）。"
+    },
+    "frieren-and-solved-world:p-cd2f178dabc24f21": {
+      "tags": [
+        "commons",
+        "impermanence"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。寿命が延びた世界でも、時間は知ろうとすることで初めて関係になる。"
+    },
+    "frieren-and-solved-world:p-70078b4802f02eec": {
+      "tags": [
+        "plasticity"
+      ],
+      "stance": "mixed",
+      "context": "可塑性はBostromの思考実験の条件。フリーレンの旅をその条件に置いて読むのは筆者。"
+    },
+    "frieren-and-solved-world:p-2f6ee8ffc92b04b3": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "source",
+      "context": "作中の動機の要約。フリーレンの旅は、ヒンメルを知ろうとしなかった後悔から始まる。"
+    },
+    "frieren-and-solved-world:p-4c1e59583857b7a4": {
+      "tags": [
+        "plasticity"
+      ],
+      "stance": "author",
+      "context": "筆者の思考実験。可塑性のある世界では悲しみを消すことも、知っていたという満足を直接つくることも選べる。"
+    },
+    "frieren-and-solved-world:p-c6274289edb5b5e9": {
+      "tags": [
+        "plasticity",
+        "ethics"
+      ],
+      "stance": "source",
+      "context": "Kirkus Reviewsが引用した『Deep Utopia』の一節。退屈の感情を除くと、態度が現実に見合うべきだという規範から遠ざかる倫理的代価がある。"
+    },
+    "frieren-and-solved-world:p-24866da8fed191ae": {
+      "tags": [
+        "plasticity",
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の読み。後悔は事実に見合った感情で、感情だけ消しても失った時間は変わらない。フリーレンは感情が指す相手へ向かう、という応じ方を示すとする。"
+    },
+    "frieren-and-solved-world:p-30e6127e974ae080": {
+      "tags": [
+        "plasticity"
+      ],
+      "stance": "author",
+      "context": "筆者の思考実験。記憶や人柄を直接読み取れる技術があれば、観察を積み重ねる必要はなくなる。"
+    },
+    "frieren-and-solved-world:p-a57203698960642f": {
+      "tags": [
+        "representation"
+      ],
+      "stance": "source",
+      "context": "Dr. Sho Showの話者による原作「黄金郷」編の説明。魔族マハトの観察と、フリーレンによる批判の紹介。筆者は原作該当部分を動画経由で扱っている。"
+    },
+    "frieren-and-solved-world:p-0616708a45c37dc8": {
+      "tags": [
+        "representation",
+        "commons"
+      ],
+      "stance": "mixed",
+      "context": "行動主義批判としての読みは動画の話者。情報を得ても「知る」にはならず、関係は近道がききにくいというのは筆者の結論。"
+    },
+    "frieren-and-solved-world:p-03a7d055473d68c3": {
+      "tags": [
+        "plasticity",
+        "meaning"
+      ],
+      "stance": "author",
+      "context": "筆者の考察。記憶を書き込める場合に残る区別は来歴（Bostromの用語）で、フリーレンが大事にしているのもそれだとする。"
+    },
+    "frieren-and-solved-world:p-479da6f9767a663f": {
+      "tags": [
         "care"
       ],
       "stance": "author",
-      "context": "秘鍵の医王と声字実相義の毒薬を経と世界の読み方としてつなぐ筆者の読み。"
+      "context": "筆者による作中設定の整理。民間魔法は依頼の報酬で、人助けには本物の必要がある。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-ab6097dbfe5d8a43": {
+    "frieren-and-solved-world:p-415556138b0bf899": {
       "tags": [
-        "spirituality",
-        "ethics",
-        "care"
+        "work",
+        "commons",
+        "meaning"
       ],
       "stance": "author",
-      "context": "計算的仮説だけでは実践が決まらないという筆者の比較。上位世界に経験者と他者への働きがある場合に限る仮定。"
+      "context": "筆者の問い。解決した世界で必要が抜けたとき、残りで人は結びつくのか。Deep Utopia記事の共同の庭の例を引いている。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-e022851cf6b2567c": {
+    "frieren-and-solved-world:p-f6fb462a913a72f4": {
       "tags": [
-        "spirituality",
-        "ethics",
-        "care"
+        "care",
+        "commons"
       ],
       "stance": "author",
-      "context": "模擬を軽視することと強くつかむことへ不取不捨を引き寄せる筆者の適用。空海の因縁観と区別。"
+      "context": "筆者の読み。蒼月草、ヒンメルの銅像、ファスが配った酒を、必要に応えるやりとりではない贈り物として挙げる。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-674cfb38b1c22a20": {
-      "tags": [],
-      "excludeReason": "量子節の進行案内。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-e1f1135905780f29": {
+    "frieren-and-solved-world:p-7dc302c1d6d61ee1": {
       "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "ノーベル財団の白黒/灰色の球の比喩。球の比喩そのものの観測証明ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-027c28d8fcc751ac": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bellの局所性と測定設定独立性等の仮定下の相関不等式と実験。全隠れた変数の否定ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-1906367adf4e2df4": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bellに基づく非局所変数理論を排除しない限定。比喩と相関の制約を区別。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-43b43d37dc372549": {
-      "tags": [],
-      "excludeReason": "観測についての後続説明への導入。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-ecac53fd601af585": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "SEPが引くBohrの観測者と現象の関係。観測を人の意識による創造と同一視しない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-325dde5d9c2f5973": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "環境相互作用のデコヒーレンスと、測定問題全体の解決は別とのSEP説明。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-e37796319de49c5f": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "意識を状態変化へ結ぶ提案はSEPが紹介する解釈の一つで量子力学の帰結ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-1c47fc7a7821e618": {
-      "tags": [
-        "representation",
-        "evidence"
+        "commons",
+        "meaning"
       ],
       "stance": "mixed",
-      "context": "筆者が比較対象にRQMを選び、Rovelli一次論文の観測者非依存状態/絶対的関係の否定を紹介。"
+      "context": "必要が消えた世界の結びつきは贈り物に近い形だろうという筆者の推測。目的は人や伝統との結びつきから来るというのはBostrom。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-50ebc2e0dbb7771e": {
+    "frieren-and-solved-world:p-12830fea8c3a0aca": {
       "tags": [
-        "representation",
-        "evidence"
+        "meaning",
+        "wellbeing"
       ],
-      "stance": "source",
-      "context": "SEPのRQM説明。相互作用の相手に対する値で観測者は任意の物理系。"
+      "stance": "author",
+      "context": "筆者の主張。この作品から、意味には苦難や死が要るという結論は出てこない。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-ca6c337fb67eedc5": {
+    "frieren-and-solved-world:p-b850362357504213": {
       "tags": [
-        "spirituality",
-        "representation"
+        "wellbeing",
+        "meaning"
       ],
-      "stance": "source",
-      "context": "Templeton対談報告によるRovelliの龍樹からの着想と空も空という発言。"
+      "stance": "author",
+      "context": "筆者の読み。作品が大事にしているのは苦労の量ではなく、過程が自分のものであることと、それを分け合ったこと。ヒンメルの望んだ楽しい旅を根拠にしている。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-9d48b743daba6f5b": {
+    "frieren-and-solved-world:p-905ce818ed8118f6": {
+      "tags": [],
+      "excludeReason": "後続の表を案内する導入で、単独では概念を論じていない。"
+    },
+    "frieren-and-solved-world:p-181a3a59a53fd9a1": {
       "tags": [
-        "spirituality",
-        "representation",
-        "evidence"
+        "meaning",
+        "futures"
       ],
       "stance": "mixed",
-      "context": "Philosophy Now書評者の批判とRovelliの一次論文/対談を筆者が対比。批判を理論の確定特徴にしない。"
+      "context": "意味の源の三分類はBostrom、物語がないという批判はScott Alexander。フリーレンがその空白の一部を埋めるというのは筆者の評価。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-c8cf9fa494f28648": {
+    "frieren-and-solved-world:p-4065bc6293a2fa6e": {
       "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "RQMは一解釈で実験で選別されたわけではないと筆者が整理。仏教から物理の導出ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-7899d0f8d65e0742": {
-      "tags": [],
-      "excludeReason": "語の混同を扱う節の導入のみ。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-775c13c2776dc29e": {
-      "tags": [
-        "representation",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "SEPによる場の量子論の真空の説明。物理的な基底状態で無自性と同義ではない。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-d0022297ee835ccb": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "中観の空を物理状態/場所/生成原因と区別し量子真空との関係を筆者が整理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-adc0ec80291e8ad2": {
-      "tags": [
-        "spirituality",
-        "representation"
+        "plasticity",
+        "meaning",
+        "futures"
       ],
       "stance": "mixed",
-      "context": "SEPの空海の空/空間の同字の説明を踏まえ物理的真空との違いを筆者が示す。"
+      "context": "所与が変数に変わるというのはBostrom。老化克服の仮定のもとでフリーレンの問いが人間の問いになるというのは筆者の結論。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-1e468bd437d9386e": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "物理の実験予測と無自性の推論/修行という対象と根拠の違いを筆者が比較。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-3a49b592685d5100": {
-      "tags": [
-        "spirituality",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "物理理論の交代だけで無自性が反証される関係でないという筆者の整理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-8ade023c1fc9572a": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "Rovelliの語りを、仏教を物理の証明でなく考える道具とする使い方として筆者が読む。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-65791eded6eb5a0c": {
+    "frieren-and-solved-world:p-b9ee786856dd0b18": {
       "tags": [],
-      "excludeReason": "比較表への案内。"
+      "excludeReason": "元動画へのリンクのみ。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-ec39fe184255a0fe": {
-      "tags": [
-        "spirituality",
-        "representation",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "五つの比較を依存と説明範囲で整理する筆者。実装基盤を究極実体と認定せずRQMと書評を分離。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-de7c133b5e01327f": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "説明/予測と読む人の身心の変容という目的差を筆者が整理。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-6ffb29f282721fa4": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "筆者によるChalmersの計算的説明と空海の文字の比較。実装下層を認める計算説明と差異の実践的読み方を区別。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-2c83a5013b3ff75b": {
-      "tags": [
-        "spirituality",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "四隅の一つだけを示すという空海の比喩と読者の展開。"
-    },
-    "kukai-heart-sutra-ai-simulation-quantum:p-b803d07280407746": {
+    "frieren-and-solved-world:p-409aea15576ee1a5": {
       "tags": [],
-      "excludeReason": "参考資料の分類見出し。"
+      "excludeReason": "動画が含むネタバレ範囲の注記。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-23d5135f0059722d": {
+    "frieren-and-solved-world:p-b9ee786856dd0b18-2": {
       "tags": [],
-      "excludeReason": "参考資料の分類見出し。"
+      "excludeReason": "元動画へのリンクのみ。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-f48ac70bcf6933d9": {
+    "frieren-and-solved-world:p-b9ee786856dd0b18-3": {
       "tags": [],
-      "excludeReason": "参考資料の分類見出し。"
+      "excludeReason": "元動画へのリンクのみ。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-8ef45a9f2da777a7": {
+    "frieren-and-solved-world:p-a90e5e35ea2a78fd": {
       "tags": [],
-      "excludeReason": "参考資料の分類見出し。"
+      "excludeReason": "動画が含むネタバレ範囲の注記。"
     },
-    "kukai-heart-sutra-ai-simulation-quantum:p-648e927d669ceb1b": {
+    "frieren-and-solved-world:p-2057ca460be99f54": {
       "tags": [],
-      "excludeReason": "参考動画の時刻案内。"
+      "excludeReason": "作品のクレジット表記で、概念の議論ではない。"
     },
     "craving-and-enough:p-432323d451e57e20": {
       "tags": [],
@@ -14497,1349 +12571,6 @@
     "craving-and-enough:p-a4c134866a5aebfc": {
       "tags": [],
       "excludeReason": "末尾の資料分類・出典帰属・動画/本文参照の案内であり独立した概念論ではない。"
-    },
-    "frieren-and-solved-world:p-971bcd9f4ef355f7": {
-      "tags": [
-        "meaning",
-        "futures"
-      ],
-      "stance": "author",
-      "context": "筆者による作品の紹介。魔王討伐後から始まる物語の構成を、目的が済んだあとの旅として要約している。"
-    },
-    "frieren-and-solved-world:p-c8e8ff9fdb21117d": {
-      "tags": [
-        "meaning",
-        "work"
-      ],
-      "stance": "source",
-      "context": "Nick Bostrom『Deep Utopia』の問いの要約。安全なAI開発が成功したという仮定つきの「解決した世界」。"
-    },
-    "frieren-and-solved-world:p-540d689a84b3a754": {
-      "tags": [],
-      "excludeReason": "ネタバレ範囲を知らせる案内で、単独では概念を論じていない。"
-    },
-    "frieren-and-solved-world:p-8892fe36cacf3042": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の分析。勇者一行の10年には魔王討伐という外から与えられた目的があり、物語はそれが済んだ地点から始まるという読み。"
-    },
-    "frieren-and-solved-world:p-658992668839e614": {
-      "tags": [
-        "futures"
-      ],
-      "stance": "source",
-      "context": "批評家・成馬零一（文春オンライン）の指摘と、少年サンデー公式の「後日譚ファンタジー」という紹介。"
-    },
-    "frieren-and-solved-world:p-97c8c7c6f6359b6c": {
-      "tags": [
-        "work",
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "Bostromの著者公式ページによる「解決した世界」の条件（安全な超知能という仮定、ポスト道具性、人間の性質の可変性）。最後の一文は成馬の言葉を借りた筆者の言い換え。"
-    },
-    "frieren-and-solved-world:p-8daad9d3b0fac59f": {
-      "tags": [
-        "impermanence"
-      ],
-      "stance": "author",
-      "context": "筆者による作中設定の整理。エルフのフリーレンは人間より長い時間と高い魔法能力を持ち、時間の短さがあまり効かない。"
-    },
-    "frieren-and-solved-world:p-de4bfc06a0626662": {
-      "tags": [
-        "futures",
-        "plasticity"
-      ],
-      "stance": "mixed",
-      "context": "AIが医学研究を進め老化が克服されたなら、という筆者の仮定（予測ではない）。寿命が極端に延びた場合の話はBostromのJohnathan Bi対談での発言。"
-    },
-    "frieren-and-solved-world:p-70e9b5d516884f1b": {
-      "tags": [
-        "meaning",
-        "futures"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。作中世界には魔族の残党・戦争・老いが残ると断ったうえで、フリーレン個人を解決した世界の住人に近い位置に置く。"
-    },
-    "frieren-and-solved-world:p-88d7e8e7807f441f": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中第1話の場面。年老いた戦士アイゼンの台詞の要旨。"
-    },
-    "frieren-and-solved-world:p-e9bd38ea6a911560": {
-      "tags": [
-        "work",
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中の描写（ハイターの隠居とフェルンの養育、ヒンメルの50年後）についての筆者の要約。作品は討伐後の時間を失意として描かないという読みを含む。"
-    },
-    "frieren-and-solved-world:p-fc754d126905fd7e": {
-      "tags": [
-        "work"
-      ],
-      "stance": "source",
-      "context": "哲学者Matthew Hammerton（NDPR書評）によるBostromの議論の要約。仕事の不要化を「浅い冗長性」とし、余暇の文化で応える。"
-    },
-    "frieren-and-solved-world:p-2b3b4397f865b0f1": {
-      "tags": [
-        "work",
-        "wellbeing"
-      ],
-      "stance": "author",
-      "context": "筆者の比較。Hammertonが要約した余暇の文化の一覧と、フリーレン一行の旅の過ごし方を重ねている。"
-    },
-    "frieren-and-solved-world:p-b3ecee29cbf9d2d1": {
-      "tags": [
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "「深い冗長性」はBostromの議論（Hammertonの用語）。フリーレンの旅がそれに応えるというのは筆者の見立て。"
-    },
-    "frieren-and-solved-world:p-fa6c478136f3083d": {
-      "tags": [],
-      "excludeReason": "後続段落の比較の前提になる作中設定（魔法収集と報酬）の説明で、論点は次の段落以降にある。"
-    },
-    "frieren-and-solved-world:p-af0f64e082150538": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "自分で決める目標とゴルフの例はBostrom（Clearer Thinking対談）。魔法収集がそれに近いというのは筆者の比較。"
-    },
-    "frieren-and-solved-world:p-0aeec7d22d8bec8a": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中（原作第3話、アニメ第2話）のフリーレンの台詞。魔法を集める理由を弟子フェルンに答える場面。"
-    },
-    "frieren-and-solved-world:p-c79ea98fae2aa767": {
-      "tags": [
-        "meaning",
-        "care"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。魔法を集める理由は性能や自分の目標ではなく、ヒンメルたちが喜んだという過去にある。蒼月草の場面を根拠にしている。"
-    },
-    "frieren-and-solved-world:p-3b9e9e92f32963e6": {
-      "tags": [
-        "meaning",
-        "commons"
-      ],
-      "stance": "mixed",
-      "context": "EconTalk対談。パンの例を出したのは聞き手Russ Robertsで、Bostromは相手が行為そのものを大切にするなら目的の源になりうると応じた。作中場面との対応づけは筆者。"
-    },
-    "frieren-and-solved-world:p-2cd4e0d5cf809571": {
-      "tags": [
-        "meaning",
-        "commons"
-      ],
-      "stance": "mixed",
-      "context": "取り決めで目的をつくる案はBostromの本、作為的という評はScott Alexander。フリーレンの目的は既にあった時間から受け取るものだというのは筆者の読み。"
-    },
-    "frieren-and-solved-world:p-760505238458f85d": {
-      "tags": [],
-      "excludeReason": "次の段落の場面を案内する一文で、単独の論点がない。"
-    },
-    "frieren-and-solved-world:p-59fb1205f6e2a75b": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中第21話の回想。大魔法使いゼーリエが望む魔法を授けると申し出て、フリーレンが断る場面。"
-    },
-    "frieren-and-solved-world:p-3dfc09e7cd025407": {
-      "tags": [
-        "meaning",
-        "futures"
-      ],
-      "stance": "source",
-      "context": "作中第21話。ゼーリエの失望と、師フランメの「平和な時代を切り開く」という返答の要旨。"
-    },
-    "frieren-and-solved-world:p-67a2b50c975fb48c": {
-      "tags": [
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "技能を脳へ直接書き込む近道はBostromの議論。ゼーリエの申し出をそれになぞらえるのは筆者の比較。"
-    },
-    "frieren-and-solved-world:p-1a803c36c8afe88c": {
-      "tags": [
-        "scarcity",
-        "impermanence",
-        "plasticity"
-      ],
-      "stance": "mixed",
-      "context": "BostromのJohnathan Bi対談での発言。寿命が極端に延びるなら謎を使い切らずに残す、無知が希少な財になるという仮定の話。フリーレンの答えと近いというのは筆者。"
-    },
-    "frieren-and-solved-world:p-3f923cc4b9c44140": {
-      "tags": [
-        "meaning",
-        "plasticity"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。Bostromが仮定として語った選び方を、フリーレンが物語のなかで実際にしているという対応づけ。"
-    },
-    "frieren-and-solved-world:p-970498a66d335666": {
-      "tags": [
-        "meaning",
-        "work"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。この場面のゼーリエは魔法を強さや野心で測っているように読める、という限定つき。道具としての必要が消えたあとの活動に結びつける。"
-    },
-    "frieren-and-solved-world:p-02dd75a7925902e7": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中（アニメ第2期第33話）。ドワーフのファスが200年以上探した皇帝酒がまずかったという挿話の要約。"
-    },
-    "frieren-and-solved-world:p-2cd95fb5b48e5d09": {
-      "tags": [
-        "wellbeing",
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "YouTubeチャンネル「人生の方程式」の話者による第2期の感想。結果が悪くてもよい、役に立つかの物差しで無駄と決めるとそれ以上は起きない、という読み。"
-    },
-    "frieren-and-solved-world:p-60c31874a5b4c0b6": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の分析。結果だけが目的なら近道で過程は不要になり、結果が外れれば過程は無駄になる。ファスとフリーレンは結果と過程を分けて持つ。"
-    },
-    "frieren-and-solved-world:p-bc43f0f957454a07": {
-      "tags": [],
-      "excludeReason": "直後の台詞の引用を導く一文で、単独の論点がない。"
-    },
-    "frieren-and-solved-world:p-3d65d37bb1116a9b": {
-      "tags": [
-        "impermanence"
-      ],
-      "stance": "source",
-      "context": "作中第1話、ヒンメルの葬儀でのフリーレンの台詞の引用。"
-    },
-    "frieren-and-solved-world:p-90d1266eb45f871a": {
-      "tags": [
-        "commons",
-        "work"
-      ],
-      "stance": "mixed",
-      "context": "筆者の考察。時間の余裕と人を知ることは別で、余暇が増えても関係は自然には育たない。関係を目的の残る場所とするのはBostrom。"
-    },
-    "frieren-and-solved-world:p-7deb3e8a6337efbc": {
-      "tags": [
-        "commons",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "Dr. Sho Showの解説動画の話者による読み。理解するとは仲良くやっていくことで、フリーレンの後悔は一緒に過ごさなかったことにある。"
-    },
-    "frieren-and-solved-world:p-8ccd6f1502a92349": {
-      "tags": [],
-      "excludeReason": "直前のDr. Sho Showの読みを一文で言い直したもので、独立した論点は前段落にある。"
-    },
-    "frieren-and-solved-world:p-f813408864b8822e": {
-      "tags": [
-        "impermanence",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "「人生の方程式」の話者による読み。人間の感動や怒りは有限さから来て、次があるフリーレンは感情の起伏が小さい。"
-    },
-    "frieren-and-solved-world:p-b7d145f2a68f2480": {
-      "tags": [
-        "impermanence",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。長命でも悔やみ変わっていく。足りなかったのは自分の寿命ではなくヒンメルと重なる時間で、重みは誰と何をしたかで決まる。アイゼンの第5話の言葉を根拠にしている。"
-    },
-    "frieren-and-solved-world:p-f7dc2223e1aa738f": {
-      "tags": [
-        "meaning",
-        "impermanence"
-      ],
-      "stance": "mixed",
-      "context": "代わりがいても既存の関係を続ける価値は代えられないというのはBostromの議論。寿命が延びても特定の相手との時間は取り替えられないというのは筆者。"
-    },
-    "frieren-and-solved-world:p-d9da1ea7cb5ced1b": {
-      "tags": [
-        "care",
-        "impermanence"
-      ],
-      "stance": "mixed",
-      "context": "作中（アニメ第7話）のヒンメルの発言の要旨と、フリーレンの旅をその手がかりを受け取る旅とする筆者の読み。"
-    },
-    "frieren-and-solved-world:p-ae88ed96db21c46e": {
-      "tags": [
-        "futures",
-        "plasticity"
-      ],
-      "stance": "author",
-      "context": "筆者の思考実験。老化が克服され人間が数百年生きるようになったという仮定で、学び・熟達・関係の変化を問う。"
-    },
-    "frieren-and-solved-world:p-a04d5db8a7447900": {
-      "tags": [
-        "scarcity",
-        "impermanence"
-      ],
-      "stance": "mixed",
-      "context": "謎をとっておく話はBostrom。フリーレンの世界が別の答えを見せるというのは筆者。"
-    },
-    "frieren-and-solved-world:p-1284aca695905a22": {
-      "tags": [
-        "impermanence",
-        "growth"
-      ],
-      "stance": "mixed",
-      "context": "作中第3話のクヴァールの挿話の要約と、「人生の方程式」の話者による取り上げ方。80年は長命の者には短く人間には長い。"
-    },
-    "frieren-and-solved-world:p-adedc2140a74b860": {
-      "tags": [
-        "commons",
-        "scarcity"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。知ることが尽きるかは他の人が何を生み出すかにもかかる。無知が希少な財になるというBostromの言葉を受けている。条件つきの推論。"
-    },
-    "frieren-and-solved-world:p-12a9ac1014291ec6": {
-      "tags": [
-        "meaning",
-        "impermanence"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。長い時間を持つ人にとって熟達は早く着くほどよい目的地ではなくなり、どの道を通るかが問いになる。"
-    },
-    "frieren-and-solved-world:p-9b210ccf8ab2a50f": {
-      "tags": [
-        "meaning",
-        "commons"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。土地ごとに魔法を受け取る集め方では、身につけた技が出会った人の記録にもなる。"
-    },
-    "frieren-and-solved-world:p-0ea3a009d58a0ce3": {
-      "tags": [
-        "impermanence",
-        "commons"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。フリーレンの後悔は長命ゆえの先延ばしから生まれ、皆が長く生きる世界でも会わないままになる落とし穴は残る。仮定の上の推論。"
-    },
-    "frieren-and-solved-world:p-d0c1c3a910bc90e3": {
-      "tags": [
-        "care",
-        "commons"
-      ],
-      "stance": "source",
-      "context": "作中の描写の要約（フェルンとの旅と誕生日の贈り物、アイゼンとの再会とシュタルク、死後に知っていくヒンメル）。"
-    },
-    "frieren-and-solved-world:p-cd2f178dabc24f21": {
-      "tags": [
-        "commons",
-        "impermanence"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。寿命が延びた世界でも、時間は知ろうとすることで初めて関係になる。"
-    },
-    "frieren-and-solved-world:p-70078b4802f02eec": {
-      "tags": [
-        "plasticity"
-      ],
-      "stance": "mixed",
-      "context": "可塑性はBostromの思考実験の条件。フリーレンの旅をその条件に置いて読むのは筆者。"
-    },
-    "frieren-and-solved-world:p-2f6ee8ffc92b04b3": {
-      "tags": [
-        "meaning"
-      ],
-      "stance": "source",
-      "context": "作中の動機の要約。フリーレンの旅は、ヒンメルを知ろうとしなかった後悔から始まる。"
-    },
-    "frieren-and-solved-world:p-4c1e59583857b7a4": {
-      "tags": [
-        "plasticity"
-      ],
-      "stance": "author",
-      "context": "筆者の思考実験。可塑性のある世界では悲しみを消すことも、知っていたという満足を直接つくることも選べる。"
-    },
-    "frieren-and-solved-world:p-c6274289edb5b5e9": {
-      "tags": [
-        "plasticity",
-        "ethics"
-      ],
-      "stance": "source",
-      "context": "Kirkus Reviewsが引用した『Deep Utopia』の一節。退屈の感情を除くと、態度が現実に見合うべきだという規範から遠ざかる倫理的代価がある。"
-    },
-    "frieren-and-solved-world:p-24866da8fed191ae": {
-      "tags": [
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。後悔は事実に見合った感情で、感情だけ消しても失った時間は変わらない。フリーレンは感情が指す相手へ向かう、という応じ方を示すとする。"
-    },
-    "frieren-and-solved-world:p-30e6127e974ae080": {
-      "tags": [
-        "plasticity"
-      ],
-      "stance": "author",
-      "context": "筆者の思考実験。記憶や人柄を直接読み取れる技術があれば、観察を積み重ねる必要はなくなる。"
-    },
-    "frieren-and-solved-world:p-a57203698960642f": {
-      "tags": [
-        "representation"
-      ],
-      "stance": "source",
-      "context": "Dr. Sho Showの話者による原作「黄金郷」編の説明。魔族マハトの観察と、フリーレンによる批判の紹介。筆者は原作該当部分を動画経由で扱っている。"
-    },
-    "frieren-and-solved-world:p-0616708a45c37dc8": {
-      "tags": [
-        "representation",
-        "commons"
-      ],
-      "stance": "mixed",
-      "context": "行動主義批判としての読みは動画の話者。情報を得ても「知る」にはならず、関係は近道がききにくいというのは筆者の結論。"
-    },
-    "frieren-and-solved-world:p-03a7d055473d68c3": {
-      "tags": [
-        "plasticity",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の考察。記憶を書き込める場合に残る区別は来歴（Bostromの用語）で、フリーレンが大事にしているのもそれだとする。"
-    },
-    "frieren-and-solved-world:p-479da6f9767a663f": {
-      "tags": [
-        "care"
-      ],
-      "stance": "author",
-      "context": "筆者による作中設定の整理。民間魔法は依頼の報酬で、人助けには本物の必要がある。"
-    },
-    "frieren-and-solved-world:p-415556138b0bf899": {
-      "tags": [
-        "work",
-        "commons",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の問い。解決した世界で必要が抜けたとき、残りで人は結びつくのか。Deep Utopia記事の共同の庭の例を引いている。"
-    },
-    "frieren-and-solved-world:p-f6fb462a913a72f4": {
-      "tags": [
-        "care",
-        "commons"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。蒼月草、ヒンメルの銅像、ファスが配った酒を、必要に応えるやりとりではない贈り物として挙げる。"
-    },
-    "frieren-and-solved-world:p-7dc302c1d6d61ee1": {
-      "tags": [
-        "commons",
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "必要が消えた世界の結びつきは贈り物に近い形だろうという筆者の推測。目的は人や伝統との結びつきから来るというのはBostrom。"
-    },
-    "frieren-and-solved-world:p-12830fea8c3a0aca": {
-      "tags": [
-        "meaning",
-        "wellbeing"
-      ],
-      "stance": "author",
-      "context": "筆者の主張。この作品から、意味には苦難や死が要るという結論は出てこない。"
-    },
-    "frieren-and-solved-world:p-b850362357504213": {
-      "tags": [
-        "wellbeing",
-        "meaning"
-      ],
-      "stance": "author",
-      "context": "筆者の読み。作品が大事にしているのは苦労の量ではなく、過程が自分のものであることと、それを分け合ったこと。ヒンメルの望んだ楽しい旅を根拠にしている。"
-    },
-    "frieren-and-solved-world:p-905ce818ed8118f6": {
-      "tags": [],
-      "excludeReason": "後続の表を案内する導入で、単独では概念を論じていない。"
-    },
-    "frieren-and-solved-world:p-181a3a59a53fd9a1": {
-      "tags": [
-        "meaning",
-        "futures"
-      ],
-      "stance": "mixed",
-      "context": "意味の源の三分類はBostrom、物語がないという批判はScott Alexander。フリーレンがその空白の一部を埋めるというのは筆者の評価。"
-    },
-    "frieren-and-solved-world:p-4065bc6293a2fa6e": {
-      "tags": [
-        "plasticity",
-        "meaning",
-        "futures"
-      ],
-      "stance": "mixed",
-      "context": "所与が変数に変わるというのはBostrom。老化克服の仮定のもとでフリーレンの問いが人間の問いになるというのは筆者の結論。"
-    },
-    "frieren-and-solved-world:p-b9ee786856dd0b18": {
-      "tags": [],
-      "excludeReason": "元動画へのリンクのみ。"
-    },
-    "frieren-and-solved-world:p-409aea15576ee1a5": {
-      "tags": [],
-      "excludeReason": "動画が含むネタバレ範囲の注記。"
-    },
-    "frieren-and-solved-world:p-b9ee786856dd0b18-2": {
-      "tags": [],
-      "excludeReason": "元動画へのリンクのみ。"
-    },
-    "frieren-and-solved-world:p-b9ee786856dd0b18-3": {
-      "tags": [],
-      "excludeReason": "元動画へのリンクのみ。"
-    },
-    "frieren-and-solved-world:p-a90e5e35ea2a78fd": {
-      "tags": [],
-      "excludeReason": "動画が含むネタバレ範囲の注記。"
-    },
-    "frieren-and-solved-world:p-2057ca460be99f54": {
-      "tags": [],
-      "excludeReason": "作品のクレジット表記で、概念の議論ではない。"
-    },
-    "game-theory-economic-behavior:p-901736f7b069186f": {
-      "tags": [
-        "decisions",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "原著の同時ベット簡略ポーカーにおけるブラフ。良い相手維持時の平均損得という範囲。"
-    },
-    "game-theory-economic-behavior:p-1eef9f9582295327": {
-      "tags": [],
-      "excludeReason": "資料と進行の案内。"
-    },
-    "game-theory-economic-behavior:p-dda727a3de349211": {
-      "tags": [],
-      "excludeReason": "原著の例への短い導入。"
-    },
-    "game-theory-economic-behavior:p-23e4139a1a977aba": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "source",
-      "context": "原著第2節の孤立した資源配分と所与の偶然の最適化。"
-    },
-    "game-theory-economic-behavior:p-aa078e357fb36f5d": {
-      "tags": [
-        "decisions",
-        "markets"
-      ],
-      "stance": "source",
-      "context": "原著の他人も相手の選択を見越す社会的相互依存。天候の確率との違い。"
-    },
-    "game-theory-economic-behavior:p-411e8a86433d2512": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著4.1の全場面の規則と合理的でない相手にも通用する答えの条件。"
-    },
-    "game-theory-economic-behavior:p-6f072a8422987ff6": {
-      "tags": [
-        "decisions",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "原著11.1の戦略は各情報での全行動計画という定義。"
-    },
-    "game-theory-economic-behavior:p-a0c4434c10bb46fe": {
-      "tags": [
-        "decisions",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "情報に応じる完全計画は利用可能情報を捨てない。原著の説明。"
-    },
-    "game-theory-economic-behavior:p-2ee5e4f14ea5c03f": {
-      "tags": [
-        "decisions",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "戦略組で偶然を除いた結果を定める標準形への整理。"
-    },
-    "game-theory-economic-behavior:p-9a7fb3584c44a120": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "手札ごとの行動計画の組合せ数。簡略ゲーム三行動の例。"
-    },
-    "game-theory-economic-behavior:p-7a221c09b9538387": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "有限二人零和・完全情報では純粋戦略の最善、不完全情報では混合が必要な場合。"
-    },
-    "game-theory-economic-behavior:p-645d5b2af6afe4c4": {
-      "tags": [],
-      "excludeReason": "二人零和という以下の対象範囲の案内。"
-    },
-    "game-theory-economic-behavior:p-f765533892a2a534": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著14.2の先後二補助ゲーム。相手の最厳応答を比較する原理。"
-    },
-    "game-theory-economic-behavior:p-ea45fb713112b4dd": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "補助ゲームの値一致と厳密決定。不一致の硬貨合わせ例。"
-    },
-    "game-theory-economic-behavior:p-81e2b9129de955b8": {
-      "tags": [
-        "decisions",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "原著17の混合戦略。確率は公開でも実行選択を予測させない。"
-    },
-    "game-theory-economic-behavior:p-b057426ee3cdbbb0": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著18.4が借りたホームズの二駅・同時選択という仮定場面。"
-    },
-    "game-theory-economic-behavior:p-581abf148486d31e": {
-      "tags": [],
-      "excludeReason": "直後の利得表への案内。"
-    },
-    "game-theory-economic-behavior:p-76115ccc6226819e": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著ホームズ例の純粋戦略での補助値0/100。仮定表依存。"
-    },
-    "game-theory-economic-behavior:p-f15bd48999b66171": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著仮定表でモリアーティ60/40なら相手両応答の平均40。"
-    },
-    "game-theory-economic-behavior:p-793ad7c294434cee": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著例ホームズの逆の混合により平均40を超えさせない。"
-    },
-    "game-theory-economic-behavior:p-7a149eb4198d0f4c": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著例の上下保証が一致する値40。一回の結果の保証ではない。"
-    },
-    "game-theory-economic-behavior:p-34b4491972678293": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "mixed",
-      "context": "原著仮定表を筆者が55/70%で説明。平均を等しくする60%の根拠。"
-    },
-    "game-theory-economic-behavior:p-76db38659aa641e3": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著脚注の混合でも捕まる48%。小説と仮定ゲームの違い。"
-    },
-    "game-theory-economic-behavior:p-5fc9b74622da35ae": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "有限二人零和で混合を許すミニマックス定理と値。"
-    },
-    "game-theory-economic-behavior:p-f75151d67ab1254e": {
-      "tags": [],
-      "excludeReason": "次の三つの誤解を導く進行文。"
-    },
-    "game-theory-economic-behavior:p-67373c5e655f977c": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "mixed",
-      "context": "原著定理を筆者が平均の保証と各一回の最悪結果に区別。"
-    },
-    "game-theory-economic-behavior:p-cdcea8207e15c784": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著17.8/17.10の保証は相手合理性の信念や臆病さではない。"
-    },
-    "game-theory-economic-behavior:p-36c69f849e1c0a12": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "mixed",
-      "context": "原著硬貨合わせ変形と筆者の2/5・平均1/5による説明。"
-    },
-    "game-theory-economic-behavior:p-4bbb65b146c9921f": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "mixed",
-      "context": "原著17.10の防御と誤りの利用の違い。じゃんけんは筆者の例。"
-    },
-    "game-theory-economic-behavior:p-6e4468ffde547519": {
-      "tags": [],
-      "excludeReason": "原著ポーカー分析の来歴紹介。"
-    },
-    "game-theory-economic-behavior:p-e3f15c6f3b2f6ce7": {
-      "tags": [],
-      "excludeReason": "直後のルール箇条書きへの導入。"
-    },
-    "game-theory-economic-behavior:p-2dc0901c04bca884": {
-      "tags": [],
-      "excludeReason": "ルール設定への補足、独立論点は後の戦略計算に保持。"
-    },
-    "game-theory-economic-behavior:p-4e78d6cd830bdcc1": {
-      "tags": [],
-      "excludeReason": "直後の戦略リストへの導入。"
-    },
-    "game-theory-economic-behavior:p-8f9053010c68a821": {
-      "tags": [
-        "decisions",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "簡略同時ポーカーの弱い手1/4ブラフと高低賭け比に依存する確率。"
-    },
-    "game-theory-economic-behavior:p-5a8baceb0b426d39": {
-      "tags": [
-        "decisions",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "同時簡略ポーカー高3低1、強い手1/3とブラフ1/6の2対1。"
-    },
-    "game-theory-economic-behavior:p-baebf821e9b7a341": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "同ルールで境界直下の手は受け/降り平均損1で一致。弱い手の条件。"
-    },
-    "game-theory-economic-behavior:p-d33c998fe64fc55f": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "同時版ブラフ頻度変更への対抗と良い相手維持時の損得不変を分離。"
-    },
-    "game-theory-economic-behavior:p-513795656c67ef65": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "同時版の弱い手の高低賭けは良い相手への平均が一致。"
-    },
-    "game-theory-economic-behavior:p-a027891844b19e40": {
-      "tags": [
-        "decisions",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "原著19.2のブラフ二動機。降ろす/強い手に付き合ってもらう。"
-    },
-    "game-theory-economic-behavior:p-de23f78184de0ec5": {
-      "tags": [
-        "decisions",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "同時版の頻度は相手の戦略変更への守り。固定の良い相手との平均不変。"
-    },
-    "game-theory-economic-behavior:p-bb5e6348a5822a46": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著のブラフ過不足に対する強度別頻度変更。簡略同時版。"
-    },
-    "game-theory-economic-behavior:p-60c78c3d8069641f": {
-      "tags": [
-        "decisions",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者検算のブラフなしへの最善応答1/3・7/9境界、4/27程度。原著自体の数値ではない。"
-    },
-    "game-theory-economic-behavior:p-c8e5d150d399f94a": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著交互版の先手高低と後手受け降り。別ルール。"
-    },
-    "game-theory-economic-behavior:p-1dbdf2ece93dfa92": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "交互版高3低1、先手下1/9と上2/9、後手中間各強度1/3という一解、先手値1/9。"
-    },
-    "game-theory-economic-behavior:p-0916723eef9d4856": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "交互版の攻め/守りのブラフと同時版の違い。先手不足の影響。"
-    },
-    "game-theory-economic-behavior:p-25590309754d83fb": {
-      "tags": [
-        "decisions",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "原著分析の有限手札/多額/反復賭けと二人制の限界。独立した適用範囲の論点。"
-    },
-    "game-theory-economic-behavior:p-52e87f024c0a10cc": {
-      "tags": [
-        "decisions",
-        "evidence"
-      ],
-      "stance": "source",
-      "context": "Bowling2015とBrown/Sandholm2019の後世計算法。実質的解決/プロ超えと多人理論保証を分ける。"
-    },
-    "game-theory-economic-behavior:p-cc4e931bcb20bf3b": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "Bill Chen MIT講義の最適均衡と相手誤り利用の区別。"
-    },
-    "game-theory-economic-behavior:p-fb63b1e45e487fd8": {
-      "tags": [],
-      "excludeReason": "次の効用節と増補版への案内。"
-    },
-    "game-theory-economic-behavior:p-c09d59bf88088ab5": {
-      "tags": [
-        "decisions",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "原著のくじ比較と公理に基づく数的効用。比較だけでは不足。"
-    },
-    "game-theory-economic-behavior:p-5097a9f6e16fb96e": {
-      "tags": [
-        "decisions",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "原著紅茶/珈琲/牛乳の仮想選択から効用差比を測る例。"
-    },
-    "game-theory-economic-behavior:p-aa56401976dee261": {
-      "tags": [
-        "decisions",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "原著3.6の公理と確率平均として表現できる好みの条件。"
-    },
-    "game-theory-economic-behavior:p-6583cada6893fb56": {
-      "tags": [
-        "decisions",
-        "wellbeing"
-      ],
-      "stance": "source",
-      "context": "原著3.7の効用定義の帰結と心理的発見の違い。賭け自体の楽しさ等の限界。"
-    },
-    "game-theory-economic-behavior:p-45b949d52fd14483": {
-      "tags": [
-        "representation",
-        "wellbeing"
-      ],
-      "stance": "mixed",
-      "context": "原著数的効用の零点/単位任意性を筆者が摂氏華氏で説明。差比と効用比の違い。"
-    },
-    "game-theory-economic-behavior:p-7f67317a46e27d7e": {
-      "tags": [
-        "wellbeing",
-        "representation"
-      ],
-      "stance": "source",
-      "context": "原著の個人内効用であり人と人の効用比較を与えない範囲。"
-    },
-    "game-theory-economic-behavior:p-a8d5a69e3073397c": {
-      "tags": [
-        "wealth-income",
-        "decisions"
-      ],
-      "stance": "mixed",
-      "context": "原著付録Bernoulli効用を筆者が100万円±50万円で例示。倍数に依る効用という仮定。"
-    },
-    "game-theory-economic-behavior:p-096c0ce4e6591af2": {
-      "tags": [
-        "wealth-income",
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著付録は金額の対称性と効用の非対称性を区別、特定効用の推奨ではない。"
-    },
-    "game-theory-economic-behavior:p-20f23e548783d00e": {
-      "tags": [
-        "money",
-        "decisions"
-      ],
-      "stance": "mixed",
-      "context": "原著本体の可分・譲渡可能な金銭効用の便宜的仮定と筆者の対照。"
-    },
-    "game-theory-economic-behavior:p-d4df3ed75d301e07": {
-      "tags": [
-        "money",
-        "wellbeing",
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者が点数/金銭零和と各人効用零和を区別。原著仮定への適用範囲。"
-    },
-    "game-theory-economic-behavior:p-3cb29dbc2d2a49da": {
-      "tags": [
-        "decisions",
-        "power"
-      ],
-      "stance": "source",
-      "context": "原著20節の二人零和と多人利害の変化、組む相手の選択。"
-    },
-    "game-theory-economic-behavior:p-32dbf8020237abb4": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著三人多数決の相互選択組0.5/0.5/-1、組なし全0。"
-    },
-    "game-theory-economic-behavior:p-13e53e9abe9ada32": {
-      "tags": [
-        "institutions",
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著21.2はゲーム外合意と履行を仮定。ルール内の保証ではない。"
-    },
-    "game-theory-economic-behavior:p-e860f9013e70265b": {
-      "tags": [
-        "institutions",
-        "inequality"
-      ],
-      "stance": "source",
-      "context": "原著多数決で組成立時の非対称。形式公平と行動結果の公平は別。"
-    },
-    "game-theory-economic-behavior:p-5a2c2b34d69ba872": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "source",
-      "context": "原著22.1の提携内一人だけ増額する変形例の設定。"
-    },
-    "game-theory-economic-behavior:p-9cc904369fc7749a": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "source",
-      "context": "同例で他の提携先の選択が増額を手放させる構造。"
-    },
-    "game-theory-economic-behavior:p-8cb1d79bba6f395d": {
-      "tags": [
-        "decisions",
-        "power",
-        "scarcity"
-      ],
-      "stance": "source",
-      "context": "原著の他に誰と組めるかと提携内受け渡しの関係。"
-    },
-    "game-theory-economic-behavior:p-4f36d1fdb677f657": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "author",
-      "context": "筆者の6/4/2数値例。原著22.2の式から4/2/0を説明。"
-    },
-    "game-theory-economic-behavior:p-988f2d782a241b68": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "author",
-      "context": "筆者同例で1が5要求なら他二人の提携が優位になる条件。"
-    },
-    "game-theory-economic-behavior:p-ffd8080ead2cc84e": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "source",
-      "context": "原著25節の提携対残り全員という二人零和値の特性関数。"
-    },
-    "game-theory-economic-behavior:p-991ae9051bc5d17d": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "source",
-      "context": "原著30.1の配分の個人合理性と零和合計の定義。"
-    },
-    "game-theory-economic-behavior:p-747a1de7352a8a0f": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "source",
-      "context": "原著の支配は集団全員が厳密に改善し自力で確保できること。"
-    },
-    "game-theory-economic-behavior:p-ac7813812ac2805f": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "mixed",
-      "context": "原著多数決の支配を数値配分で追う説明。外部提携からの対抗。"
-    },
-    "game-theory-economic-behavior:p-1949004212bf2956": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "支配の非推移性と個別に阻止不能な配分の限界。原著脚注の範囲。"
-    },
-    "game-theory-economic-behavior:p-0629e82b29af0a19": {
-      "tags": [],
-      "excludeReason": "直後の二条件箇条書きへの導入。"
-    },
-    "game-theory-economic-behavior:p-9121c2d89e5bd858": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "source",
-      "context": "原著多数決の三配分の解、内的不支配と外部への支配。"
-    },
-    "game-theory-economic-behavior:p-53710679ad6b6119": {
-      "tags": [
-        "decisions",
-        "scarcity"
-      ],
-      "stance": "mixed",
-      "context": "原著安定集合を個別配分の阻止不能と区別する筆者数値説明。"
-    },
-    "game-theory-economic-behavior:p-02800f9a7d98d39a": {
-      "tags": [
-        "institutions",
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著の行動基準の比喩と現在の内外安定性の呼び分け。"
-    },
-    "game-theory-economic-behavior:p-d686a96f370be8e7": {
-      "tags": [
-        "decisions",
-        "inequality"
-      ],
-      "stance": "source",
-      "context": "原著33節の一人の取分固定の別解。固定値-1以上0.5未満。"
-    },
-    "game-theory-economic-behavior:p-e73d81904bfbd6d4": {
-      "tags": [
-        "inequality",
-        "power",
-        "institutions"
-      ],
-      "stance": "source",
-      "context": "原著が解の複数性を差別/排除秩序として読む。理論上の解釈。"
-    },
-    "game-theory-economic-behavior:p-6cde5f59176f1937": {
-      "tags": [
-        "evidence",
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著で安定集合存在未証明、後世Lucas1968の反例。"
-    },
-    "game-theory-economic-behavior:p-b7a61811b84d9503": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "コア/Shapley/Nash非協力・協力的交渉を後世概念として原著と分離。"
-    },
-    "game-theory-economic-behavior:p-3b5e3b2cf31e719e": {
-      "tags": [
-        "decisions",
-        "institutions"
-      ],
-      "stance": "mixed",
-      "context": "Kuhn序文の後世発展への評価と筆者の安定集合/均衡の対照。"
-    },
-    "game-theory-economic-behavior:p-80067aa65825dcb4": {
-      "tags": [],
-      "excludeReason": "比較表への案内。"
-    },
-    "game-theory-economic-behavior:p-b2b0ac06d1222d0a": {
-      "tags": [
-        "decisions",
-        "evidence"
-      ],
-      "stance": "author",
-      "context": "筆者の二人零和の値・混合を直接移せる対象と多人市場の差。"
-    },
-    "game-theory-economic-behavior:p-55c7dad61e5acc0a": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者の麻雀への分類。個人保証は考えられるが二人零和共通値は移せない。"
-    },
-    "game-theory-economic-behavior:p-c010ad8969b8be13": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著24.2の一人に無差別でも他者には差がある多人構造。"
-    },
-    "game-theory-economic-behavior:p-de4cce5d384e7a91": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者の二人リーチと第三者の捨牌の仮定例。順位への異なる影響。"
-    },
-    "game-theory-economic-behavior:p-278fd3dc344f2bde": {
-      "tags": [
-        "money",
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "点棒零和と順位を含む成績目的の違い。"
-    },
-    "game-theory-economic-behavior:p-1201ee43d2d01013": {
-      "tags": [
-        "decisions",
-        "institutions"
-      ],
-      "stance": "source",
-      "context": "Mリーグ公式25千持ち30千返し順位点と成績例。ルール固有。"
-    },
-    "game-theory-economic-behavior:p-735a1e4ae4cdcef4": {
-      "tags": [
-        "decisions",
-        "institutions"
-      ],
-      "stance": "source",
-      "context": "天鳳鳳凰東南の順位段位点。十段四人で合計-45、点棒とは別。"
-    },
-    "game-theory-economic-behavior:p-4dbceb4cef1d8952": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者の最終局2/3位僅差仮定と順位点の価値。天鳳高段減点の大きさ。"
-    },
-    "game-theory-economic-behavior:p-8e8d95e8d9affdd8": {
-      "tags": [
-        "decisions",
-        "meaning"
-      ],
-      "stance": "mixed",
-      "context": "原著の所与利得を筆者が点棒/順位の目的の違いへ適用。"
-    },
-    "game-theory-economic-behavior:p-1678441a242d16d2": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者の他家利害の一時的一致例。各自の順位目的からの独立行動。"
-    },
-    "game-theory-economic-behavior:p-83465eec1680ed44": {
-      "tags": [
-        "institutions",
-        "decisions"
-      ],
-      "stance": "mixed",
-      "context": "原著のゲーム外合意/履行/受け渡しと麻雀の不正共謀を分ける。"
-    },
-    "game-theory-economic-behavior:p-b0acbf9146774275": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者の局ごとの各自目的から利害の方向を観察する案。合意不要。"
-    },
-    "game-theory-economic-behavior:p-3ab75c75f96ec7ff": {
-      "tags": [
-        "decisions",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "Li2020 Suphx成果と筆者の多人ゲームの経験学習という位置づけ。"
-    },
-    "game-theory-economic-behavior:p-3015bba60672b888": {
-      "tags": [
-        "markets",
-        "decisions"
-      ],
-      "stance": "source",
-      "context": "原著56節の零和は分配だけで総量増加を扱わないという制約。"
-    },
-    "game-theory-economic-behavior:p-6cfa04ec81e41254": {
-      "tags": [
-        "markets",
-        "decisions"
-      ],
-      "stance": "mixed",
-      "context": "原著61節の二者市場へ筆者が900/1100円の評価例を置く。非零和。"
-    },
-    "game-theory-economic-behavior:p-060961e1570a8e0b": {
-      "tags": [
-        "markets",
-        "decisions"
-      ],
-      "stance": "mixed",
-      "context": "原著二者市場の価格幅と筆者の利益保証でない説明。"
-    },
-    "game-theory-economic-behavior:p-afbfc41f426b6e13": {
-      "tags": [],
-      "excludeReason": "四つの相違の進行案内。"
-    },
-    "game-theory-economic-behavior:p-0125c11ccbe38966": {
-      "tags": [
-        "markets",
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者が市場の相手の匿名性と異なる目的を仮定例で説明。"
-    },
-    "game-theory-economic-behavior:p-3cde5f7d40bbc13d": {
-      "tags": [
-        "markets",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "筆者の相対成績の整理とBarber/Odean一社66465世帯1991-96、回転率上位20%費用後11.4%等。"
-    },
-    "game-theory-economic-behavior:p-ba4896fdc52e757d": {
-      "tags": [
-        "markets",
-        "representation"
-      ],
-      "stance": "author",
-      "context": "筆者の情報非対称と取引成立が悪い知らせになりうる説明。"
-    },
-    "game-theory-economic-behavior:p-7d8c7474d5dac9de": {
-      "tags": [
-        "markets",
-        "institutions"
-      ],
-      "stance": "mixed",
-      "context": "原著静的理論と筆者の市場の継続/参加者・制度変化の比較。"
-    },
-    "game-theory-economic-behavior:p-9b39f0ccc8f4b8c2": {
-      "tags": [],
-      "excludeReason": "筆者提案と利益非保証の案内。文脈保持。"
-    },
-    "game-theory-economic-behavior:p-de2ad3f9f0b4b69f": {
-      "tags": [
-        "markets",
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者の定時大口注文への先回り仮定。価格影響と費用超過の条件。"
-    },
-    "game-theory-economic-behavior:p-6f0268efe2ac626b": {
-      "tags": [
-        "wealth-income",
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者の期待金額と本人の効用を区別する応用。生活費と余裕資金。"
-    },
-    "game-theory-economic-behavior:p-263df73489e295a4": {
-      "tags": [
-        "markets",
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者の固定参加者/戦略/利得表のない市場へ保証を移せないという範囲。"
-    },
-    "game-theory-economic-behavior:p-cf1282100722eb98": {
-      "tags": [
-        "decisions"
-      ],
-      "stance": "author",
-      "context": "筆者が原著二人値と安定集合の二条件を整理。存在/実現を決めない。"
-    },
-    "game-theory-economic-behavior:p-644347fb418aab47": {
-      "tags": [
-        "decisions",
-        "evidence"
-      ],
-      "stance": "mixed",
-      "context": "原著未扱いの攻め/動態/好み/無合意協力と筆者が後世を読む視点。"
-    },
-    "game-theory-economic-behavior:p-614b3014312dfabe": {
-      "tags": [],
-      "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
-    },
-    "game-theory-economic-behavior:p-8b92a6aa2f6dca70": {
-      "tags": [],
-      "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
-    },
-    "game-theory-economic-behavior:p-e80686ca5b6b7c96": {
-      "tags": [],
-      "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
-    },
-    "game-theory-economic-behavior:p-4b71f794889325cc": {
-      "tags": [],
-      "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
-    },
-    "game-theory-economic-behavior:p-1886b868b0d595ca": {
-      "tags": [],
-      "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
-    },
-    "game-theory-economic-behavior:p-b9ee786856dd0b18": {
-      "tags": [],
-      "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
-    },
-    "game-theory-economic-behavior:p-66829644e49973ea": {
-      "tags": [],
-      "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
-    },
-    "game-theory-economic-behavior:p-b9ee786856dd0b18-2": {
-      "tags": [],
-      "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
-    },
-    "game-theory-economic-behavior:p-97fa9f7ed808387a": {
-      "tags": [],
-      "excludeReason": "参考資料/動画への案内。動画説明の論点は本文で採用し索引文脈は保持。"
     }
   }
 }
