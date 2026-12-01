@@ -31,6 +31,9 @@ export const shell = stylex.create({
     paddingTop: { default: 'clamp(3.5rem, 7vw, 7rem)', '@media (max-width: 680px)': 40 },
     paddingBottom: space.section,
   },
+  compactMain: {
+    paddingTop: { default: 28, '@media (max-width: 680px)': 20 },
+  },
 });
 
 /** The listing and article layouts share the portfolio's label column + content column grid. */

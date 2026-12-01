@@ -6,11 +6,14 @@ export const Route = createFileRoute('/knowdes')({
 });
 
 function BlogLayout() {
-  const immersive = useRouterState({ select: state =>
-    /^\/knowdes\/?$/.test(state.location.pathname) && new URLSearchParams(state.location.searchStr).get('view') === 'graph',
-  });
+  const layout = useRouterState({ select: state => {
+    const isIndex = /^\/knowdes\/?$/.test(state.location.pathname);
+    const params = new URLSearchParams(state.location.searchStr);
+    const immersive = isIndex && params.get('view') === 'graph' && params.get('media') !== 'music';
+    return { isIndex, immersive };
+  } });
   return (
-    <PageShell section="blog" immersive={immersive}>
+    <PageShell section="blog" immersive={layout.immersive} compactTop={layout.isIndex && !layout.immersive}>
       <Outlet />
     </PageShell>
   );

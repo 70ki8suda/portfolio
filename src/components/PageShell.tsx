@@ -12,11 +12,12 @@ interface PageShellProps {
   /** Highlights the matching navigation item. */
   section?: 'blog';
   immersive?: boolean;
+  compactTop?: boolean;
   children: ReactNode;
 }
 
 /** Header, main landmark, and footer for pages other than the full-bleed homepage. */
-export function PageShell({ section, immersive = false, children }: PageShellProps) {
+export function PageShell({ section, immersive = false, compactTop = false, children }: PageShellProps) {
   return (
     <div {...stylex.props(shell.root, immersive && shell.canvasRoot)}>
       <a href="#main" {...stylex.props(page.skip)}>Skip to content</a>
@@ -29,7 +30,7 @@ export function PageShell({ section, immersive = false, children }: PageShellPro
           <Link to="/" hash="contact" activeOptions={{ exact: true, includeHash: true }} {...stylex.props(page.navLink)}>Contact<span {...stylex.props(page.navArrow)}><ArrowIcon /></span></Link>
         </nav>
       </header>
-      <main id="main" tabIndex={-1} {...stylex.props(shell.main, immersive && shell.canvasMain)}>{children}</main>
+      <main id="main" tabIndex={-1} {...stylex.props(shell.main, compactTop && !immersive && shell.compactMain, immersive && shell.canvasMain)}>{children}</main>
       {!immersive && <footer {...stylex.props(page.footer)}>
         <Link to="/" activeOptions={{ exact: true }} {...stylex.props(page.footerIdentity)}><SignalMark /><span>{siteName}</span></Link>
         <span {...stylex.props(shared.label, page.footerNote)}>Made of code. Open to possibility.</span>

@@ -9,9 +9,126 @@ import { blog } from '../../styles/blog.stylex';
 import { shared } from '../../styles/shared.stylex';
 import type { GraphSearch } from '../../blog/ParagraphGraph';
 import { graph } from '../../styles/graph.stylex';
+import { color, space, type } from '../../styles/tokens.stylex';
 import { pageTitle } from '../../site';
 
-const heading = stylex.create({formula:{fontSize:13,lineHeight:1.6,marginBottom:16},canvasFormula:{paddingBlock:8,paddingInline:16,marginBottom:0,flexShrink:0}});
+const knowdes = stylex.create({
+  header: {
+    alignItems: 'start',
+    rowGap: { default: 16, '@media (max-width: 900px)': 10 },
+    paddingBottom: { default: 24, '@media (max-width: 680px)': 18 },
+    marginBottom: { default: 28, '@media (max-width: 680px)': 20 },
+    borderBottomWidth: 1,
+    borderBottomStyle: 'solid',
+    borderBottomColor: color.border,
+  },
+  index: {
+    margin: 0,
+    color: color.textMuted,
+    textTransform: 'none',
+  },
+  indexOffset: {
+    paddingTop: { default: 10, '@media (max-width: 900px)': 0 },
+  },
+  headerMain: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: '16px 24px',
+  },
+  identity: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 6,
+    minWidth: 0,
+  },
+  title: {
+    margin: 0,
+    fontFamily: type.sans,
+    fontWeight: 400,
+    fontSize: { default: 'clamp(1.75rem, 2.8vw, 2.35rem)', '@media (max-width: 680px)': '1.65rem' },
+    lineHeight: 1.15,
+    letterSpacing: '-0.035em',
+    color: color.text,
+  },
+  formula: {
+    margin: 0,
+    fontFamily: type.mono,
+    fontSize: 12,
+    letterSpacing: '0.03em',
+    lineHeight: 1.5,
+  },
+  tabs: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 4,
+    padding: 3,
+    backgroundColor: color.surface,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: color.border,
+    borderRadius: 3,
+    flexShrink: 0,
+  },
+  tab: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    minWidth: 72,
+    paddingInline: 18,
+    boxSizing: 'border-box',
+    fontFamily: type.reading,
+    fontSize: 13,
+    fontWeight: 400,
+    letterSpacing: '0.04em',
+    color: { default: color.textMuted, ':hover': color.cyan },
+    backgroundColor: 'transparent',
+    borderRadius: 2,
+    textDecorationLine: 'none',
+    outlineWidth: { default: 0, ':focus-visible': 2 },
+    outlineStyle: 'solid',
+    outlineColor: color.cyan,
+    outlineOffset: 2,
+    transitionProperty: 'color, background-color',
+    transitionDuration: '160ms',
+  },
+  tabActive: {
+    color: { default: color.inverse, ':hover': color.inverse },
+    backgroundColor: color.cyan,
+    fontWeight: 500,
+  },
+  canvasHeader: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '8px 20px',
+    paddingBlock: { default: 8, '@media (max-height: 500px)': 4 },
+    paddingInline: space.gutter,
+    borderBottomWidth: 1,
+    borderBottomStyle: 'solid',
+    borderBottomColor: color.border,
+    flexShrink: 0,
+  },
+  canvasMeta: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    gap: '4px 16px',
+    minWidth: 0,
+  },
+  spacer: {
+    display: { default: 'block', '@media (max-width: 900px)': 'none' },
+  },
+  firstSwitch: {
+    marginTop: 0,
+  },
+  filters: {
+    marginTop: { default: 32, '@media (max-width: 680px)': 24 },
+  },
+});
 const MusicGraph = lazy(() => import('../../music/MusicGraph'));
 const ParagraphGraph = lazy(() => import('../../blog/ParagraphGraph'));
 
@@ -60,9 +177,80 @@ export const Route = createFileRoute('/knowdes/')({
   component: KnowdesIndex,
 });
 
-function KnowdesIndex(){
- const search=Route.useSearch();
- return <><nav aria-label="KNo(w)desの内容" style={{display:'flex',gap:8,padding:'8px 20px',borderBottom:'1px solid #cccabd'}}><Link to="/knowdes" search={{...search,media:undefined}} style={{padding:'12px 16px',minHeight:44,boxSizing:'border-box'}} aria-current={search.media?'false':'page'}>記事</Link><Link to="/knowdes" search={{...search,media:'music'}} style={{padding:'12px 16px',minHeight:44,boxSizing:'border-box'}} aria-current={search.media==='music'?'page':'false'}>音楽</Link></nav>{search.media==='music'?<Suspense fallback={<p role="status">音楽を準備しています…</p>}><MusicGraph/></Suspense>:<BlogIndex/>}</>;
+function KnowdesTabs({ search, isMusic }: { search: BlogSearch; isMusic: boolean }) {
+  const articleSearch: BlogSearch = { ...search, media: undefined };
+  const musicSearch: BlogSearch = { media: 'music' };
+  return (
+    <nav aria-label="KNo(w)desの内容" lang="ja" {...stylex.props(knowdes.tabs)}>
+      <Link
+        to="/knowdes"
+        search={articleSearch}
+        activeOptions={{ exact: true }}
+        aria-current={!isMusic ? 'page' : undefined}
+        {...stylex.props(knowdes.tab, !isMusic && knowdes.tabActive)}
+      >
+        記事
+      </Link>
+      <Link
+        to="/knowdes"
+        search={musicSearch}
+        activeOptions={{ exact: true }}
+        aria-current={isMusic ? 'page' : undefined}
+        {...stylex.props(knowdes.tab, isMusic && knowdes.tabActive)}
+      >
+        音楽
+      </Link>
+    </nav>
+  );
+}
+
+function KnowdesHeader({ search, isMusic, compact }: { search: BlogSearch; isMusic: boolean; compact: boolean }) {
+  if (compact) {
+    return (
+      <div {...stylex.props(knowdes.canvasHeader)}>
+        <div {...stylex.props(knowdes.canvasMeta)}>
+          <p {...stylex.props(shared.label, knowdes.index)}>
+            <span {...stylex.props(shared.amber)}>04</span> / KNo(w)des
+          </p>
+          <p {...stylex.props(shared.muted, knowdes.formula)}>KNo(w)des = Knowledge + Nodes</p>
+        </div>
+        <KnowdesTabs search={search} isMusic={isMusic} />
+      </div>
+    );
+  }
+
+  return (
+    <div {...stylex.props(blog.grid, knowdes.header)}>
+      <p {...stylex.props(shared.label, knowdes.index, knowdes.indexOffset)}>
+        <span {...stylex.props(shared.amber)}>04</span> / KNo(w)des
+      </p>
+      <div {...stylex.props(knowdes.headerMain)}>
+        <div {...stylex.props(knowdes.identity)}>
+          <h1 {...stylex.props(knowdes.title)}>KNo(w)des</h1>
+          <p {...stylex.props(shared.muted, knowdes.formula)}>KNo(w)des = Knowledge + Nodes</p>
+        </div>
+        <KnowdesTabs search={search} isMusic={isMusic} />
+      </div>
+    </div>
+  );
+}
+
+function KnowdesIndex() {
+  const search = Route.useSearch();
+  const isMusic = search.media === 'music';
+  const isCanvas = !isMusic && search.view === 'graph';
+  return (
+    <>
+      <KnowdesHeader search={search} isMusic={isMusic} compact={isCanvas} />
+      {isMusic ? (
+        <Suspense fallback={<p role="status" lang="ja" {...stylex.props(graph.status)}>音楽を準備しています…</p>}>
+          <MusicGraph />
+        </Suspense>
+      ) : (
+        <BlogIndex />
+      )}
+    </>
+  );
 }
 function BlogIndex() {
   const posts = Route.useLoaderData();
@@ -82,16 +270,15 @@ function BlogIndex() {
   const economy = category === 'current-economy';
   const listSearch = { ...(category ? { category } : {}), ...(tag ? { tag } : {}) };
 
-  if (view === 'graph') return <><p {...stylex.props(shared.muted, heading.formula, heading.canvasFormula)}>KNo(w)des = Knowledge + Nodes</p><Suspense fallback={<p role="status" lang="ja" {...stylex.props(graph.status)}>graph viewを準備しています…</p>}>
+  if (view === 'graph') return <Suspense fallback={<p role="status" lang="ja" {...stylex.props(graph.status)}>graph viewを準備しています…</p>}>
     <ParagraphGraph key={search.preview ?? 'production'} search={search} onChange={next => { void navigate({ search: { view: 'graph', ...listSearch, ...next }, replace: next.article === search.article && next.node === search.node, resetScroll: false }); }} />
-  </Suspense></>;
+  </Suspense>;
 
   return (
     <div {...stylex.props(blog.grid)}>
-      <p {...stylex.props(shared.label, blog.sideLabel)}><span {...stylex.props(shared.amber)}>04</span> / Blog</p>
+      <div aria-hidden="true" {...stylex.props(knowdes.spacer)} />
       <div>
-        <p {...stylex.props(shared.muted, heading.formula)}>KNo(w)des = Knowledge + Nodes</p>
-        <nav aria-label="ブログの表示" lang="ja" {...stylex.props(graph.viewSwitch)}>
+        <nav aria-label="ブログの表示" lang="ja" {...stylex.props(graph.viewSwitch, knowdes.firstSwitch)}>
           <Link to="/knowdes" search={listSearch} aria-current={!view ? 'page' : undefined} {...stylex.props(graph.button, !view && graph.buttonActive)}>一覧</Link>
           <Link to="/knowdes" search={{ view: 'graph', ...listSearch }} aria-current={view === 'graph' ? 'page' : undefined} {...stylex.props(graph.button, view === 'graph' && graph.buttonActive)}>graph view</Link>
         </nav>
@@ -99,7 +286,7 @@ function BlogIndex() {
           {BLOG_CATEGORIES.map(c => <Link key={c.key} to="/knowdes" activeOptions={{ exact: true }} search={{ ...(c.key === 'future-research' ? {} : { category: c.key }), ...(tag ? { tag } : {}) }} aria-current={categoryKey === c.key ? 'page' : undefined} {...stylex.props(graph.button, categoryKey === c.key && graph.buttonActive)}>{c.label}</Link>)}
         </nav>
         {tags.length > 0 && (
-          <nav aria-label="Filter posts by tag" {...stylex.props(blog.filters)}>
+          <nav aria-label="Filter posts by tag" {...stylex.props(blog.filters, knowdes.filters)}>
             <span {...stylex.props(shared.label, blog.filtersLabel)}>Tags</span>
             <Link to="/knowdes" search={category ? { category } : {}} activeOptions={{ exact: true }} {...stylex.props(shared.label, blog.filter, !tag && blog.filterActive)}>All</Link>
             {tags.map((name) => (
