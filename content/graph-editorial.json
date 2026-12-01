@@ -295,6 +295,13 @@
       "decision": "exclude",
       "reason": "Dan Koeの「関心の多さを一人事業に載せる」議論と実践手順を解説する記事。個人のキャリアと発信の方法論の紹介が主目的で、地図が扱う長期探究の主題を独立に論じるものではないため対象外。",
       "decidedBy": "ai"
+    },
+    "crossing-fields-leonardo-kukai-franklin": {
+      "sourceHash": "ebfefe2945030d053fa49e13d55e5f617532ab8da891341186352bdcbde98f88",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "ダ・ヴィンチ、空海、フランクリンの具体的な仕事を史料からたどる人物・歴史の記事。分野をまたぐ学び方についての筆者の考察とAIへの短い言及を含むが、主目的は三人の事例の叙述であり、地図が扱う長期探究の主題（所有・経済・未来像など）を概念として論じる記事ではないため対象外。関心の横断を扱う既存のDan Koe記事と同じ扱い。",
+      "decidedBy": "ai"
     }
   }
 }
