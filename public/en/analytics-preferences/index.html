@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="alternate" hreflang="ja" href="https://70ki8suda.com/analytics-preferences/">
+<link rel="alternate" hreflang="en" href="https://70ki8suda.com/en/analytics-preferences/">
+<link rel="alternate" hreflang="x-default" href="https://70ki8suda.com/analytics-preferences/">
+<link rel="canonical" href="https://70ki8suda.com/en/analytics-preferences/">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f3f1eb">
+  <title>Analytics Settings — 70ki8suda</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #292e30; background: #f3f1eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+    main { max-width: 42rem; margin: 8vh auto; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 500; }
+    p { line-height: 1.9; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+    button, a { min-height: 44px; padding: 10px 14px; border-radius: 4px; font: inherit; }
+    button { border: 1px solid #587166; color: #234b3d; background: transparent; cursor: pointer; }
+    button:first-child { color: #fff; background: #234b3d; }
+    a { display: inline-flex; align-items: center; color: #245e77; }
+    :focus-visible { outline: 3px solid #366b87; outline-offset: 4px; }
+    #status { padding: 16px; border: 1px solid #b7bcb5; }
+    .note { color: #58605f; font-size: .9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Analytics settings</h1>
+  <p>You can exclude your own development and testing visits from regular reader analytics. This setting is saved in this browser for this domain.</p>
+  <p id="status" role="status" aria-live="polite">Checking your settings.</p>
+  <div class="actions">
+    <button type="button" id="stop">Stop analytics in this browser</button>
+    <button type="button" id="resume">Resume analytics</button>
+  </div>
+  <p>After updating the setting, use the link below to return to the site. Any other tabs already open will need to be reloaded. You can also return to this page later to turn the setting off and resume analytics.</p>
+  <p class="note">This setting is stored in a cookie for up to one year. If you clear cookies, or if you use another browser, profile, or device, please set it separately there. Visits already recorded cannot be undone. Visits from the EU are also excluded from regular analytics.</p>
+  <a href="/en">Back to the site</a>
+  <a href="/analytics-preferences/?lang=ja" hreflang="ja" lang="ja">日本語</a>
+  <noscript><p>Please enable JavaScript to change this setting.</p></noscript>
+</main>
+<script>
+(() => {
+  const name = 'site_analytics_optout';
+  const status = document.getElementById('status');
+  const stopped = () => document.cookie.split(';').some(part => part.trim() === name + '=1');
+  function refresh() {
+    try {
+      status.textContent = stopped() ? 'Analytics are currently stopped in this browser.' : 'Default setting: analytics are not stopped.';
+    } catch {
+      status.textContent = 'Could not check cookie settings. Please check your browser settings.';
+    }
+  }
+  function update(stop) {
+    try {
+      document.cookie = name + '=' + (stop ? '1' : '') + '; Path=/; Max-Age=' + (stop ? '31536000' : '0') + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+      if (stopped() !== stop) throw new Error('Cookie was not saved');
+      refresh();
+    } catch {
+      status.textContent = 'Could not save the setting. Please allow cookies and try again.';
+    }
+  }
+  document.getElementById('stop').addEventListener('click', () => update(true));
+  document.getElementById('resume').addEventListener('click', () => update(false));
+  addEventListener('pageshow', refresh);
+  refresh();
+})();
+</script>
+</body>
+</html>
