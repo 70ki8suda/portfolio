@@ -48,10 +48,9 @@ test.describe('first-visit language routing', () => {
 test('the switcher moves between languages, keeps the page and sticks', async ({ page, context }) => {
   const errors = watchHydration(page);
   await page.goto('/knowdes?tag=fixture');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+  await expect(page.getByRole('link', { name: '記事', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'English', exact: true }).first().click();
   await expect(page).toHaveURL(/\/en\/knowdes\?tag=fixture$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('link', { name: 'Articles', exact: true })).toBeVisible();
   expect((await context.cookies()).find(c => c.name === 'lang')?.value).toBe('en');
   // In-app navigation stays in English.
@@ -66,7 +65,7 @@ test('the switcher moves between languages, keeps the page and sticks', async ({
   await page.setExtraHTTPHeaders({ ...us, 'X-Site-QA': '1' });
   await page.goto('/knowdes');
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/knowdes$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+  await expect(page.getByRole('link', { name: '記事', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -102,10 +101,10 @@ test('English 404 and the Japanese page around it', async ({ request }) => {
   const en = await request.get('/en/nowhere');
   expect(en.status()).toBe(404);
   const html = await en.text();
-  expect(html).toContain('<html lang="en"');
   expect(html).toContain('href="/en/knowdes"');
+  expect(html).toContain('Browse KNo(w)des');
   const ja = await request.get('/nowhere');
-  expect(await ja.text()).toContain('<html lang="ja"');
+  expect(await ja.text()).toContain('href="/knowdes"');
 });
 
 test('music privacy has an English page with alternates', async ({ request }) => {

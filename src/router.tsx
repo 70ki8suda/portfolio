@@ -9,7 +9,8 @@ export function getRouter() {
   return createRouter({
     routeTree,
     context: { locale },
-    rewrite: localeRewrite(locale),
+    // Japanese documents keep the router's raw-URL path untouched (duplicate query keys, encodings); only /en is rewritten.
+    rewrite: locale === 'en' ? localeRewrite(locale) : undefined,
     scrollRestoration: true,
     defaultPreload: 'intent',
   });

@@ -1,7 +1,6 @@
 /// <reference types="vite/client" />
 import type { ReactNode } from 'react';
 import { createRootRouteWithContext, HeadContent, Scripts } from '@tanstack/react-router';
-import { useLocale } from '../i18n/messages';
 import type { Locale } from '../i18n/locale';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource/dm-mono/400.css';
@@ -30,7 +29,8 @@ export const Route = createRootRouteWithContext<{ locale: Locale }>()({
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang={useLocale()}>
+    // The chrome is English on both language versions; Japanese text carries lang="ja" where it appears.
+    <html lang="en">
       <head>
         <HeadContent />
         {import.meta.env.DEV && <DevStyleXInject />}

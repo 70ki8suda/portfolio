@@ -12,8 +12,9 @@ export function LanguageSwitch({ className, style }: { className?: string; style
   const publicHref = useRouterState({ select: state => state.location.publicHref });
   const target = locale === 'ja' ? 'en' : 'ja';
   return (
-    <a href={switchHref(publicHref, target)} hrefLang={target} lang={target} className={className} style={style} data-language-switch>
-      {target === 'en' ? 'English' : '日本語'}
+    // A two-letter label keeps the header within 320px; the accessible name is the full language name.
+    <a href={switchHref(publicHref, target)} hrefLang={target} lang={target} aria-label={target === 'en' ? 'English' : '日本語'} className={className} style={style} data-language-switch>
+      {target === 'en' ? 'EN' : 'JA'}
     </a>
   );
 }
