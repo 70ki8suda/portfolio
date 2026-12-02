@@ -18,10 +18,12 @@ import { LanguageSwitch } from './i18n/LanguageSwitch';
 import { localizePath } from './i18n/locale';
 import { useLocale, useMessages } from './i18n/messages';
 import { appMessages } from './app.messages';
+import { useOwner } from './dream/useOwner';
 
 export default function App() {
   const t = useMessages(appMessages);
   const locale = useLocale();
+  const owner = useOwner();
   const [camera, setCamera] = useState<CameraTurn>(CAMERA_REST);
   const artworkRef = useRef<HTMLElement>(null);
   const cameraRef = useRef(camera);
@@ -59,7 +61,7 @@ export default function App() {
           <a href="#home-graph-section" {...stylex.props(page.heroNext)}>KNo(w)des <span aria-hidden="true">↓</span></a>
         </section>
 
-        <div lang={locale} {...stylex.props(page.deckEntry)}>
+        <div lang={locale} data-decks={owner ? 2 : 1} {...stylex.props(page.deckEntry, !owner && page.deckEntrySingle)}>
           <a href={localizePath('/life-cards/', locale)} {...stylex.props(page.deckLink, page.deckLife)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
             {/* Garden, net, ring, breath: a sprout inside a ring, over a woven ground. */}
@@ -71,7 +73,8 @@ export default function App() {
             <span {...stylex.props(page.deckText)}><span {...stylex.props(shared.label, shared.muted)}>{t.lifeDeckLabel}</span><span {...stylex.props(page.deckTitle)}>{t.lifeDeckTitle}</span></span>
             <span aria-hidden="true" {...stylex.props(page.deckArrow)}><ArrowIcon /></span>
           </a>
-          <a href={localizePath('/dream-cards/', locale)} {...stylex.props(page.deckLink, page.deckDream)}>
+          {/* The dream deck is the owner's own; its link appears only once the server confirms the session. */}
+          {owner && <a href={localizePath('/dream-cards/', locale)} {...stylex.props(page.deckLink, page.deckDream)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
             {/* From our home: a house under a crescent moon and a few stars. */}
             <svg aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" {...stylex.props(page.deckEmblem)}>
@@ -82,7 +85,7 @@ export default function App() {
             </svg>
             <span {...stylex.props(page.deckText)}><span {...stylex.props(shared.label, shared.muted)}>{t.dreamDeckLabel}</span><span {...stylex.props(page.deckTitle)}>{t.dreamDeckTitle}</span></span>
             <span aria-hidden="true" {...stylex.props(page.deckArrow)}><ArrowIcon /></span>
-          </a>
+          </a>}
         </div>
 
         <FlowerField disabled={reducedMotion} />

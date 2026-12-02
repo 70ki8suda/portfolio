@@ -1,6 +1,23 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Cookie, type Page } from '@playwright/test';
 
 const pages = [{ path: '/dream-cards/', deck: 'deck-dream', draw: '行動カードを引く ↗', list: '12枚の一覧' }, { path: '/life-cards/', deck: 'deck-life', draw: '今月の一枚を引く ↗', list: '' }];
+// The dream deck is owner-only. Its cases sign in first with the local fixture admin (a dev server started with
+// INTERACTIONS_FIXTURE_ADMIN=1) and are skipped without it.
+let session: Cookie | undefined;
+async function open(page: Page, path: string) {
+  if (path.includes('/dream-cards')) {
+    test.skip(process.env.INTERACTIONS_FIXTURE_ADMIN !== '1', 'owner-only: needs INTERACTIONS_FIXTURE_ADMIN=1');
+    // Signs in once per worker (login is rate-limited) through the request API, which shares the page's cookie
+    // jar and renders nothing, then hands the same session to every later context.
+    if (!session) {
+      const r = await page.request.get('/auth/admin/login?next=/knowdes', { maxRedirects: 0 });
+      expect(r.status()).toBe(303);
+      session = (await page.context().cookies()).find(c => c.name === '__Host-kn_editor');
+      expect(session).toBeTruthy();
+    } else await page.context().addCookies([session]);
+  }
+  return page.goto(path);
+}
 /** Records every effect canvas and opening class the page ever shows. */
 const watch = (page: Page) => page.addInitScript(() => {
   const seen = { canvases: 0, opening: 0 }; Object.assign(window, { fxSeen: seen });
@@ -14,7 +31,7 @@ const seen = (page: Page) => page.evaluate(() => (window as unknown as { fxSeen:
 for (const { path, deck, draw } of pages) {
   test(`${path}: drawing a card still works, with a short rise and one pass of light that cleans up after itself`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' }); await watch(page); const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
-    await page.goto(path);
+    await open(page, path);
     const counter = page.locator('#counter'), before = await counter.textContent();
     await expect(page.locator('#card-front')).toHaveAttribute('data-deck', deck);
     await page.getByRole('button', { name: draw }).click();
@@ -36,7 +53,7 @@ for (const { path, deck, draw } of pages) {
       const context = await browser.newContext({ reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference' }), page = await context.newPage();
       await watch(page);
       if (mode === 'no-webgl') await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = (() => null) as never; });
-      await page.goto(path);
+      await open(page, path);
       const counter = page.locator('#counter'), before = await counter.textContent();
       await page.getByRole('button', { name: draw }).click();
       await expect(counter).not.toHaveText(before!);
@@ -49,7 +66,7 @@ for (const { path, deck, draw } of pages) {
 
   test(`${path}: a mouse tips the card and lights it; touch does not need it`, async ({ browser }) => {
     const desktop = await browser.newContext({ reducedMotion: 'no-preference' }), page = await desktop.newPage();
-    await page.goto(path);
+    await open(page, path);
     const card = page.locator('#card-front .tarot'), box = (await card.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.3);
     await expect.poll(() => card.evaluate(el => [el.style.getPropertyValue('--tilt-y') !== '', el.style.getPropertyValue('--glow')])).toEqual([true, '1']);
@@ -58,7 +75,7 @@ for (const { path, deck, draw } of pages) {
     await expect.poll(() => card.evaluate(el => el.style.getPropertyValue('--tilt-y'))).toBe('');
     await desktop.close();
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'no-preference' }), touch = await phone.newPage();
-    await touch.goto(path);
+    await open(touch, path);
     const counter = touch.locator('#counter'), before = await counter.textContent();
     await touch.getByRole('button', { name: draw }).tap();
     await expect(counter).not.toHaveText(before!);
@@ -69,7 +86,7 @@ for (const { path, deck, draw } of pages) {
 }
 
 test('choosing from the dream list opens that card in the reader, as before', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.goto('/dream-cards/');
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); await open(page, '/dream-cards/');
   await page.getByRole('button', { name: '12枚の一覧' }).click();
   await page.locator('.mini').nth(3).click();
   await expect(page.locator('#reading')).toBeVisible(); await expect(page.locator('#all')).toBeHidden();
@@ -81,7 +98,23 @@ test('choosing from the dream list opens that card in the reader, as before', as
   await expect(page.locator('.dream-art img')).toBeVisible(); await expect(page.locator('#card-detail .approved-text')).toHaveCount(9);
 });
 
+test('a visitor who is not the owner sees no dream deck anywhere', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.locator('a[href="/life-cards/"]')).toBeVisible();
+  await page.waitForResponse(r => r.url().endsWith('/auth/admin/status')).catch(() => {});
+  await expect(page.locator('a[href*="dream-cards"]')).toHaveCount(0);
+  for (const path of ['/dream-cards/', '/dream-cards', '/dream-cards/index.html', '/en/dream-cards/', '/images/dream/future-room.webp', '/images/dream/future-room-960.webp']) {
+    const r = await request.get(path, { maxRedirects: 0 });
+    expect(r.status(), path).toBe(404);
+    expect(r.headers()['cache-control'], path).toBe('private, no-store');
+    expect(await r.text(), path).toBe('Not found');
+  }
+  const html = await (await request.get('/')).text();
+  expect(html).not.toContain('dream-cards');
+});
+
 test('the home card links lead to the card pages and back, each paired with its large card', async ({ page }) => {
+  await open(page, '/dream-cards/');
   await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.goto('/');
   const link = page.locator('a[href="/dream-cards/"]');
   expect(await link.evaluate(el => getComputedStyle(el).viewTransitionName)).toBe('deck-dream');
@@ -101,7 +134,7 @@ for (const path of ['/dream-cards/', '/life-cards/'])
       test(`${path}: the last card chosen from the list opens at the top of the page (${mode}, ${width})`, async ({ browser }) => {
         const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 800 }, hasTouch: width === 390, isMobile: width === 390, reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference' }), page = await context.newPage();
         if (mode === 'no-view-transition') await page.addInitScript(() => { delete (Document.prototype as { startViewTransition?: unknown }).startViewTransition; });
-        await page.goto(path);
+        await open(page, path);
         await page.locator('[data-view=all]').click();
         const last = page.locator('.mini').last(), label = (await last.getAttribute('aria-label'))!.replace(/を読む$/, '');
         await last.scrollIntoViewIfNeeded();
@@ -133,7 +166,7 @@ for (const { path, name, control, prepare } of openers)
     for (const width of [390, 1280])
       test(`${path}: "${name}" opens the card at the top of the page (${reduced ? 'reduced' : 'motion'}, ${width})`, async ({ browser }) => {
         const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 600 }, hasTouch: width === 390, isMobile: width === 390, reducedMotion: reduced ? 'reduce' : 'no-preference' }), page = await context.newPage();
-        await page.goto(path);
+        await open(page, path);
         // A first visit is left where the browser put it.
         expect(await page.evaluate(() => scrollY)).toBe(0);
         if (prepare) { await page.locator(prepare).click(); await page.waitForTimeout(700); }
@@ -155,7 +188,7 @@ test('revisiting a card page is not scrolled by the page itself', async ({ page 
     const moved: number[] = [];
     await page.exposeFunction(`noteScroll${path.length}`, (y: number) => moved.push(y)).catch(() => undefined);
     await page.addInitScript(name => { const real = window.scrollTo; window.scrollTo = function (...a: unknown[]) { (window as unknown as Record<string, (y: number) => void>)[name]?.(1); return (real as (...x: unknown[]) => void).apply(window, a); } as typeof window.scrollTo; }, `noteScroll${path.length}`);
-    await page.goto(path); await page.waitForTimeout(400);
+    await open(page, path); await page.waitForTimeout(400);
     expect(moved).toEqual([]);
   }
 });

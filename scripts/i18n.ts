@@ -273,6 +273,9 @@ async function check(args: string[]) {
     const file = join(root, 'public/en', page, 'index.html');
     if (!existsSync(file) || !/<html[^>]*\blang="en"/.test(readFileSync(file, 'utf8'))) report.staticPages.missing.push(`/en${page}`);
   }
+  // The owner-only dream deck is bundled from private/, not public/.
+  const dream = join(root, 'private/dream-cards/en.html');
+  if (!existsSync(dream) || !/<html[^>]*\blang="en"/.test(readFileSync(dream, 'utf8'))) report.staticPages.missing.push('/en/dream-cards/');
   report.ui.japaneseInEnglish = await uiCheck();
 
   const problems = Object.keys(report.posts.invalid).length + Object.keys(report.posts.misaligned).length + report.posts.orphans.length;

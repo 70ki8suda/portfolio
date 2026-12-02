@@ -11,6 +11,7 @@ export const page = stylex.create({
   galleryCaption: { marginTop: 10, fontFamily: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif', fontSize: { default: 16, '@media (max-width: 680px)': 15 }, lineHeight: 1.6, letterSpacing: '0.06em', color: color.text },
   // Two small cards, a pair: same frame, different emblem and accent, so the two decks read as siblings but not as one.
   deckEntry: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: { default: 20, '@media (max-width: 680px)': 12 }, maxWidth: 560, marginInline: 'auto', paddingInline: space.gutter, paddingBlock: { default: 56, '@media (max-width: 680px)': 36 }, boxSizing: 'content-box' },
+  deckEntrySingle: { gridTemplateColumns: 'minmax(0, 260px)', justifyContent: 'center' },
   deckLink: {
     position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', gap: 14, aspectRatio: '5 / 7', boxSizing: 'border-box',
     padding: { default: 22, '@media (max-width: 680px)': 14 }, textAlign: 'center',

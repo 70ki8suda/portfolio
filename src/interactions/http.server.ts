@@ -155,3 +155,14 @@ async function route(request:Request,env:InteractionsEnv,deps:InteractionDeps):P
  }
  return fail(404,'not_found');
 }
+
+/**
+ * Whether this request carries a valid editor session for the configured owner. Same check as the marker API:
+ * HMAC over the owner's GitHub id with the session key; nothing in the cookie names who the owner is.
+ */
+export async function isAdminRequest(request:Request,env:InteractionsEnv,now=Date.now()):Promise<boolean>{
+ const key=env.INTERACTIONS_SESSION_KEY;
+ const parsedId=/^[1-9]\d{0,15}$/.test(env.ADMIN_GITHUB_ID??'')?Number(env.ADMIN_GITHUB_ID):NaN;
+ if(!key||key.length<32||!Number.isSafeInteger(parsedId))return false;
+ return readSession(key,cookie(request,EDITOR),`github:${parsedId}`,now);
+}
