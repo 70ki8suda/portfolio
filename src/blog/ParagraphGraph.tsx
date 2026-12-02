@@ -633,8 +633,8 @@ function GraphExplorer({ data: sourceData, translated, search, onChange, Scene, 
           </button>
           <details><summary {...stylex.props(graph.textButton)}>{m.readClaimAndConditions}</summary>
             <blockquote lang={lang.node(node.id)} {...stylex.props(graph.quote)}>{node.text}</blockquote>
-            <p lang={lang.fixed} {...stylex.props(graph.note)}>{m.speaker(summaries![node.id].speaker)}</p>
-            {summaries![node.id].conditions.map((c,i)=><p key={i} lang={lang.fixed} {...stylex.props(graph.note)}>{c}</p>)}
+            <p lang={lang.claim(node.id)} {...stylex.props(graph.note)}>{m.speaker(summaries![node.id].speaker)}</p>
+            {summaries![node.id].conditions.map((c,i)=><p key={i} lang={lang.claim(node.id)} {...stylex.props(graph.note)}>{c}</p>)}
             <Link to="/knowdes/$slug" params={{slug:node.slug}} hash={originalAnchor(data,node)} {...stylex.props(graph.readLink)}>{m.readCandidateSource}</Link>
           </details>
         </li>;
@@ -679,18 +679,18 @@ function GraphExplorer({ data: sourceData, translated, search, onChange, Scene, 
       {selected.text.length > 150 && <button type="button" {...stylex.props(graph.textButton)} aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? m.collapse : m.showAll}</button>}
       {(selected.context || selected.stance) && <p {...stylex.props(graph.note)}>{selected.stance ? m.stanceSentence(stanceLabels[selected.stance]) : ''}<LangText lang={lang.node(selected.id)}>{selected.context ?? ''}</LangText>{selected.kind === 'quote' ? m.quoteParagraph : ''}</p>}
       {summaries?.[selected.id] && <section aria-label={m.evidenceLabel}>
-        <p lang={lang.fixed} {...stylex.props(graph.note)}>{m.speaker(summaries![selected.id].speaker)}</p>
-        {summaries![selected.id].conditions.map((c, i) => <p key={i} lang={lang.fixed} {...stylex.props(graph.note)}>{c}</p>)}
+        <p lang={lang.claim(selected.id)} {...stylex.props(graph.note)}>{m.speaker(summaries![selected.id].speaker)}</p>
+        {summaries![selected.id].conditions.map((c, i) => <p key={i} lang={lang.claim(selected.id)} {...stylex.props(graph.note)}>{c}</p>)}
         <details><summary {...stylex.props(graph.textButton)}>{m.readEvidence(summaries![selected.id].evidence.length)}</summary>
-          {summaries![selected.id].evidence.map((e, i) => <div key={`${e.anchor}:${i}`}><blockquote lang={lang.fixed} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
+          {summaries![selected.id].evidence.map((e, i) => <div key={`${e.anchor}:${i}`}><blockquote lang={lang.quote(e.text)} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
             <Link to="/knowdes/$slug" params={{slug:selected.slug}} hash={e.anchor} {...stylex.props(graph.readLink)}>{e.kind === 'block' ? m.toBlock : m.toPlace}</Link></div>)}
         </details>
       </section>}
       {!!summaries?.[selected.id]?.relatedPoints?.length && <details><summary {...stylex.props(graph.textButton)}>{m.relatedPoints}</summary>
         {summaries![selected.id].relatedPoints!.map((p,i)=><section key={i}>
-          <p lang={lang.fixed} {...stylex.props(graph.meta)}>{p.text}</p><p lang={lang.fixed} {...stylex.props(graph.note)}>{m.speaker(p.speaker)}</p>
-          {p.conditions.map((c,j)=><p key={j} lang={lang.fixed} {...stylex.props(graph.note)}>{c}</p>)}
-          {p.evidence.map((e,j)=><div key={j}><blockquote lang={lang.fixed} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
+          <p lang={lang.claim(selected.id)} {...stylex.props(graph.meta)}>{p.text}</p><p lang={lang.claim(selected.id)} {...stylex.props(graph.note)}>{m.speaker(p.speaker)}</p>
+          {p.conditions.map((c,j)=><p key={j} lang={lang.claim(selected.id)} {...stylex.props(graph.note)}>{c}</p>)}
+          {p.evidence.map((e,j)=><div key={j}><blockquote lang={lang.quote(e.text)} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
             <Link to="/knowdes/$slug" params={{slug:selected.slug}} hash={e.anchor} {...stylex.props(graph.readLink)}>{m.toRelatedSource}</Link></div>)}
         </section>)}
       </details>}
@@ -817,7 +817,7 @@ function GraphExplorer({ data: sourceData, translated, search, onChange, Scene, 
       {pointersOut.map(item => <button key={item.key} type="button" title={item.title} lang={item.lang} data-testid="graph-offscreen" data-priority="2" data-hit={`go:${item.key}`} style={{ left: item.x, top: item.y }} {...stylex.props(graph.glass, graph.edgeChip)} onClick={event=>{if(event.detail===0||!dragged.current)item.go();}}>{item.label}</button>)}
       {tagLabels.map(node => { const p = position(node.id); return <div key={node.id} data-wx={p.x} data-wy={p.y} {...stylex.props(graph.anchor)}>
         {node.id===search.node && <svg aria-hidden="true" {...stylex.props(graph.labelLeader)}><line data-label-leader="" x1="0" y1="0" x2="0" y2="12" /></svg>}
-        <span data-kind="paragraph-tag" data-priority={node.id===search.node?'3':'0'} data-node={node.id} data-clamp={node.id===search.node?'':undefined} lang={node.id===search.node ? (translated.nodes.has(node.id) ? lang.node(node.id) : claimSummaries(data)?.[node.id]?.label ? lang.fixed : lang.node(node.id)) : node.tags[0] ? lang.concept(node.tags[0]) : undefined} {...stylex.props(graph.tagLabel, node.id===search.node && graph.selectedTag)}>{node.id===search.node ? clip(claimLabel(data, node, translated.nodes.has(node.id)), 20) : concepts.get(node.tags[0])?.label}{node.id!==search.node && node.tags.length > 1 ? ` +${node.tags.length - 1}` : ''}</span>
+        <span data-kind="paragraph-tag" data-priority={node.id===search.node?'3':'0'} data-node={node.id} data-clamp={node.id===search.node?'':undefined} lang={node.id===search.node ? claimLabel(data, node, lang).lang : node.tags[0] ? lang.concept(node.tags[0]) : undefined} {...stylex.props(graph.tagLabel, node.id===search.node && graph.selectedTag)}>{node.id===search.node ? clip(claimLabel(data, node, lang).text, 20) : concepts.get(node.tags[0])?.label}{node.id!==search.node && node.tags.length > 1 ? ` +${node.tags.length - 1}` : ''}</span>
       </div>; })}
     </div>
 
@@ -891,7 +891,7 @@ function GraphExplorer({ data: sourceData, translated, search, onChange, Scene, 
       <div {...stylex.props(graph.panelHead)}><h2 {...stylex.props(graph.panelTitle)}>{m.nearbyHeading(nearby.length)}</h2><button type="button" aria-label={m.close} {...stylex.props(graph.close)} onClick={closeNearby}>×</button></div>
       <div {...stylex.props(graph.panelBody)}><ul {...stylex.props(graph.rows)}>{nearby.map(hit=><li key={`${hit.kind}:${hit.id}`}><button type="button" data-nearby-choice={`${hit.kind}:${hit.id}`} {...stylex.props(graph.rowButton,graph.touchChoice)} onClick={()=>activate(hit)}>
         <span {...stylex.props(graph.meta)}>{hit.kind==='article'?m.articles:hit.kind==='node'?m.levelUnit(nodeUnit):m.concepts}</span><br />
-        {hit.kind==='article'?title(hit.id):hit.kind==='node'?(()=>{const n=nodes.get(hit.id);const tr=translated.nodes.has(hit.id);return n?<LangText lang={tr||!claimSummaries(data)?.[hit.id]?.label?lang.node(hit.id):lang.fixed}>{claimLabel(data,n,tr)}</LangText>:null;})():conceptLabel(hit.id)}
+        {hit.kind==='article'?title(hit.id):hit.kind==='node'?(()=>{const n=nodes.get(hit.id);const c=n&&claimLabel(data,n,lang);return c?<LangText lang={c.lang}>{c.text}</LangText>:null;})():conceptLabel(hit.id)}
       </button></li>)}</ul></div>
     </section>}
     {sheet && !nearby.length && <aside aria-label={sheet.title} data-testid="graph-sheet" data-label-obstacle="" {...stylex.props(graph.glass, graph.sheet)}>

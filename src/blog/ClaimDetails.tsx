@@ -29,7 +29,7 @@ export function ClaimDetails({data,id,onSelect,onSelectConcept,lang}:{data:Graph
   <ul {...stylex.props(graph.rows)}>{items.map(item=>{const node=nodes.get(item.id)!;return <li key={node.id} {...stylex.props(graph.row)}>
    <button type="button" {...stylex.props(graph.rowButton)} onClick={()=>onSelect(node.id)}><span {...stylex.props(graph.rowMeta)}>{title(node.slug)} · {m.bgeScore(item.score.toFixed(2))}</span><span lang={lang.node(node.id)} {...stylex.props(graph.rowText)}>{clip(node.text,84)}</span></button>
    <details><summary {...stylex.props(graph.textButton)}>{m.readClaimAndConditions}</summary><blockquote lang={lang.node(node.id)} {...stylex.props(graph.quote)}>{node.text}</blockquote>
-    <p lang={lang.fixed} {...stylex.props(graph.note)}>{m.speaker(summaries[node.id].speaker)}</p>{summaries[node.id].conditions.map((c,i)=><p key={i} lang={lang.fixed} {...stylex.props(graph.note)}>{c}</p>)}
+    <p lang={lang.claim(node.id)} {...stylex.props(graph.note)}>{m.speaker(summaries[node.id].speaker)}</p>{summaries[node.id].conditions.map((c,i)=><p key={i} lang={lang.claim(node.id)} {...stylex.props(graph.note)}>{c}</p>)}
     <Link to="/knowdes/$slug" params={{slug:node.slug}} hash={originalAnchor(data,node)} {...stylex.props(graph.readLink)}>{m.readCandidateSource}</Link>
    </details></li>;})}</ul>
  </section>;
@@ -39,18 +39,18 @@ export function ClaimDetails({data,id,onSelect,onSelectConcept,lang}:{data:Graph
       {selected.text.length > 150 && <button type="button" {...stylex.props(graph.textButton)} aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? m.collapse : m.showAll}</button>}
       {(selected.context || selected.stance) && <p {...stylex.props(graph.note)}>{selected.stance ? m.stanceSentence(stanceLabels[selected.stance]) : ''}<LangText lang={lang.node(selected.id)}>{selected.context ?? ''}</LangText>{selected.kind === 'quote' ? m.quoteParagraph : ''}</p>}
       {summaries?.[selected.id] && <section aria-label={m.evidenceLabel}>
-        <p lang={lang.fixed} {...stylex.props(graph.note)}>{m.speaker(summaries![selected.id].speaker)}</p>
-        {summaries![selected.id].conditions.map((c, i) => <p key={i} lang={lang.fixed} {...stylex.props(graph.note)}>{c}</p>)}
+        <p lang={lang.claim(selected.id)} {...stylex.props(graph.note)}>{m.speaker(summaries![selected.id].speaker)}</p>
+        {summaries![selected.id].conditions.map((c, i) => <p key={i} lang={lang.claim(selected.id)} {...stylex.props(graph.note)}>{c}</p>)}
         <details><summary {...stylex.props(graph.textButton)}>{m.readEvidence(summaries![selected.id].evidence.length)}</summary>
-          {summaries![selected.id].evidence.map((e, i) => <div key={`${e.anchor}:${i}`}><blockquote lang={lang.fixed} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
+          {summaries![selected.id].evidence.map((e, i) => <div key={`${e.anchor}:${i}`}><blockquote lang={lang.quote(e.text)} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
             <Link to="/knowdes/$slug" params={{slug:selected.slug}} hash={e.anchor} {...stylex.props(graph.readLink)}>{e.kind === 'block' ? m.toBlock : m.toPlace}</Link></div>)}
         </details>
       </section>}
       {!!summaries?.[selected.id]?.relatedPoints?.length && <details><summary {...stylex.props(graph.textButton)}>{m.relatedPoints}</summary>
         {summaries![selected.id].relatedPoints!.map((p,i)=><section key={i}>
-          <p lang={lang.fixed} {...stylex.props(graph.meta)}>{p.text}</p><p lang={lang.fixed} {...stylex.props(graph.note)}>{m.speaker(p.speaker)}</p>
-          {p.conditions.map((c,j)=><p key={j} lang={lang.fixed} {...stylex.props(graph.note)}>{c}</p>)}
-          {p.evidence.map((e,j)=><div key={j}><blockquote lang={lang.fixed} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
+          <p lang={lang.claim(selected.id)} {...stylex.props(graph.meta)}>{p.text}</p><p lang={lang.claim(selected.id)} {...stylex.props(graph.note)}>{m.speaker(p.speaker)}</p>
+          {p.conditions.map((c,j)=><p key={j} lang={lang.claim(selected.id)} {...stylex.props(graph.note)}>{c}</p>)}
+          {p.evidence.map((e,j)=><div key={j}><blockquote lang={lang.quote(e.text)} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
             <Link to="/knowdes/$slug" params={{slug:selected.slug}} hash={e.anchor} {...stylex.props(graph.readLink)}>{m.toRelatedSource}</Link></div>)}
         </section>)}
       </details>}

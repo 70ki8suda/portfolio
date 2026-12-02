@@ -25,7 +25,8 @@
     "graph:update": "tsx scripts/update-graph.ts",
     "posts:update-dates": "tsx scripts/post-dates.ts",
     "i18n:source": "tsx scripts/i18n.ts source",
-    "i18n:check": "tsx scripts/i18n.ts check"
+    "i18n:check": "tsx scripts/i18n.ts check",
+    "i18n:overlay": "tsx scripts/i18n.ts overlay"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

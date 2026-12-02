@@ -75,7 +75,7 @@ export function ArticleGraphRelated({slug,sourceHash,enabled,children}:{slug:str
   {mounted&&createPortal(<dialog ref={dialog} aria-label={m.relatedDialog} lang={locale} {...stylex.props(styles.dialog)} onKeyDown={event=>{if(event.key==='Escape')event.stopPropagation();}} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target instanceof Element&&event.target.closest('a'))close();}}>
    <div {...stylex.props(styles.head)}><h2 ref={heading} tabIndex={-1} {...stylex.props(graph.groupHeading)}>{m.relatedDialog}</h2><button type="button" aria-label={m.relatedClose} {...stylex.props(styles.close)} onClick={close}>×</button></div>
    {selection&&ready&&overlaid&&<>
-    {selection.ids.length>1&&<nav aria-label={m.relatedPicker}><ul {...stylex.props(graph.rows)}>{selection.ids.map(id=><li key={id}><button type="button" aria-pressed={selection.id===id} {...stylex.props(graph.rowButton)} onClick={()=>choose(id)}><LangText lang={overlaid.translated.nodes.has(id)||!overlaid.data.claims!.summaries[id].label?lang.node(id):lang.fixed}>{claimLabel(overlaid.data,overlaid.data.nodes.find(n=>n.id===id)!,overlaid.translated.nodes.has(id))}</LangText></button></li>)}</ul></nav>}
+    {selection.ids.length>1&&<nav aria-label={m.relatedPicker}><ul {...stylex.props(graph.rows)}>{selection.ids.map(id=><li key={id}><button type="button" aria-pressed={selection.id===id} {...stylex.props(graph.rowButton)} onClick={()=>choose(id)}>{(c=>c&&<LangText lang={c.lang}>{c.text}</LangText>)((n=>n&&claimLabel(overlaid.data,n,lang))(overlaid.data.nodes.find(n=>n.id===id)))}</button></li>)}</ul></nav>}
     <ClaimDetails key={selection.id} data={overlaid.data} id={selection.id} lang={lang} onSelect={choose}/>
    </>}
   </dialog>,document.body)}

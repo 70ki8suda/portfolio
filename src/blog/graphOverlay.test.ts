@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyGraphOverlay, isGraphOverlay, makeGraphLang, type GraphOverlay } from './graphOverlay';
+import { applyGraphOverlay, claimSummarySource, isGraphOverlay, makeGraphLang, quoteKey, type GraphOverlay } from './graphOverlay';
 import { paragraphHash } from './paragraphs';
 import type { GraphData } from './graphTypes';
 
@@ -66,4 +66,51 @@ describe('applyGraphOverlay', () => {
     expect(isGraphOverlay({ version: 2 })).toBe(false);
     expect(isGraphOverlay(null)).toBe(false);
   });
+});
+
+describe('claim summaries and quotes', () => {
+  const summary = (label: string) => ({
+    label, speaker: '話者', conditions: ['条件'],
+    evidence: [{ anchor: 'p-1', text: '段落の引用', kind: 'paragraph' as const }, { anchor: 'b-1', text: 'ブロックの引用', kind: 'block' as const, sourceHash: 'h'.repeat(64), startByte: 0, endByte: 9 }],
+    relatedPoints: [{ text: '補足', speaker: '別の話者', conditions: ['別条件'], evidence: [{ anchor: 'p-2', text: '補足の引用' }] }],
+  });
+  const base = { claims: { version: 1, sources: {}, links: {}, baselineCount: 0, summaries: { 'a:c1': summary('主張1'), 'a:c2': summary('主張2'), 'a:c3': summary('主張3') } }, articles: [], concepts: [], nodes: [] } as unknown as GraphData;
+  const en = (label: string, source: string, points = 1) => ({
+    label, speaker: 'Speaker', conditions: ['Condition'], source,
+    relatedPoints: Array.from({ length: points }, () => ({ text: 'Extra', speaker: 'Other', conditions: ['Other condition'] })),
+  });
+  const ov: GraphOverlay = { version: 1, locale: 'en', tags: {}, concepts: {}, articles: {}, nodes: {}, categories: {},
+    claims: {
+      'a:c1': en('Claim 1', claimSummarySource(base.claims!.summaries['a:c1'])),
+      'a:c2': en('Claim 2', 'stale'),
+      'a:c3': en('Claim 3', claimSummarySource(base.claims!.summaries['a:c3']), 2),
+      ghost: en('x', 'x'),
+    },
+    quotes: { [quoteKey('段落の引用')]: 'Paragraph quote', [quoteKey('ブロックの引用')]: 'Block quote' } };
+  const frozen = structuredClone(base);
+  const out = applyGraphOverlay(base, ov);
+  const sums = out.data.claims!.summaries;
+  it('uses a fresh claim entry, including related points', () => {
+    expect(sums['a:c1']).toMatchObject({ label: 'Claim 1', speaker: 'Speaker', conditions: ['Condition'] });
+    expect(sums['a:c1'].relatedPoints![0]).toMatchObject({ text: 'Extra', speaker: 'Other', conditions: ['Other condition'] });
+    expect(out.translated.claims.has('a:c1')).toBe(true);
+    expect(makeGraphLang('en', out.translated).claim('a:c1')).toBeUndefined();
+  });
+  it('keeps Japanese for stale entries and related-point count mismatches', () => {
+    for (const id of ['a:c2', 'a:c3']) {
+      expect(sums[id]).toMatchObject({ label: id === 'a:c2' ? '主張2' : '主張3', speaker: '話者', conditions: ['条件'] });
+      expect(sums[id].relatedPoints![0].text).toBe('補足');
+      expect(makeGraphLang('en', out.translated).claim(id)).toBe('ja');
+    }
+  });
+  it('replaces quotes by hash for paragraphs and blocks without touching anchor, kind or sourceHash', () => {
+    const ev = sums['a:c1'].evidence;
+    expect(ev[0]).toEqual({ anchor: 'p-1', text: 'Paragraph quote', kind: 'paragraph' });
+    expect(ev[1]).toMatchObject({ anchor: 'b-1', kind: 'block', sourceHash: 'h'.repeat(64), startByte: 0, endByte: 9, text: 'Block quote' });
+    const lang = makeGraphLang('en', out.translated);
+    expect(lang.quote('Block quote')).toBeUndefined();
+    expect(lang.quote('補足の引用')).toBe('ja');
+    expect(sums['a:c1'].relatedPoints![0].evidence[0].text).toBe('補足の引用');
+  });
+  it('does not mutate its input', () => { expect(base).toEqual(frozen); });
 });
