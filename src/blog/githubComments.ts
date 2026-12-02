@@ -1,4 +1,4 @@
-import { annotationHash, canonicalAnnotation, encodeAnnotation, type CommentAnnotation } from './commentAnnotations';
+import { CommentError, annotationHash, canonicalAnnotation, encodeAnnotation, type CommentAnnotation } from './commentAnnotations';
 export const GISCUS_ORIGIN='https://giscus.app';
 export const COMMENT_REPO='70ki8suda/portfolio';
 const SITE='https://70ki8suda.com';
@@ -25,12 +25,12 @@ export async function commentTarget(post:{slug:string;title:string;body:string},
   const search=new URL(`https://github.com/${COMMENT_REPO}/discussions`);search.searchParams.set('discussions_q',`category:Announcements ${await hash(term,'SHA-1')}`);
   return {term,revision,backLink,description,searchUrl:search.toString(),key};
 }
-export function widgetUrl(target:CommentTarget,session:string,originUrl:string) {
+export function widgetUrl(target:CommentTarget,session:string,originUrl:string,locale:'ja'|'en'='ja') {
   const origin=new URL(originUrl);origin.searchParams.delete('giscus');
   const params=new URLSearchParams({origin:origin.toString(),session,theme:'light',reactionsEnabled:'0',emitMetadata:'1',inputPosition:'top',repo:COMMENT_REPO,repoId:'R_kgDOUZpL2g',category:'Announcements',categoryId:'DIC_kwDOUZpL2s4DLB2i',strict:'1',term:target.term,description:target.description,backLink:target.backLink});
   if(target.number!==undefined){if(!Number.isSafeInteger(target.number)||target.number<1)throw new Error('Invalid discussion number');params.set('number',String(target.number));}
-  const src=`${GISCUS_ORIGIN}/ja/widget?${params}`;
-  if(new TextEncoder().encode(src).length>8000)throw new Error('引用の情報が長すぎます。短い範囲を選んでください。');
+  const src=`${GISCUS_ORIGIN}/${locale}/widget?${params}`;
+  if(new TextEncoder().encode(src).length>8000)throw new CommentError('too_long');
   return src;
 }
 export function discussionUrl(value:unknown):string|null {
@@ -61,12 +61,12 @@ export function clearCommentSession(){currentSession='';try{window.localStorage.
 
 export async function rangeCommentTarget(post:{slug:string;title:string;body:string},annotation:CommentAnnotation):Promise<CommentTarget> {
   const revision=await annotationHash(post.body);
-  if(annotation.slug!==post.slug||annotation.bodyRevision!==revision)throw new Error('引用の本文版が一致しません。');
+  if(annotation.slug!==post.slug||annotation.bodyRevision!==revision)throw new CommentError('revision_mismatch');
   const encoded=encodeAnnotation(annotation), selectorHash=await annotationHash(canonicalAnnotation(annotation));
   const term=`range:${post.slug}:${revision}:${selectorHash}`;
   const url=new URL(`/knowdes/${post.slug}`,SITE);url.searchParams.set('annotation',encoded);url.hash=annotation.segments[0].anchor;
   const backLink=url.toString();
-  if(new TextEncoder().encode(backLink).length>6000)throw new Error('引用リンクが長すぎます。');
+  if(new TextEncoder().encode(backLink).length>6000)throw new CommentError('link_too_long');
   const description=[escapeMarkdown(post.title),annotation.quote.split('\n').map(line=>'> '+escapeMarkdown(line)).join('\n'),`本文版: ${revision}`,`[元の引用](${backLink})`,`<!-- portfolio-annotation-v1:${encoded} -->`].join('\n\n');
   const search=new URL(`https://github.com/${COMMENT_REPO}/discussions`);search.searchParams.set('discussions_q',`category:Announcements ${await hash(term,'SHA-1')}`);
   return {term,revision,backLink,description,searchUrl:search.toString(),key:selectorHash};

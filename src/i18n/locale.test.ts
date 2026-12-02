@@ -127,3 +127,36 @@ describe('switchHref', () => {
     expect(switchHref('/en/knowdes', 'ja')).toBe('/knowdes?lang=ja');
   });
 });
+
+import { localeHead } from './head';
+describe('localeHead', () => {
+  it('points canonical at the page itself and lists both languages', () => {
+    const en = localeHead('/knowdes/x', 'en');
+    expect(en.links).toEqual([
+      { rel: 'canonical', href: 'https://70ki8suda.com/en/knowdes/x' },
+      { rel: 'alternate', hrefLang: 'ja', href: 'https://70ki8suda.com/knowdes/x' },
+      { rel: 'alternate', hrefLang: 'en', href: 'https://70ki8suda.com/en/knowdes/x' },
+      { rel: 'alternate', hrefLang: 'x-default', href: 'https://70ki8suda.com/knowdes/x' },
+    ]);
+    expect(localeHead('/', 'ja').links[0]).toEqual({ rel: 'canonical', href: 'https://70ki8suda.com/' });
+    expect(localeHead('/', 'en').meta).toContainEqual({ property: 'og:locale', content: 'en_US' });
+  });
+  it('does not advertise an English page that is only the Japanese fallback', () => {
+    const r = localeHead('/knowdes/x', 'en', { hasEnglish: false });
+    expect(r.links[0]).toEqual({ rel: 'canonical', href: 'https://70ki8suda.com/knowdes/x' });
+    expect(r.links.some(l => l.hrefLang === 'en')).toBe(false);
+    expect(r.meta).toContainEqual({ property: 'og:locale', content: 'ja_JP' });
+  });
+});
+
+import { localizeSiteHref } from './locale';
+describe('localizeSiteHref', () => {
+  it('localizes only links into this site', () => {
+    expect(localizeSiteHref('/knowdes/x#p-0123456789abcdef', 'en')).toBe('/en/knowdes/x#p-0123456789abcdef');
+    expect(localizeSiteHref('https://70ki8suda.com/knowdes/x?a=1', 'en')).toBe('https://70ki8suda.com/en/knowdes/x?a=1');
+    expect(localizeSiteHref('https://70ki8suda.com', 'en')).toBe('https://70ki8suda.com/en');
+    for (const href of ['#videos', '//evil.test/x', 'https://example.com/knowdes', 'mailto:a@b.c', 'https://70ki8suda.com.evil.test/x'])
+      expect(localizeSiteHref(href, 'en'), href).toBe(href);
+    expect(localizeSiteHref('/knowdes/x', 'ja')).toBe('/knowdes/x');
+  });
+});

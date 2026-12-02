@@ -47,8 +47,12 @@ export function applyAuthorMarkers(tree: Root) {
   }
   visit(tree);
 }
-/** Same AST walk is used by the renderer and the offline extractor. Lists/tables are not prose paragraphs. */
-export function extractParagraphs(tree: Root, annotate = false): ExtractedParagraph[] {
+/**
+ * Same AST walk is used by the renderer and the offline extractor. Lists/tables are not prose paragraphs.
+ * `sourceAnchors` is for translations: paragraph n takes the source's anchor n, so links, graph nodes and comments
+ * keep one identity across languages. Callers must check the counts match first (`checkAlignment`).
+ */
+export function extractParagraphs(tree: Root, annotate = false, sourceAnchors?: readonly string[]): ExtractedParagraph[] {
   applyAuthorMarkers(tree);
   const result: ExtractedParagraph[] = [];
   const occurrences = new Map<string, number>();
@@ -77,8 +81,8 @@ export function extractParagraphs(tree: Root, annotate = false): ExtractedParagr
         identities.set(hash, text);
         const count = (occurrences.get(hash) ?? 0) + 1;
         occurrences.set(hash, count);
-        let anchor = `p-${hash}${count > 1 ? `-${count}` : ''}`;
-        while (reserved.has(anchor)) anchor += '-p';
+        let anchor = sourceAnchors?.[result.length] ?? `p-${hash}${count > 1 ? `-${count}` : ''}`;
+        while (!sourceAnchors && reserved.has(anchor)) anchor += '-p';
         reserved.add(anchor);
         const links: string[] = [];
         function collect(n: Paragraph | Paragraph['children'][number]) {
@@ -96,6 +100,6 @@ export function extractParagraphs(tree: Root, annotate = false): ExtractedParagr
   walk(tree.children);
   return result;
 }
-export function remarkParagraphAnchors() {
-  return (tree: Root) => { extractParagraphs(tree, true); };
+export function remarkParagraphAnchors(options: { sourceAnchors?: readonly string[] } = {}) {
+  return (tree: Root) => { extractParagraphs(tree, true, options.sourceAnchors); };
 }

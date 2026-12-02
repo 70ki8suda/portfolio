@@ -5,7 +5,10 @@ import { claimVisibility } from './claimVisibility';
 import type { PostListGroup } from './posts';
 import { claimPreviewMode, claimSearchText, originalAnchor, type ClaimPreviewMode } from './claimPreview';
 import { readRelatedParagraphs } from './relatedParagraphs';
-import { graphArticleLabels } from './graphDisplay';
+import { graphArticleLabels, LangText, claimLabel } from './graphDisplay';
+import { useLocale, useMessages } from '../i18n/messages';
+import { graphMessages } from './graph.messages';
+import { applyGraphOverlay, makeGraphLang, useGraphOverlay, type GraphTranslated } from './graphOverlay';
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode, type RefAttributes } from 'react';
 import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
@@ -42,30 +45,33 @@ const CYAN = '#366b87';
 const AMBER = '#a06851';
 const GREY = '#8d8f88';
 const TERRITORY = 172;
-const levelLabels: Record<Level, string> = { article: '記事', paragraph: '段落', concept: '概念' };
 const levelZoom: Record<Level, number> = { article: 1, paragraph: 2.2, concept: 3.6 };
-const stanceLabels = { source: '原典・話者の主張', author: '筆者の解説・考察', critic: '批評・反論', mixed: '複数の立場を比較' };
-const relationLabels = { semantic: '意味が近い段落', concept: '同じ概念で近い段落', sequence: '同じ節の前後', explicit: '本文中のリンク' };
 
 const clip = (text: string, max: number) => text.length > max ? `${text.slice(0, max)}…` : text;
 const normalize = (text: string) => text.normalize('NFKC').toLocaleLowerCase();
 /** Long titles become two short lines; the full title stays available as a tooltip and accessible name. */
-function shortTitle(title: string, slug: string): string[] {
-  if (graphArticleLabels[slug]) return [graphArticleLabels[slug]];
+function shortTitle(title: string, slug: string, english = false): string[] {
+  if (!english && graphArticleLabels[slug]) return [graphArticleLabels[slug]];
   const base = title.split(/\s+[—–]\s+/)[0].trim();
-  if (base.length <= 15) return [base];
+  // English words are narrower than the Japanese the budget was set for, but the line is longer in characters.
+  const max = english ? 24 : 15;
+  if (base.length <= max) return [base];
   // Prefer a natural break: before an opening bracket, or after a space or punctuation mark.
-  let cut = 13;
-  for (let i = 16; i >= 5; i--) {
+  let cut = english ? 20 : 13;
+  for (let i = max + 1; i >= 5; i--) {
     if (/[「『（(]/.test(base[i] ?? '') || /[\s、。：・」』）)]/.test(base[i - 1] ?? '')) { cut = i; break; }
   }
   const rest = base.slice(cut).trim();
-  return [base.slice(0, cut).trim(), rest.length > 15 ? `${rest.slice(0, 14)}…` : rest];
+  return [base.slice(0, cut).trim(), rest.length > max ? `${rest.slice(0, max - 1)}…` : rest];
 }
 const linkKey = (edge: { source: string; target: string }) => `${edge.source}|${edge.target}`;
 
 
 export default function ParagraphGraph(props: Props) {
+  const m = useMessages(graphMessages);
+  const locale = useLocale();
+  // English pages fetch the overlay once and wait for it (a failed or missing one resolves to null, i.e. Japanese).
+  const overlay = useGraphOverlay();
   const preview = claimPreviewMode(props.search.preview, process.env.GRAPH_CLAIM_PREVIEW === '1');
   const [data, setData] = useState<GraphData>();
   const [Scene, setScene] = useState<SceneComponent>();
@@ -97,11 +103,12 @@ export default function ParagraphGraph(props: Props) {
     if (next.concept && !data.concepts.some(c => c.id === next.concept)) delete next.concept;
     if (next.article !== props.search.article || next.node !== props.search.node || next.concept !== props.search.concept) props.onChange(next);
   }, [data, props.search, props.onChange]);
-  const listLink = <Link to="/knowdes" search={{ ...(props.search.tag ? { tag: props.search.tag } : {}), ...(props.search.category ? { category: props.search.category } : {}) }} {...stylex.props(graph.button)}>一覧へ戻る</Link>;
+  const overlaid = useMemo(() => data && overlay !== undefined ? applyGraphOverlay(data, overlay) : undefined, [data, overlay]);
+  const listLink = <Link to="/knowdes" search={{ ...(props.search.tag ? { tag: props.search.tag } : {}), ...(props.search.category ? { category: props.search.category } : {}) }} {...stylex.props(graph.button)}>{m.backToList}</Link>;
   // Recheck retained state as well: a hot update can preserve an older payload.
-  if (error || (!data && refreshFailed) || (data !== undefined && !isGraphPayload(data))) return <div lang="ja" {...stylex.props(graph.status)} role="alert">graph viewを読み込めませんでした。 <button type="button" {...stylex.props(graph.button)} onClick={() => { refresh.current(); setAttempt(a => a + 1); }}>再読み込み</button> {listLink}</div>;
-  if (!data || !Scene) return <p lang="ja" role="status" {...stylex.props(graph.status)}>graph viewを読み込んでいます…</p>;
-  return <GraphExplorer {...props} data={data} Scene={Scene} refreshFailed={refreshFailed} retry={() => refresh.current()} />;
+  if (error || (!data && refreshFailed) || (data !== undefined && !isGraphPayload(data))) return <div lang={locale} {...stylex.props(graph.status)} role="alert">{m.loadFailed} <button type="button" {...stylex.props(graph.button)} onClick={() => { refresh.current(); setAttempt(a => a + 1); }}>{m.reload}</button> {listLink}</div>;
+  if (!data || !Scene || !overlaid) return <p lang={locale} role="status" {...stylex.props(graph.status)}>{m.loading}</p>;
+  return <GraphExplorer {...props} data={overlaid.data} translated={overlaid.translated} Scene={Scene} refreshFailed={refreshFailed} retry={() => refresh.current()} />;
 }
 
 /** `go` is an edge-of-screen pointer that jumps to something outside the view. */
@@ -114,7 +121,15 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFailed, retry, embedded }: Props & { data: GraphData; Scene: SceneComponent; refreshFailed: boolean; retry: () => void }) {
+function GraphExplorer({ data: sourceData, translated, search, onChange, Scene, refreshFailed, retry, embedded }: Props & { data: GraphData; translated: GraphTranslated; Scene: SceneComponent; refreshFailed: boolean; retry: () => void }) {
+  const m = useMessages(graphMessages);
+  const locale = useLocale();
+  const lang = useMemo(() => makeGraphLang(locale, translated), [locale, translated]);
+  const levelLabels: Record<Level, string> = { article: m.levelArticle, paragraph: '', concept: m.levelConcept };
+  const stanceLabels = { source: m.stanceSource, author: m.stanceAuthor, critic: m.stanceCritic, mixed: m.stanceMixed };
+  const enTitle = (slug: string) => locale === 'en' && !lang.article(slug);
+  const shortOf = (slug: string, title: string) => shortTitle(title, slug, enTitle(slug));
+  const titleClip = (slug: string, text: string, max: number) => clip(text, enTitle(slug) ? max * 2 : max);
   const visibility = useMemo(() => claimVisibility(sourceData), [sourceData]);
   // Rendering only: never persist this subset or send it through the source payload validator.
   const data = useMemo(() => {
@@ -129,8 +144,15 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
   }, [sourceData,visibility]);
   const legacySelected = search.node ? legacyClaimLocation(sourceData,search.node) : undefined;
   const hiddenSelected = search.node && visibility.hidden.has(search.node) ? sourceData.nodes.find(n=>n.id===search.node) : undefined;
-  const nodeUnit = hasClaims(data) ? '主張' : '段落';
-  const displayLevelLabels = {...levelLabels, paragraph: nodeUnit};
+  const nodeUnit = m.unitMany(hasClaims(data));
+  const nodeOne = m.unitOne(hasClaims(data));
+  const displayLevelLabels = {...levelLabels, paragraph: m.levelUnit(nodeUnit)};
+  const title = (slug: string, text?: string) => <LangText lang={lang.article(slug)}>{text ?? articles.get(slug)?.title}</LangText>;
+  const sectionOf = (node: GraphNode, last = false, max = 26) => {
+    const text = last ? node.section.split(' / ').at(-1) : node.section;
+    return text ? <LangText lang={lang.node(node.id)}>{last ? clip(text, max) : text}</LangText> : m.intro;
+  };
+  const conceptLabel = (id: string) => { const c = concepts.get(id); return c ? <LangText lang={lang.concept(c.id)}>{c.label}</LangText> : null; };
   const layout = useMemo(() => {
     const visible=buildGraphLayout(data);
     // Visibility must not change the world fit, semantic positions, or camera scale.
@@ -169,7 +191,7 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
   const [view, setView] = useState<SceneView>();
   const [moving, setMoving] = useState(false);
 
-  const [hover, setHover] = useState<{ text: string; x: number; y: number }>();
+  const [hover, setHover] = useState<{ text: string; x: number; y: number; lang?: 'ja' }>();
   const [panel, setPanel] = useState<'find' | 'help'>();
   const [nearby, setNearby] = useState<Hit[]>([]);
   const nearbyPanel = useRef<HTMLElement>(null);
@@ -459,11 +481,12 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
   };
   const describe = (item: SceneNodeData | SceneEdgeData) => item.kind === 'node' ? clip(nodes.get(item.ref)?.text ?? '', 64)
     : item.kind === 'article' ? articles.get(item.ref)?.title ?? ''
-    : item.kind === 'concept' ? `${concepts.get(item.ref)?.label ?? ''} · ${(members.get(item.ref) ?? []).length} ${nodeUnit}`
+    : item.kind === 'concept' ? m.countInConcept(concepts.get(item.ref)?.label ?? '', (members.get(item.ref) ?? []).length, nodeUnit)
     : item.kind === 'link' ? (() => {
       const edge = layout.articleEdges.find(e => linkKey(e) === item.ref);
-      return edge ? `${[edge.semanticCount ? `意味が近い${nodeUnit} ${edge.semanticCount} 組` : '', edge.conceptCount ? `同じ概念 ${edge.conceptCount} 組` : ''].filter(Boolean).join(' · ')}。押すと根拠を表示` : '';
+      return edge ? `${[edge.semanticCount ? m.linkSemantic(nodeUnit, edge.semanticCount) : '', edge.conceptCount ? m.linkConcept(edge.conceptCount) : ''].filter(Boolean).join(' · ')}${m.linkSuffix}` : '';
     })() : '';
+  const hoverLang = (item: SceneNodeData | SceneEdgeData) => item.kind === 'node' ? lang.node(item.ref) : item.kind === 'article' ? lang.article(item.ref) : item.kind === 'concept' ? lang.concept(item.ref) : undefined;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
     const moves: Record<string, [number, number]> = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
@@ -502,7 +525,7 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, level, data, position, search.node, neighbors, relations]);
   const pointersOut = useMemo(() => {
-    const result: { key: string; label: string; title: string; x: number; y: number; go: () => void }[] = [];
+    const result: { key: string; label: string; title: string; lang?: 'ja'; x: number; y: number; go: () => void }[] = [];
     if (!view || moving) return result;
     const edge = (p: Point) => {
       const s = screenOf(p);
@@ -512,12 +535,12 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
     };
     if (level !== 'article') for (const article of data.articles) {
       const at = edge(articleAt(article.slug));
-      if (at) result.push({ key: `a:${article.slug}`, label: `→ ${clip(shortTitle(article.title, article.slug)[0], 11)}`, title: article.title, ...at, go: () => focusArticle(article.slug) });
+      if (at) result.push({ key: `a:${article.slug}`, label: `→ ${titleClip(article.slug, shortOf(article.slug, article.title)[0], 11)}`, title: article.title, lang: lang.article(article.slug), ...at, go: () => focusArticle(article.slug) });
     }
     if (level === 'concept' && search.concept && layout.concepts.has(search.concept)) {
       const p = conceptAt(search.concept);
       const at = edge(p);
-      if (at) result.push({ key: `c:${search.concept}`, label: `→ ${concepts.get(search.concept)?.label ?? ''}`, title: '概念の位置へ', ...at, go: () => flyTo(p, CONCEPT_ZOOM + 0.4) });
+      if (at) result.push({ key: `c:${search.concept}`, label: `→ ${concepts.get(search.concept)?.label ?? ''}`, title: m.toConceptPosition, lang: lang.concept(search.concept), ...at, go: () => flyTo(p, CONCEPT_ZOOM + 0.4) });
     }
     // Keep pointers from stacking on one edge.
     return result.filter((item, index) => result.slice(0, index).every(other => Math.abs(other.x - item.x) > 150 || Math.abs(other.y - item.y) > 40));
@@ -565,14 +588,14 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
 
   const row = (node: GraphNode, focusSheet = true, extra?: string, reason?: string) => <li key={`${extra ?? ''}${node.id}`} {...stylex.props(graph.row)}>
     <button type="button" aria-pressed={selected?.id === node.id} {...stylex.props(graph.rowButton, selected?.id === node.id && graph.rowCurrent)} onClick={() => selectNode(node.id, focusSheet)}>
-      <span {...stylex.props(graph.rowMeta)}>{clip(shortTitle(articles.get(node.slug)?.title ?? '', node.slug).join(''), 22)} · {clip(node.section.split(' / ').at(-1) || '冒頭', 26)}{extra ? ` · ${extra}` : ''}</span>
-      <span {...stylex.props(graph.rowText)}>{clip(node.text, 84)}</span>
-      {reason && <span {...stylex.props(graph.note)}>{reason}</span>}
+      <span {...stylex.props(graph.rowMeta)}>{title(node.slug, titleClip(node.slug, shortOf(node.slug, articles.get(node.slug)?.title ?? '').join(''), 22))} · {sectionOf(node, true)}{extra ? ` · ${extra}` : ''}</span>
+      <span lang={lang.node(node.id)} {...stylex.props(graph.rowText)}>{clip(node.text, 84)}</span>
+      {reason && <span lang={lang.fixed} {...stylex.props(graph.note)}>{reason}</span>}
     </button>
   </li>;
   const indexSummary = (index:{subject:string;claim:string;question:string;speaker:string;qualifications:string}) => <dl {...stylex.props(graph.note)}>
-    <dt>対象</dt><dd>{index.subject}</dd><dt>主張</dt><dd>{index.claim}</dd><dt>問い</dt><dd>{index.question}</dd>
-    <dt>話者</dt><dd>{index.speaker}</dd>{index.qualifications && <><dt>留保</dt><dd>{index.qualifications}</dd></>}
+    <dt>{m.idxSubject}</dt><dd lang={lang.fixed}>{index.subject}</dd><dt>{m.idxClaim}</dt><dd lang={lang.fixed}>{index.claim}</dd><dt>{m.idxQuestion}</dt><dd lang={lang.fixed}>{index.question}</dd>
+    <dt>{m.idxSpeaker}</dt><dd lang={lang.fixed}>{index.speaker}</dd>{index.qualifications && <><dt>{m.idxQualifications}</dt><dd lang={lang.fixed}>{index.qualifications}</dd></>}
   </dl>;
   const relationGroup = (kind: Relation['kind']) => {
     const items = selectedRelations.filter(e => e.kind === kind).sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
@@ -580,41 +603,42 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
     const reviewed = kind === 'semantic' && related.state === 'reviewed';
     const local = kind === 'semantic' && related.state === 'local';
     if (!items.length && !reviewed && !local && !((data.preview || data.claims) && kind === 'semantic')) return null;
-    const label = exploration && kind === 'semantic' ? '探索用の接点' : local ? '文脈索引による候補' : reviewed ? '関連する論点' : relationLabels[kind].replaceAll('段落', nodeUnit);
+    const relationLabels = { semantic: m.relSemantic(nodeUnit), concept: m.relConcept(nodeUnit), sequence: m.relSequence, explicit: m.relExplicit };
+    const label = exploration && kind === 'semantic' ? m.groupExploratory : local ? m.groupLocal : reviewed ? m.groupReviewed : relationLabels[kind];
     return <section key={kind} aria-label={label}>
-      <h3 {...stylex.props(graph.groupHeading)}>{label} · {exploration && kind==='semantic' && !exploratoryMeasured ? '未集計' : items.length}</h3>
-      {data.preview && !exploration && kind === 'semantic' && !items.length && <p {...stylex.props(graph.note)}>表示条件を満たす別記事の候補はありません。</p>}
-      {exploration && kind === 'semantic' && <p {...stylex.props(graph.note)}>{exploratoryMeasured ? `別記事の論点を探す手がかりです。支持や賛同の認定ではありません。${!items.length ? 'この起点では表示条件を満たす候補がありません。' : ''}` : 'この主張を起点とする候補は未集計です。不関連と判定したわけではありません。'}</p>}
-      {reviewed && !items.length && <p {...stylex.props(graph.note)}>この段落との具体的な接点を確認できた候補はありません。</p>}
-      {local && <p {...stylex.props(graph.note)}>段落間の関連性は未審査です。索引と原文を読み比べてください。{!items.length ? '表示条件を満たす候補はありません。' : ''}</p>}
-      {kind === 'semantic' && !reviewed && !local && !exploration && <p {...stylex.props(graph.note)}>未審査のベクトル近傍です。cosineは話題と言葉づかいの近さで、関連する確率や賛同・因果を表しません。</p>}
-      {kind === 'concept' && <p {...stylex.props(graph.note)}>共通の概念タグを持つ別記事の{nodeUnit}です。意味の線の基準に届かない候補も含みます。</p>}
+      <h3 {...stylex.props(graph.groupHeading)}>{label} · {exploration && kind==='semantic' && !exploratoryMeasured ? m.uncounted : items.length}</h3>
+      {data.preview && !exploration && kind === 'semantic' && !items.length && <p {...stylex.props(graph.note)}>{m.noPreviewCandidates}</p>}
+      {exploration && kind === 'semantic' && <p {...stylex.props(graph.note)}>{exploratoryMeasured ? m.exploratoryNote(!items.length) : m.exploratoryUnmeasured}</p>}
+      {reviewed && !items.length && <p {...stylex.props(graph.note)}>{m.reviewedEmpty}</p>}
+      {local && <p {...stylex.props(graph.note)}>{m.localNote(!items.length)}</p>}
+      {kind === 'semantic' && !reviewed && !local && !exploration && <p {...stylex.props(graph.note)}>{m.vectorNote}</p>}
+      {kind === 'concept' && <p {...stylex.props(graph.note)}>{m.conceptNote(nodeUnit)}</p>}
       <ul {...stylex.props(graph.rows)}>{items.map(({ edge, node }) => {
         const indexed = local && related.state === 'local' ? related.items.find(item=>item.id===node.id)?.index : undefined;
         if(indexed)return <li key={node.id} {...stylex.props(graph.row)}>
           <button type="button" {...stylex.props(graph.rowButton)} onClick={()=>selectNode(node.id,false)}>
-            <span {...stylex.props(graph.rowMeta)}>{articles.get(node.slug)?.title} · {node.section || '冒頭'}</span>
-            <span {...stylex.props(graph.rowText)}>{clip(node.text,84)}</span>
+            <span {...stylex.props(graph.rowMeta)}>{title(node.slug)} · {sectionOf(node)}</span>
+            <span lang={lang.node(node.id)} {...stylex.props(graph.rowText)}>{clip(node.text,84)}</span>
           </button>
-          <details><summary {...stylex.props(graph.textButton)}>原文と索引を読む</summary>
-            <blockquote {...stylex.props(graph.quote)}>{node.text}</blockquote>
+          <details><summary {...stylex.props(graph.textButton)}>{m.readSourceAndIndex}</summary>
+            <blockquote lang={lang.node(node.id)} {...stylex.props(graph.quote)}>{node.text}</blockquote>
             {indexSummary(indexed)}
-            <Link to="/knowdes/$slug" params={{slug:node.slug}} hash={originalAnchor(data, node)} {...stylex.props(graph.readLink)}>元の記事でこの段落を読む ↗</Link>
+            <Link to="/knowdes/$slug" params={{slug:node.slug}} hash={originalAnchor(data, node)} {...stylex.props(graph.readLink)}>{m.readThisParagraph} {m.arrow}</Link>
           </details>
         </li>;
         if(exploration && kind==='semantic')return <li key={node.id} {...stylex.props(graph.row)}>
           <button type="button" {...stylex.props(graph.rowButton)} onClick={()=>selectNode(node.id)}>
-            <span {...stylex.props(graph.rowMeta)}>{articles.get(node.slug)?.title} · BGE score {edge.score?.toFixed(2)}</span>
-            <span {...stylex.props(graph.rowText)}>{clip(node.text,84)}</span>
+            <span {...stylex.props(graph.rowMeta)}>{title(node.slug)} · {m.bgeScore(edge.score?.toFixed(2) ?? '')}</span>
+            <span lang={lang.node(node.id)} {...stylex.props(graph.rowText)}>{clip(node.text,84)}</span>
           </button>
-          <details><summary {...stylex.props(graph.textButton)}>主張と条件を読む</summary>
-            <blockquote {...stylex.props(graph.quote)}>{node.text}</blockquote>
-            <p {...stylex.props(graph.note)}>話者：{summaries![node.id].speaker}</p>
-            {summaries![node.id].conditions.map((c,i)=><p key={i} {...stylex.props(graph.note)}>{c}</p>)}
-            <Link to="/knowdes/$slug" params={{slug:node.slug}} hash={originalAnchor(data,node)} {...stylex.props(graph.readLink)}>候補の原文へ ↗</Link>
+          <details><summary {...stylex.props(graph.textButton)}>{m.readClaimAndConditions}</summary>
+            <blockquote lang={lang.node(node.id)} {...stylex.props(graph.quote)}>{node.text}</blockquote>
+            <p lang={lang.fixed} {...stylex.props(graph.note)}>{m.speaker(summaries![node.id].speaker)}</p>
+            {summaries![node.id].conditions.map((c,i)=><p key={i} lang={lang.fixed} {...stylex.props(graph.note)}>{c}</p>)}
+            <Link to="/knowdes/$slug" params={{slug:node.slug}} hash={originalAnchor(data,node)} {...stylex.props(graph.readLink)}>{m.readCandidateSource}</Link>
           </details>
         </li>;
-        return row(node,false,edge.score!==undefined?`${exploration ? 'BGE score' : '類似度'} ${edge.score.toFixed(2)}`:undefined,reviewed && related.state==='reviewed'?related.items.find(item=>item.id===node.id)?.reason:undefined);
+        return row(node,false,edge.score!==undefined?m.scoreExtra(exploration ? m.bgeScoreLabel : m.similarityLabel, edge.score.toFixed(2)):undefined,reviewed && related.state==='reviewed'?related.items.find(item=>item.id===node.id)?.reason:undefined);
       })}</ul>
     </section>;
   };
@@ -624,85 +648,86 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
     const shared = new Map<string, number>();
     for (const e of all) for (const tag of nodes.get(e.source)?.tags ?? []) if (nodes.get(e.target)?.tags.includes(tag)) shared.set(tag, (shared.get(tag) ?? 0) + 1);
     const top = [...shared.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
-    return <section aria-label={kind === 'semantic' ? `意味が近い${nodeUnit}の組` : `同じ概念で近い${nodeUnit}の組`}>
-      <h3 {...stylex.props(graph.groupHeading)}>{kind === 'semantic' ? `意味が近い${nodeUnit}の組 · ${all.length}` : `同じ概念で近い${nodeUnit}の組 · ${all.length}`}</h3>
+    const pairsLabel = kind === 'semantic' ? m.pairsSemantic(nodeUnit) : m.pairsConcept(nodeUnit);
+    return <section aria-label={pairsLabel}>
+      <h3 {...stylex.props(graph.groupHeading)}>{m.pairsHeading(pairsLabel, all.length)}</h3>
       <p {...stylex.props(graph.note)}>{kind === 'semantic'
-        ? exploration ? `保存済み${exploration.queryIds.length}起点から選んだ探索リンクの組です。scoreは関連確率ではなく、支持や賛同・因果を認定しません。` : `別の記事の${nodeUnit}どうしで、意味ベクトルの類似度が ${data.similarity.threshold} 以上の組です。話題の近さで、賛同や因果ではありません。`
-        : `共通の概念タグを持つ${nodeUnit}を、近い順に各${nodeUnit}から結んだ候補です。${nodeUnit}の多い記事ほど組が増えるので、数はつながりの強さを表しません。`}</p>
-      <ul {...stylex.props(graph.chips)} aria-label="この組に多い概念">{top.map(([tag, count]) => <li key={tag}><button type="button" {...stylex.props(graph.chip)} onClick={() => selectConcept(tag)}>{concepts.get(tag)?.label ?? tag} {count}</button></li>)}</ul>
+        ? exploration ? m.pairsExploratoryNote(exploration.queryIds.length) : m.pairsSemanticNote(nodeUnit, data.similarity.threshold)
+        : m.pairsConceptNote(nodeUnit)}</p>
+      <ul {...stylex.props(graph.chips)} aria-label={m.topConcepts}>{top.map(([tag, count]) => <li key={tag}><button type="button" {...stylex.props(graph.chip)} onClick={() => selectConcept(tag)}>{concepts.has(tag) ? conceptLabel(tag) : tag} {count}</button></li>)}</ul>
       <ul {...stylex.props(graph.rows)}>{all.slice(0, more ? 40 : 3).flatMap((e, index) => [e.source, e.target].map(id => nodes.get(id)).filter((n): n is GraphNode => !!n)
-        .map((n, side) => row(n, false, `${index + 1}組目${side === 0 && e.score ? ` · ${exploration ? 'BGE score' : '類似度'} ${e.score.toFixed(2)}` : ''}`)))}</ul>
-      {all.length > 3 && !more && <button type="button" {...stylex.props(graph.textButton)} onClick={() => setMore(true)}>ほかの組も表示（{Math.min(all.length, 40) - 3}）</button>}
+        .map((n, side) => row(n, false, `${m.pairNumber(index + 1)}${side === 0 && e.score ? ` · ${exploration ? m.bgeScoreLabel : m.similarityLabel} ${e.score.toFixed(2)}` : ''}`)))}</ul>
+      {all.length > 3 && !more && <button type="button" {...stylex.props(graph.textButton)} onClick={() => setMore(true)}>{m.morePairs(Math.min(all.length, 40) - 3)}</button>}
     </section>;
   };
 
   let sheet: { title: string; body: ReactNode } | undefined;
   if (activeLink) {
     const a = articles.get(activeLink.source), b = articles.get(activeLink.target);
-    sheet = { title: '記事どうしのつながり', body: <>
-      <p {...stylex.props(graph.meta)}><span {...stylex.props(graph.metaStrong)}>{a?.title}</span><br />と<br /><span {...stylex.props(graph.metaStrong)}>{b?.title}</span></p>
-      <p {...stylex.props(graph.note)}>この線は、下の{nodeUnit}どうしの関係をまとめたものです。記事全体の賛否や近さを一つの数にしたものではありません。</p>
+    sheet = { title: m.sheetArticleLink, body: <>
+      <p {...stylex.props(graph.meta)}><span {...stylex.props(graph.metaStrong)}>{a && title(a.slug)}</span><br />{m.sheetArticlePairAnd}<br /><span {...stylex.props(graph.metaStrong)}>{b && title(b.slug)}</span></p>
+      <p {...stylex.props(graph.note)}>{m.sheetArticleLinkNote(nodeUnit)}</p>
       {evidence('semantic', activeLink)}
       {evidence('concept', activeLink)}
     </> };
   } else if (selected && data.claims) {
-    sheet = {title:'選んだ主要主張',body:<ClaimDetails key={selected.id} data={data} id={selected.id} onSelect={id=>selectNode(id)} onSelectConcept={selectConcept} />};
+    sheet = {title:m.sheetClaim,body:<ClaimDetails key={selected.id} data={data} id={selected.id} lang={lang} onSelect={id=>selectNode(id)} onSelectConcept={selectConcept} />};
   } else if (selected) {
-    sheet = { title: hasClaims(data) ? '選んだ主要主張' : '選んだ段落', body: <>
-      <p {...stylex.props(graph.meta)}><span {...stylex.props(graph.metaStrong)}>{articles.get(selected.slug)?.title}</span><br />{selected.section || '冒頭'}</p>
-      <blockquote {...stylex.props(graph.quote, !expanded && graph.clamp)}>{selected.text}</blockquote>
-      {selected.text.length > 150 && <button type="button" {...stylex.props(graph.textButton)} aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? '折りたたむ' : '全文を表示'}</button>}
-      {(selected.context || selected.stance) && <p {...stylex.props(graph.note)}>{selected.stance ? `${stanceLabels[selected.stance]}。` : ''}{selected.context ?? ''}{selected.kind === 'quote' ? ' 引用段落。' : ''}</p>}
-      {summaries?.[selected.id] && <section aria-label="主張の根拠">
-        <p {...stylex.props(graph.note)}>話者：{summaries![selected.id].speaker}</p>
-        {summaries![selected.id].conditions.map((c, i) => <p key={i} {...stylex.props(graph.note)}>{c}</p>)}
-        <details><summary {...stylex.props(graph.textButton)}>原文の根拠を読む（{summaries![selected.id].evidence.length}）</summary>
-          {summaries![selected.id].evidence.map((e, i) => <div key={`${e.anchor}:${i}`}><blockquote {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
-            <Link to="/knowdes/$slug" params={{slug:selected.slug}} hash={e.anchor} {...stylex.props(graph.readLink)}>{e.kind === 'block' ? '根拠を含む節・段落へ ↗' : '記事のこの箇所へ ↗'}</Link></div>)}
+    sheet = { title: hasClaims(data) ? m.sheetClaim : m.sheetParagraph, body: <>
+      <p {...stylex.props(graph.meta)}><span {...stylex.props(graph.metaStrong)}>{title(selected.slug)}</span><br />{sectionOf(selected)}</p>
+      <blockquote lang={lang.node(selected.id)} {...stylex.props(graph.quote, !expanded && graph.clamp)}>{selected.text}</blockquote>
+      {selected.text.length > 150 && <button type="button" {...stylex.props(graph.textButton)} aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? m.collapse : m.showAll}</button>}
+      {(selected.context || selected.stance) && <p {...stylex.props(graph.note)}>{selected.stance ? m.stanceSentence(stanceLabels[selected.stance]) : ''}<LangText lang={lang.node(selected.id)}>{selected.context ?? ''}</LangText>{selected.kind === 'quote' ? m.quoteParagraph : ''}</p>}
+      {summaries?.[selected.id] && <section aria-label={m.evidenceLabel}>
+        <p lang={lang.fixed} {...stylex.props(graph.note)}>{m.speaker(summaries![selected.id].speaker)}</p>
+        {summaries![selected.id].conditions.map((c, i) => <p key={i} lang={lang.fixed} {...stylex.props(graph.note)}>{c}</p>)}
+        <details><summary {...stylex.props(graph.textButton)}>{m.readEvidence(summaries![selected.id].evidence.length)}</summary>
+          {summaries![selected.id].evidence.map((e, i) => <div key={`${e.anchor}:${i}`}><blockquote lang={lang.fixed} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
+            <Link to="/knowdes/$slug" params={{slug:selected.slug}} hash={e.anchor} {...stylex.props(graph.readLink)}>{e.kind === 'block' ? m.toBlock : m.toPlace}</Link></div>)}
         </details>
       </section>}
-      {!!summaries?.[selected.id]?.relatedPoints?.length && <details><summary {...stylex.props(graph.textButton)}>補足の論点と原文</summary>
+      {!!summaries?.[selected.id]?.relatedPoints?.length && <details><summary {...stylex.props(graph.textButton)}>{m.relatedPoints}</summary>
         {summaries![selected.id].relatedPoints!.map((p,i)=><section key={i}>
-          <p {...stylex.props(graph.meta)}>{p.text}</p><p {...stylex.props(graph.note)}>話者：{p.speaker}</p>
-          {p.conditions.map((c,j)=><p key={j} {...stylex.props(graph.note)}>{c}</p>)}
-          {p.evidence.map((e,j)=><div key={j}><blockquote {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
-            <Link to="/knowdes/$slug" params={{slug:selected.slug}} hash={e.anchor} {...stylex.props(graph.readLink)}>補足の原文へ ↗</Link></div>)}
+          <p lang={lang.fixed} {...stylex.props(graph.meta)}>{p.text}</p><p lang={lang.fixed} {...stylex.props(graph.note)}>{m.speaker(p.speaker)}</p>
+          {p.conditions.map((c,j)=><p key={j} lang={lang.fixed} {...stylex.props(graph.note)}>{c}</p>)}
+          {p.evidence.map((e,j)=><div key={j}><blockquote lang={lang.fixed} {...stylex.props(graph.quote, e.kind === 'block' && graph.sourceBlock)}>{e.text}</blockquote>
+            <Link to="/knowdes/$slug" params={{slug:selected.slug}} hash={e.anchor} {...stylex.props(graph.readLink)}>{m.toRelatedSource}</Link></div>)}
         </section>)}
       </details>}
-      <ul {...stylex.props(graph.chips)} aria-label={`この${nodeUnit}の概念`}>{selected.tags.map(tag => <li key={tag}><button type="button" {...stylex.props(graph.chip)} onClick={() => selectConcept(tag)}>{concepts.get(tag)?.label ?? tag}</button></li>)}</ul>
-      <Link to="/knowdes/$slug" params={{ slug: selected.slug }} hash={originalAnchor(data, selected)} {...stylex.props(graph.readLink)}>元の記事でこの段落を読む <span aria-hidden="true">↗</span></Link>
-      {related.state === 'local' && <details><summary {...stylex.props(graph.textButton)}>選んだ段落の索引</summary>{indexSummary(related.index)}</details>}
+      <ul {...stylex.props(graph.chips)} aria-label={m.conceptsOfUnit(nodeOne)}>{selected.tags.map(tag => <li key={tag}><button type="button" {...stylex.props(graph.chip)} onClick={() => selectConcept(tag)}>{concepts.has(tag) ? conceptLabel(tag) : tag}</button></li>)}</ul>
+      <Link to="/knowdes/$slug" params={{ slug: selected.slug }} hash={originalAnchor(data, selected)} {...stylex.props(graph.readLink)}>{m.readOriginal} <span aria-hidden="true">{m.arrow}</span></Link>
+      {related.state === 'local' && <details><summary {...stylex.props(graph.textButton)}>{m.indexOfSelected}</summary>{indexSummary(related.index)}</details>}
       {(['semantic', 'concept', 'explicit', 'sequence'] as const).map(relationGroup)}
-      {(related.state === 'reviewed' || related.state === 'local' || exploration) && <details><summary {...stylex.props(graph.textButton)}>元ベクトルの近傍（未審査）</summary>
-        <p {...stylex.props(graph.note)}>元の384次元ベクトルのcosine順です。関連する確率ではありません。上の候補とは別の探索に使えます。</p>
-        <ul {...stylex.props(graph.rows)}>{(data.semanticNeighbors[selected.id]??[]).map(item=>{const node=nodes.get(item.id);return node?row(node,false,`cosine ${item.score.toFixed(2)}`):null;})}</ul>
+      {(related.state === 'reviewed' || related.state === 'local' || exploration) && <details><summary {...stylex.props(graph.textButton)}>{m.rawNeighbors}</summary>
+        <p {...stylex.props(graph.note)}>{m.rawNeighborsNote}</p>
+        <ul {...stylex.props(graph.rows)}>{(data.semanticNeighbors[selected.id]??[]).map(item=>{const node=nodes.get(item.id);return node?row(node,false,m.cosine(item.score.toFixed(2))):null;})}</ul>
       </details>}
     </> };
   } else if (search.node) {
-    sheet = { title: `選んだ${nodeUnit}`, body: hiddenSelected ? <><p {...stylex.props(graph.meta)}>この主張は関連線につながっていないため、現在のgraph viewには表示していません。関連候補の更新で接点ができると再表示されます。</p>
-      <Link to="/knowdes/$slug" params={{slug:hiddenSelected.slug}} hash={originalAnchor(sourceData,hiddenSelected)} {...stylex.props(graph.readLink)}>元の記事でこの箇所を読む ↗</Link></> : legacySelected ? <><p {...stylex.props(graph.meta)}>以前の段落へのリンクです。主張のまとめ方が変わったため、元の記事から確認できます。</p><Link to="/knowdes/$slug" params={{slug:legacySelected.slug}} hash={legacySelected.anchor} {...stylex.props(graph.readLink)}>元の記事を読む ↗</Link></> : <p {...stylex.props(graph.meta)}>この{nodeUnit}は更新または削除されました。</p> };
+    sheet = { title: m.sheetUnit(nodeOne), body: hiddenSelected ? <><p {...stylex.props(graph.meta)}>{m.hiddenClaim}</p>
+      <Link to="/knowdes/$slug" params={{slug:hiddenSelected.slug}} hash={originalAnchor(sourceData,hiddenSelected)} {...stylex.props(graph.readLink)}>{m.readOriginalPlace}</Link></> : legacySelected ? <><p {...stylex.props(graph.meta)}>{m.legacyLink}</p><Link to="/knowdes/$slug" params={{slug:legacySelected.slug}} hash={legacySelected.anchor} {...stylex.props(graph.readLink)}>{m.readOriginalArticle}</Link></> : <p {...stylex.props(graph.meta)}>{m.removedUnit(nodeOne)}</p> };
   } else if (search.concept && concepts.has(search.concept)) {
     const concept = concepts.get(search.concept)!;
     const list = members.get(concept.id) ?? [];
     const at = layout.concepts.has(concept.id) ? conceptAt(concept.id) : undefined;
-    sheet = { title: '選んだ概念', body: <>
-      <p {...stylex.props(graph.meta)}><span {...stylex.props(graph.metaStrong)}>{concept.label}</span>{concept.description ? <><br />{concept.description}</> : null}</p>
-      <p {...stylex.props(graph.note)}>編集時に段落を読んで付けたタグです。{list.length} {nodeUnit}（{data.articles.filter(article => list.some(n => n.slug === article.slug)).length} 記事）。同じタグでも、主張する人と批判する人が含まれます。</p>
-      {at && <button type="button" {...stylex.props(graph.textButton)} onClick={() => flyTo(at, CONCEPT_ZOOM + 0.4)}>graph viewでこの概念の位置へ</button>}
+    sheet = { title: m.sheetConcept, body: <>
+      <p {...stylex.props(graph.meta)}><span lang={lang.concept(concept.id)} {...stylex.props(graph.metaStrong)}>{concept.label}</span>{concept.description ? <><br /><LangText lang={lang.concept(concept.id)}>{concept.description}</LangText></> : null}</p>
+      <p {...stylex.props(graph.note)}>{m.conceptTagNote(list.length, nodeUnit, data.articles.filter(article => list.some(n => n.slug === article.slug)).length)}</p>
+      {at && <button type="button" {...stylex.props(graph.textButton)} onClick={() => flyTo(at, CONCEPT_ZOOM + 0.4)}>{m.toConceptInGraph}</button>}
       <ul {...stylex.props(graph.rows)}>{[...list].sort((x, y) => (articles.get(x.slug)?.index ?? 0) - (articles.get(y.slug)?.index ?? 0) || x.order - y.order).slice(0, more ? 200 : 8).map(n => row(n, false))}</ul>
-      {list.length > 8 && !more && <button type="button" {...stylex.props(graph.textButton)} onClick={() => setMore(true)}>すべて表示（{list.length}）</button>}
+      {list.length > 8 && !more && <button type="button" {...stylex.props(graph.textButton)} onClick={() => setMore(true)}>{m.showEvery(list.length)}</button>}
     </> };
   }
 
   if(!sheet && search.article && articles.has(search.article)) {
     const a=articles.get(search.article)!;
-    sheet={title:'選んだ記事',body:<><p {...stylex.props(graph.meta)}>{a.title}</p><Link to="/knowdes/$slug" params={{slug:a.slug}} {...stylex.props(graph.readLink)}>記事を読む ↗</Link>
-      <h3 {...stylex.props(graph.groupHeading)}>全文の意味が近い記事</h3><ul {...stylex.props(graph.rows)}>{(data.articleNeighbors[`article:${a.slug}`]??[]).map(n=>{const other=articles.get(n.id.slice(8));return other?<li key={n.id}><button type="button" {...stylex.props(graph.rowButton)} onClick={()=>focusArticle(other.slug)}>{other.title} · {n.score.toFixed(2)}</button></li>:null;})}</ul>
-      <h3 {...stylex.props(graph.groupHeading)}>この記事の{nodeUnit}</h3><ul {...stylex.props(graph.rows)}>{data.nodes.filter(n=>n.slug===a.slug).map(n=>row(n,false))}</ul></>};
+    sheet={title:m.sheetArticle,body:<><p {...stylex.props(graph.meta)}>{title(a.slug)}</p><Link to="/knowdes/$slug" params={{slug:a.slug}} {...stylex.props(graph.readLink)}>{m.readArticle}</Link>
+      <h3 {...stylex.props(graph.groupHeading)}>{m.similarArticles}</h3><ul {...stylex.props(graph.rows)}>{(data.articleNeighbors[`article:${a.slug}`]??[]).map(n=>{const other=articles.get(n.id.slice(8));return other?<li key={n.id}><button type="button" {...stylex.props(graph.rowButton)} onClick={()=>focusArticle(other.slug)}>{title(other.slug)} · {n.score.toFixed(2)}</button></li>:null;})}</ul>
+      <h3 {...stylex.props(graph.groupHeading)}>{m.unitsOfArticle(nodeUnit)}</h3><ul {...stylex.props(graph.rows)}>{data.nodes.filter(n=>n.slug===a.slug).map(n=>row(n,false))}</ul></>};
   }
 
   if (!sheet && search.article && sourceData.articles.some(a=>a.slug===search.article) && !articles.has(search.article)) {
-    sheet={title:'選んだ記事',body:<><p {...stylex.props(graph.meta)}>この記事には現在表示できる主張がありません。</p><Link to="/knowdes/$slug" params={{slug:search.article}} {...stylex.props(graph.readLink)}>記事を読む ↗</Link></>};
+    sheet={title:m.sheetArticle,body:<><p {...stylex.props(graph.meta)}>{m.noClaimsForArticle}</p><Link to="/knowdes/$slug" params={{slug:search.article}} {...stylex.props(graph.readLink)}>{m.readArticle}</Link></>};
   }
 
   const found = useMemo(() => {
@@ -714,7 +739,7 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
   }, [query, data, search.article, articles, concepts]);
   const commitQuery = (value: string) => { if (!composing.current && (value.trim() || undefined) !== search.q) onChange({ ...search, q: value.trim() || undefined }); };
 
-  return <div ref={root} lang="ja" role="group" aria-label={`graph view。矢印キーで移動、プラスとマイナスで拡大縮小、0で全体、スラッシュで${nodeUnit}を探す、Escapeで一つ戻ります。`} tabIndex={0}
+  return <div ref={root} lang={locale} role="group" aria-label={m.canvasLabel(nodeUnit)} tabIndex={0}
     data-testid="graph-canvas" data-level={level} data-zoom={view ? (view.zoom / fit).toFixed(2) : undefined} data-moving={moving || undefined}
     data-nodes={sceneNodes.length} data-edges={sceneEdges.length} data-visible-claims={exploration ? data.nodes.length : undefined} data-hidden-claims={exploration ? visibility.hidden.size : undefined}
     onKeyDown={onKeyDown} onPointerDownCapture={event => {
@@ -762,14 +787,14 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
     }}
     {...stylex.props(graph.root, embedded && graph.embeddedRoot)}>
     {size && <div {...stylex.props(graph.scene)}>
-      <SceneBoundary fallback={<p role="alert" {...stylex.props(graph.status)}>この環境ではgraph viewを描画できませんでした。右上の「探す」から{nodeUnit}を選ぶか、一覧へ戻って読めます。</p>}><Scene ref={scene} nodes={sceneNodes} edges={sceneEdges} positions={scenePosition} rings={rings} background={PAPER} accent={CYAN}
+      <SceneBoundary fallback={<p role="alert" {...stylex.props(graph.status)}>{m.sceneFailed(nodeUnit)}</p>}><Scene ref={scene} nodes={sceneNodes} edges={sceneEdges} positions={scenePosition} rings={rings} background={PAPER} accent={CYAN}
         minZoom={fit * MIN_ZOOM} maxZoom={fit * MAX_ZOOM} labels={labels}
         onReady={() => setReady(true)} onView={onView}
         // Letting go of a dragged node is not a choice of that node.
         onNode={item => { if (!dragged.current) activate({ kind: item.kind, id: item.ref }); }}
         onEdge={item => { if (item.kind === 'link' && !dragged.current) setLink(item.ref); }}
         onBackground={onBackground}
-        onHover={item => { const text = item ? describe(item) : ''; setHover(text ? { text, ...pointer.current } : undefined); }}
+        onHover={item => { const text = item ? describe(item) : ''; setHover(text ? { text, lang: item ? hoverLang(item) : undefined, ...pointer.current } : undefined); }}
         onDragged={onDragged} /></SceneBoundary>
     </div>}
 
@@ -780,97 +805,97 @@ function GraphExplorer({ data: sourceData, search, onChange, Scene, refreshFaile
         const radius = hubPixels(info.count);
         return <div key={article.slug} data-wx={p.x} data-wy={p.y} {...stylex.props(graph.anchor)}>
 
-          <button type="button" data-kind="article" data-hit={`article:${article.slug}`} title={article.title} aria-label={`${article.title}。${info.count} ${nodeUnit}。この記事に近づく`} aria-pressed={search.article === article.slug}
+          <button type="button" data-kind="article" data-hit={`article:${article.slug}`} title={article.title} lang={lang.article(article.slug)} aria-label={m.hubLabel(article.title, info.count, nodeUnit)} aria-pressed={search.article === article.slug}
             data-clamp="" data-priority={search.article===article.slug?'1':'0'} style={{ top: radius + 4 }} {...stylex.props(graph.hubLabel)} onClick={() => focusArticle(article.slug)}>
-            {shortTitle(article.title, article.slug).map(text => <span key={text} {...stylex.props(graph.hubLine)}>{text}</span>)}
+            {shortOf(article.slug, article.title).map(text => <span key={text} {...stylex.props(graph.hubLine)}>{text}</span>)}
           </button>
         </div>;
       })}
       {level === 'concept' && [...layout.concepts.keys()].map(id => { const p = conceptAt(id); return <div key={id} data-wx={p.x} data-wy={p.y} {...stylex.props(graph.anchor)}>
-        <button type="button" data-kind="concept" data-hit={`concept:${id}`} aria-pressed={search.concept === id} {...stylex.props(graph.conceptLabel, (id === search.concept || !!selected?.tags.includes(id)) && graph.conceptLabelActive)} onClick={() => selectConcept(id)}>{concepts.get(id)?.label}</button>
+        <button type="button" data-kind="concept" data-hit={`concept:${id}`} aria-pressed={search.concept === id} {...stylex.props(graph.conceptLabel, (id === search.concept || !!selected?.tags.includes(id)) && graph.conceptLabelActive)} lang={lang.concept(id)} onClick={() => selectConcept(id)}>{concepts.get(id)?.label}</button>
       </div>; })}
-      {pointersOut.map(item => <button key={item.key} type="button" title={item.title} data-testid="graph-offscreen" data-priority="2" data-hit={`go:${item.key}`} style={{ left: item.x, top: item.y }} {...stylex.props(graph.glass, graph.edgeChip)} onClick={event=>{if(event.detail===0||!dragged.current)item.go();}}>{item.label}</button>)}
+      {pointersOut.map(item => <button key={item.key} type="button" title={item.title} lang={item.lang} data-testid="graph-offscreen" data-priority="2" data-hit={`go:${item.key}`} style={{ left: item.x, top: item.y }} {...stylex.props(graph.glass, graph.edgeChip)} onClick={event=>{if(event.detail===0||!dragged.current)item.go();}}>{item.label}</button>)}
       {tagLabels.map(node => { const p = position(node.id); return <div key={node.id} data-wx={p.x} data-wy={p.y} {...stylex.props(graph.anchor)}>
         {node.id===search.node && <svg aria-hidden="true" {...stylex.props(graph.labelLeader)}><line data-label-leader="" x1="0" y1="0" x2="0" y2="12" /></svg>}
-        <span data-kind="paragraph-tag" data-priority={node.id===search.node?'3':'0'} data-node={node.id} data-clamp={node.id===search.node?'':undefined} {...stylex.props(graph.tagLabel, node.id===search.node && graph.selectedTag)}>{node.id===search.node ? clip(claimSummaries(data)?.[node.id]?.label ?? node.text, 20) : concepts.get(node.tags[0])?.label}{node.id!==search.node && node.tags.length > 1 ? ` +${node.tags.length - 1}` : ''}</span>
+        <span data-kind="paragraph-tag" data-priority={node.id===search.node?'3':'0'} data-node={node.id} data-clamp={node.id===search.node?'':undefined} lang={node.id===search.node ? (translated.nodes.has(node.id) ? lang.node(node.id) : claimSummaries(data)?.[node.id]?.label ? lang.fixed : lang.node(node.id)) : node.tags[0] ? lang.concept(node.tags[0]) : undefined} {...stylex.props(graph.tagLabel, node.id===search.node && graph.selectedTag)}>{node.id===search.node ? clip(claimLabel(data, node, translated.nodes.has(node.id)), 20) : concepts.get(node.tags[0])?.label}{node.id!==search.node && node.tags.length > 1 ? ` +${node.tags.length - 1}` : ''}</span>
       </div>; })}
     </div>
 
-    {hover && <div role="presentation" style={{ left: Math.min(hover.x + 14, (size?.width ?? 600) - 290), top: hover.y + 16 }} {...stylex.props(graph.glass, graph.tooltip)}>{hover.text}</div>}
+    {hover && <div role="presentation" style={{ left: Math.min(hover.x + 14, (size?.width ?? 600) - 290), top: hover.y + 16 }} {...stylex.props(graph.glass, graph.tooltip)}>{hover.lang ? <span lang={hover.lang}>{hover.text}</span> : hover.text}</div>}
 
     {refreshFailed && <div role="status" {...stylex.props(graph.refreshNotice)}>
-      graph viewの更新を確認できませんでした。 <button type="button" onClick={retry} {...stylex.props(graph.button)}>更新を再試行</button>
+      {m.refreshFailed} <button type="button" onClick={retry} {...stylex.props(graph.button)}>{m.retryRefresh}</button>
     </div>}
     {!embedded && process.env.GRAPH_CLAIM_PREVIEW === '1' && <div {...stylex.props(graph.glass, graph.previewControl)}>
-        <label>比較用データ <select aria-label="比較用データ" value={search.preview ?? ''} onChange={e => onChange({preview: claimPreviewMode(e.target.value, true)})}>
-          <option value="">公開データ</option><option value="paragraphs">旧段落・3記事</option><option value="claims">主要主張・3記事</option><option value="exploratory">探索リンク・3記事</option><option value="rollout">主要主張・段階拡張</option>
+        <label>{m.previewData} <select aria-label={m.previewData} value={search.preview ?? ''} onChange={e => onChange({preview: claimPreviewMode(e.target.value, true)})}>
+          <option value="">{m.previewPublic}</option><option value="paragraphs">{m.previewParagraphs}</option><option value="claims">{m.previewClaims}</option><option value="exploratory">{m.previewExploratory}</option><option value="rollout">{m.previewRollout}</option>
         </select></label>
-        {data.preview && <p {...stylex.props(graph.note)}>{data.nodes.length} nodes{exploration ? ` / 全${sourceData.nodes.length}主張` : ''} / 旧{data.preview.baselineCount}段落 · {exploration ? `BGE・${exploration.queryIds.length}起点を計算・最大5件` : '0.89以上・最大5件・関連性未審査'}</p>}
-        {data.claims && <p {...stylex.props(graph.note)}>{data.articles.length}記事 · {data.nodes.length}表示 / 全{sourceData.nodes.length}主張 · {visibility.hidden.size}非表示 / 旧{data.claims.baselineCount}段落</p>}
-        {exploration && <label>探索の起点 <select {...stylex.props(graph.previewSelect)} aria-label="探索の起点" value={exploratoryMeasured ? selected!.id : ''} onChange={e=>{if(e.target.value)selectNode(e.target.value);}}>
-          <option value="">{visibleQueryIds.length}起点から選ぶ</option>{visibleQueryIds.map(id=><option key={id} value={id}>{clip(nodes.get(id)!.text,28)}</option>)}
+        {data.preview && <p {...stylex.props(graph.note)}>{m.previewPreviewLine(data.nodes.length, exploration ? m.previewTotalClaims(sourceData.nodes.length) : '', data.preview.baselineCount, exploration ? m.previewDetailExploratory(exploration.queryIds.length) : m.previewDetailPlain)}</p>}
+        {data.claims && <p {...stylex.props(graph.note)}>{m.previewClaimsLine(data.articles.length, data.nodes.length, sourceData.nodes.length, visibility.hidden.size, data.claims.baselineCount)}</p>}
+        {exploration && <label>{m.previewStart} <select {...stylex.props(graph.previewSelect)} aria-label={m.previewStart} value={exploratoryMeasured ? selected!.id : ''} onChange={e=>{if(e.target.value)selectNode(e.target.value);}}>
+          <option value="">{m.previewPick(visibleQueryIds.length)}</option>{visibleQueryIds.map(id=><option key={id} value={id}>{clip(nodes.get(id)!.text,28)}</option>)}
         </select></label>}
-        {exploration && <p {...stylex.props(graph.note)}>{sourceData.nodes.length}主張全体の品質評価ではありません。両方の主張と条件を読み比べるための探索候補です。</p>}
+        {exploration && <p {...stylex.props(graph.note)}>{m.previewNotQuality(sourceData.nodes.length)}</p>}
       </div>}
     {!embedded && <div data-label-obstacle="" {...stylex.props(graph.corner, graph.topLeft)}>
-      <Link to="/knowdes" search={{ ...(search.tag ? { tag: search.tag } : {}), ...(search.category ? { category: search.category } : {}) }} {...stylex.props(graph.glass, graph.control)}><span aria-hidden="true">←</span> 一覧</Link>
+      <Link to="/knowdes" search={{ ...(search.tag ? { tag: search.tag } : {}), ...(search.category ? { category: search.category } : {}) }} {...stylex.props(graph.glass, graph.control)}><span aria-hidden="true">←</span> {m.list}</Link>
       <span {...stylex.props(graph.glass, graph.title)}>graph view</span>
     </div>}
     <div data-label-obstacle="" {...stylex.props(graph.corner, graph.topRight)}>
-      <button type="button" aria-expanded={panel === 'find'} {...stylex.props(graph.glass, graph.control, panel === 'find' && graph.controlActive)} onClick={() => setPanel(p => p === 'find' ? undefined : 'find')}>探す</button>
-      <button type="button" aria-expanded={panel === 'help'} aria-label="graph viewの読み方" {...stylex.props(graph.glass, graph.control, panel === 'help' && graph.controlActive)} onClick={() => setPanel(p => p === 'help' ? undefined : 'help')}>?</button>
+      <button type="button" aria-expanded={panel === 'find'} {...stylex.props(graph.glass, graph.control, panel === 'find' && graph.controlActive)} onClick={() => setPanel(p => p === 'find' ? undefined : 'find')}>{m.find}</button>
+      <button type="button" aria-expanded={panel === 'help'} aria-label={m.helpButton} {...stylex.props(graph.glass, graph.control, panel === 'help' && graph.controlActive)} onClick={() => setPanel(p => p === 'help' ? undefined : 'help')}>?</button>
     </div>
     <div data-label-obstacle="" {...stylex.props(graph.corner, graph.bottomLeft)}>
-      <button type="button" aria-label="graph viewを縮小" {...stylex.props(graph.glass, graph.control)} onClick={() => zoomBy(1 / 1.5)}>−</button>
-      <button type="button" aria-label="graph viewを拡大" {...stylex.props(graph.glass, graph.control)} onClick={() => zoomBy(1.5)}>＋</button>
-      <button type="button" {...stylex.props(graph.glass, graph.control)} onClick={showOverview}>全体</button>
-      <div role="group" aria-label="表示の段階" {...stylex.props(graph.glass, graph.levels)}>
+      <button type="button" aria-label={m.zoomOut} {...stylex.props(graph.glass, graph.control)} onClick={() => zoomBy(1 / 1.5)}>−</button>
+      <button type="button" aria-label={m.zoomIn} {...stylex.props(graph.glass, graph.control)} onClick={() => zoomBy(1.5)}>＋</button>
+      <button type="button" {...stylex.props(graph.glass, graph.control)} onClick={showOverview}>{m.overview}</button>
+      <div role="group" aria-label={m.levels} {...stylex.props(graph.glass, graph.levels)}>
         {(['article', 'paragraph'] as const).map(item => <button key={item} type="button" aria-pressed={level === item} {...stylex.props(graph.levelButton, level === item && graph.levelCurrent)} onClick={() => goToLevel(item)}>{displayLevelLabels[item]}</button>)}
       </div>
     </div>
-    {!sheet && <p data-label-obstacle="" {...stylex.props(graph.corner,graph.glass,graph.legend,graph.bottomRight)}>色は元の記事。点を選ぶと、元ベクトルで近い箇所を辿れます。</p>}
-    <p role="status" {...stylex.props(graph.srOnly)}>{displayLevelLabels[level]}を表示しています</p>
+    {!sheet && <p data-label-obstacle="" {...stylex.props(graph.corner,graph.glass,graph.legend,graph.bottomRight)}>{m.legend}</p>}
+    <p role="status" {...stylex.props(graph.srOnly)}>{m.showing(displayLevelLabels[level])}</p>
 
-    {panel === 'find' && <section role="dialog" aria-label={`${nodeUnit}を探す`} data-testid="graph-find" data-label-obstacle="" {...stylex.props(graph.glass, graph.panel)}>
-      <div {...stylex.props(graph.panelHead)}><h2 {...stylex.props(graph.panelTitle)}>探す</h2><button type="button" aria-label="閉じる" {...stylex.props(graph.close)} onClick={() => setPanel(undefined)}>×</button></div>
+    {panel === 'find' && <section role="dialog" aria-label={m.findDialog(nodeUnit)} data-testid="graph-find" data-label-obstacle="" {...stylex.props(graph.glass, graph.panel)}>
+      <div {...stylex.props(graph.panelHead)}><h2 {...stylex.props(graph.panelTitle)}>{m.find}</h2><button type="button" aria-label={m.close} {...stylex.props(graph.close)} onClick={() => setPanel(undefined)}>×</button></div>
       <div {...stylex.props(graph.panelBody)}>
-        <label><span {...stylex.props(graph.srOnly)}>{nodeUnit}を検索</span>
-          <input type="search" autoFocus placeholder="ことば・概念で探す" value={query} {...stylex.props(graph.input)}
+        <label><span {...stylex.props(graph.srOnly)}>{m.searchLabel(nodeUnit)}</span>
+          <input type="search" autoFocus placeholder={m.searchPlaceholder} value={query} {...stylex.props(graph.input)}
             onChange={event => { setQuery(event.target.value); if (!composing.current) commitQuery(event.target.value); }}
             onCompositionStart={() => { composing.current = true; }}
             onCompositionEnd={event => { composing.current = false; commitQuery(event.currentTarget.value); }}
             onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setPanel(undefined); root.current?.focus(); } }} /></label>
-        <h3 {...stylex.props(graph.groupHeading)}>記事</h3>
-        <ul {...stylex.props(graph.chips)} aria-label="記事に近づく">
-          {data.articles.map(article => <li key={article.slug}><button type="button" title={article.title} aria-pressed={search.article === article.slug} {...stylex.props(graph.chip, search.article === article.slug && graph.rowCurrent)} onClick={() => focusArticle(article.slug)}>{clip(shortTitle(article.title, article.slug).join(''), 16)}</button></li>)}
-          {search.article && <li><button type="button" {...stylex.props(graph.chip)} onClick={showOverview}>全体へ戻る</button></li>}
+        <h3 {...stylex.props(graph.groupHeading)}>{m.articles}</h3>
+        <ul {...stylex.props(graph.chips)} aria-label={m.focusArticles}>
+          {data.articles.map(article => <li key={article.slug}><button type="button" title={article.title} lang={lang.article(article.slug)} aria-pressed={search.article === article.slug} {...stylex.props(graph.chip, search.article === article.slug && graph.rowCurrent)} onClick={() => focusArticle(article.slug)}>{titleClip(article.slug, shortOf(article.slug, article.title).join(''), 16)}</button></li>)}
+          {search.article && <li><button type="button" {...stylex.props(graph.chip)} onClick={showOverview}>{m.backToOverview}</button></li>}
         </ul>
-        {found.concepts.length > 0 && <><h3 {...stylex.props(graph.groupHeading)}>概念</h3>
-          <ul {...stylex.props(graph.chips)} aria-label="概念を選ぶ">{found.concepts.map(c => <li key={c.id}><button type="button" {...stylex.props(graph.chip)} onClick={() => selectConcept(c.id)}>{c.label}</button></li>)}</ul></>}
+        {found.concepts.length > 0 && <><h3 {...stylex.props(graph.groupHeading)}>{m.concepts}</h3>
+          <ul {...stylex.props(graph.chips)} aria-label={m.pickConcept}>{found.concepts.map(c => <li key={c.id}><button type="button" lang={lang.concept(c.id)} {...stylex.props(graph.chip)} onClick={() => selectConcept(c.id)}>{c.label}</button></li>)}</ul></>}
         <h3 {...stylex.props(graph.groupHeading)}>{nodeUnit}</h3>
-        <p role="status" {...stylex.props(graph.note)}>{found.text || search.article ? `${found.list.length} ${nodeUnit}` : `ことばを入れるか、記事を選ぶと${nodeUnit}が並びます。`}</p>
-        <ul {...stylex.props(graph.rows)} aria-label={`${nodeUnit}の検索結果`}>{found.list.slice(0, limit).map(n => row(n))}</ul>
-        {found.list.length > limit && <button type="button" {...stylex.props(graph.textButton)} onClick={() => setLimit(l => l + 30)}>次の30{nodeUnit}を表示</button>}
+        <p role="status" {...stylex.props(graph.note)}>{found.text || search.article ? m.resultCount(found.list.length, nodeUnit) : m.resultHint(nodeUnit)}</p>
+        <ul {...stylex.props(graph.rows)} aria-label={m.resultsLabel(nodeUnit)}>{found.list.slice(0, limit).map(n => row(n))}</ul>
+        {found.list.length > limit && <button type="button" {...stylex.props(graph.textButton)} onClick={() => setLimit(l => l + 30)}>{m.nextBatch(nodeUnit)}</button>}
       </div>
     </section>}
-    {panel === 'help' && <section role="dialog" aria-label="graph viewの読み方" data-testid="graph-help" data-label-obstacle="" {...stylex.props(graph.glass, graph.panel)}>
-      <div {...stylex.props(graph.panelHead)}><h2 {...stylex.props(graph.panelTitle)}>graph viewの読み方</h2><button type="button" aria-label="閉じる" {...stylex.props(graph.close)} onClick={() => setPanel(undefined)}>×</button></div>
+    {panel === 'help' && <section role="dialog" aria-label={m.helpTitle} data-testid="graph-help" data-label-obstacle="" {...stylex.props(graph.glass, graph.panel)}>
+      <div {...stylex.props(graph.panelHead)}><h2 {...stylex.props(graph.panelTitle)}>{m.helpTitle}</h2><button type="button" aria-label={m.close} {...stylex.props(graph.close)} onClick={() => setPanel(undefined)}>×</button></div>
       <div {...stylex.props(graph.panelBody)}>
-        <p {...stylex.props(graph.meta)}>記事全文を分割して集約したベクトルと、{nodeUnit}自身のベクトルを、同じ意味座標に置いています。拡大すると{nodeUnit}が見えます。ドラッグは移動、ホイールやピンチは拡大縮小です。近接した点をタップすると、名前の一覧から選べます。</p>
-        <p {...stylex.props(graph.meta)}>{data.claims ? `記事の主要主張を表示しています。線は別記事の論点を探す手がかりで、支持・反論・因果を表すものではありません。話者や条件、原文も確かめてください。関連線がない主張は表示から外れ、候補の更新で再表示されます。` : exploration ? `53主張の位置と内容は保持し、計算済みで関連線のない主張だけ表示から外します。未計算の主張や他から接続されている主張は残し、候補更新で再表示します。保存済みBGE scoreのある${exploration.queryIds.length}起点から、広がりを重視した最大5件の探索リンクを表示します。未集計の起点を不関連とは扱いません。scoreは関連する確率ではなく、線は支持・反論・因果の認定ではありません。既知devで設定した感度であり、旧評価の合格や全体品質を意味しません。` : data.preview ? '3記事だけのローカル比較です。旧段落と主要主張のどちらも、同じE5モデルのベクトルで別記事の候補を探します。cosineが0.89以上の最大5件だけを表示し、弱い候補で埋めません。主要主張では概要・話者・条件を使っています。線は支持や反論の認定ではありません。' : data.retrieval?.version === 2 ? '2次元の距離は近似です。選んだ段落からの青い線と「文脈索引による候補」は、文脈付き索引を使って探した別記事の最大5件です。段落間の関連性は未審査です。表示条件を満たさなければ候補はありません。両方の原文・索引・話者を読み比べられます。元ベクトルの近傍も別に開けます。' : data.retrieval ? '2次元の距離は近似です。段落の青い線と「関連する論点」は、AIが文脈付き索引から候補を探し、元文の論点を照合した最大5件です。接点を確認できなければ表示しません。理由は賛同や因果の証明ではなく、本文と話者を確かめる手がかりです。元ベクトルの近傍も別に開けます。' : '2次元の距離は近似です。選んだ段落からの青い線と近隣一覧は、元の384次元ベクトルのcosineで近い別記事の上位5件です。未審査の近傍で、関連する確率や賛同・因果を示しません。本文と話者も確かめてください。'}</p>
-        <p {...stylex.props(graph.meta)}>色は元の記事、白抜きは筆者の解説、琥珀色の縁は批評や複数の立場です。タグは探すための補助で、座標を決めません。</p>
-        <p {...stylex.props(graph.note)}>初期配置はUMAP、追加点は固定参照点からの補間です。新しい主題も参照点の範囲内に入り、画面上では近さを取りこぼします。ズームや絞り込みでは座標を変えません。</p>
+        <p {...stylex.props(graph.meta)}>{m.helpIntro(nodeUnit)}</p>
+        <p {...stylex.props(graph.meta)}>{data.claims ? m.helpClaims : exploration ? m.helpExploration(exploration.queryIds.length) : data.preview ? m.helpPreview : data.retrieval?.version === 2 ? m.helpRetrievalV2 : data.retrieval ? m.helpRetrieval : m.helpLegacy}</p>
+        <p {...stylex.props(graph.meta)}>{m.helpColors}</p>
+        <p {...stylex.props(graph.note)}>{m.helpLayout}</p>
       </div>
     </section>}
-    {nearby.length>0 && <section ref={nearbyPanel} role="dialog" aria-label="この付近から選ぶ" data-testid="graph-nearby" data-label-obstacle="" {...stylex.props(graph.glass,graph.panel)} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();closeNearby();}}}>
-      <div {...stylex.props(graph.panelHead)}><h2 {...stylex.props(graph.panelTitle)}>この付近から選ぶ · {nearby.length}</h2><button type="button" aria-label="閉じる" {...stylex.props(graph.close)} onClick={closeNearby}>×</button></div>
+    {nearby.length>0 && <section ref={nearbyPanel} role="dialog" aria-label={m.nearbyTitle} data-testid="graph-nearby" data-label-obstacle="" {...stylex.props(graph.glass,graph.panel)} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();closeNearby();}}}>
+      <div {...stylex.props(graph.panelHead)}><h2 {...stylex.props(graph.panelTitle)}>{m.nearbyHeading(nearby.length)}</h2><button type="button" aria-label={m.close} {...stylex.props(graph.close)} onClick={closeNearby}>×</button></div>
       <div {...stylex.props(graph.panelBody)}><ul {...stylex.props(graph.rows)}>{nearby.map(hit=><li key={`${hit.kind}:${hit.id}`}><button type="button" data-nearby-choice={`${hit.kind}:${hit.id}`} {...stylex.props(graph.rowButton,graph.touchChoice)} onClick={()=>activate(hit)}>
-        <span {...stylex.props(graph.meta)}>{hit.kind==='article'?'記事':hit.kind==='node'?nodeUnit:'概念'}</span><br />
-        {hit.kind==='article'?articles.get(hit.id)?.title:hit.kind==='node'?(claimSummaries(data)?.[hit.id]?.label??nodes.get(hit.id)?.text):concepts.get(hit.id)?.label}
+        <span {...stylex.props(graph.meta)}>{hit.kind==='article'?m.articles:hit.kind==='node'?m.levelUnit(nodeUnit):m.concepts}</span><br />
+        {hit.kind==='article'?title(hit.id):hit.kind==='node'?(()=>{const n=nodes.get(hit.id);const tr=translated.nodes.has(hit.id);return n?<LangText lang={tr||!claimSummaries(data)?.[hit.id]?.label?lang.node(hit.id):lang.fixed}>{claimLabel(data,n,tr)}</LangText>:null;})():conceptLabel(hit.id)}
       </button></li>)}</ul></div>
     </section>}
     {sheet && !nearby.length && <aside aria-label={sheet.title} data-testid="graph-sheet" data-label-obstacle="" {...stylex.props(graph.glass, graph.sheet)}>
-      <div {...stylex.props(graph.panelHead)}><h2 ref={sheetTitle} tabIndex={-1} {...stylex.props(graph.panelTitle)}>{sheet.title}</h2><button type="button" aria-label="閉じる" {...stylex.props(graph.close)} onClick={closeSheet}>×</button></div>
+      <div {...stylex.props(graph.panelHead)}><h2 ref={sheetTitle} tabIndex={-1} {...stylex.props(graph.panelTitle)}>{sheet.title}</h2><button type="button" aria-label={m.close} {...stylex.props(graph.close)} onClick={closeSheet}>×</button></div>
       <div {...stylex.props(graph.panelBody)}>{sheet.body}</div>
     </aside>}
   </div>;

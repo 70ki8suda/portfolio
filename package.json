@@ -23,7 +23,9 @@
     "graph:sync-optin": "tsx scripts/classify-graph.ts --sync",
     "graph:editorial-check": "tsx scripts/classify-graph.ts --check",
     "graph:update": "tsx scripts/update-graph.ts",
-    "posts:update-dates": "tsx scripts/post-dates.ts"
+    "posts:update-dates": "tsx scripts/post-dates.ts",
+    "i18n:source": "tsx scripts/i18n.ts source",
+    "i18n:check": "tsx scripts/i18n.ts check"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

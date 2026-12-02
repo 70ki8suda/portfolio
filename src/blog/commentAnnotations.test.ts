@@ -34,3 +34,10 @@ it('parses archived selectors without pretending to validate their placement in 
  expect(parseAnnotation(encodeAnnotation({...a,segments:[{...a.segments[0],end:999}]}))).toBeNull();
  expect(parseAnnotation(encodeAnnotation({...a,quote:'違う引用'}))).toBeNull();
 });
+it('applies annotations to the Japanese body only',async()=>{
+ const {annotationsEnabled,CommentError}=await import('./commentAnnotations');
+ expect(annotationsEnabled('ja')).toBe(true);
+ expect(annotationsEnabled('en')).toBe(false);
+ const error=await createAnnotation('example',body,paragraphs,[]).catch(e=>e);
+ expect(error).toBeInstanceOf(CommentError);expect(error.code).toBe('range_count');expect(error.message).toBe('引用は1〜3段落の範囲で選んでください。');
+});

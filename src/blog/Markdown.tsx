@@ -1,5 +1,5 @@
 import { normalizePostHref } from './postPaths';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import * as stylex from '@stylexjs/stylex';
 import { prose } from '../styles/blog.stylex';
@@ -7,6 +7,10 @@ import { markdownOptions } from './markdownOptions';
 import { YouTubeEmbed } from './YouTubeEmbed';
 import { ParagraphComment } from './ArticleCommentPanel';
 import { isYouTubeId } from './posts';
+import { useLocale, useMessages } from '../i18n/messages';
+import { localizeSiteHref } from '../i18n/locale';
+import { remarkParagraphAnchors } from './paragraphs';
+import { embedMessages } from './embed.messages';
 
 // Lets `code` tell a fenced block apart from inline code.
 const InCodeBlock = createContext(false);
@@ -30,9 +34,7 @@ const components: Components = {
   h5: ({ node: _node, ...props }) => <h5 {...props} {...stylex.props(prose.h4)} />,
   h6: ({ node: _node, ...props }) => <h6 {...props} {...stylex.props(prose.h4)} />,
   p: ({ node: _node, ...props }) => <ParagraphComment anchor={props.id}><p {...props} {...stylex.props(prose.paragraph)} /></ParagraphComment>,
-  a: ({ node: _node, href, ...props }) => (
-    <a href={normalizePostHref(href)} {...props} rel={isExternal(href) ? 'noopener noreferrer' : undefined} {...stylex.props(prose.link)} />
-  ),
+  a: ({ node: _node, href, ...props }) => <MarkdownLink href={href} {...props} />,
   ul: ({ node: _node, className, ...props }) => <ul {...props} {...stylex.props(prose.list, className?.includes('contains-task-list') && prose.taskList)} />,
   ol: ({ node: _node, className: _className, ...props }) => <ol {...props} {...stylex.props(prose.list)} />,
   li: ({ node: _node, className: _className, ...props }) => <li {...props} {...stylex.props(prose.listItem)} />,
@@ -53,19 +55,33 @@ const components: Components = {
     const language = /language-([\w-]+)/.exec(className ?? '')?.[1];
     return <code data-language={language} {...props} {...stylex.props(block ? prose.blockCode : prose.inlineCode)} />;
   },
-  table: ({ node: _node, ...props }) => (
-    <div role="region" aria-label="Table" tabIndex={0} {...stylex.props(prose.tableScroll)}>
-      <table {...props} {...stylex.props(prose.table)} />
-    </div>
-  ),
+  table: function Table({ node: _node, ...props }) {
+    const t = useMessages(embedMessages);
+    return (
+      <div role="region" aria-label={t.table} tabIndex={0} {...stylex.props(prose.tableScroll)}>
+        <table {...props} {...stylex.props(prose.table)} />
+      </div>
+    );
+  },
   th: ({ node: _node, ...props }) => <th {...props} {...stylex.props(prose.th)} />,
   td: ({ node: _node, ...props }) => <td {...props} {...stylex.props(prose.td)} />,
 };
 
-export function Markdown({ source }: { source: string }) {
+/** Links inside a post stay in the reader's language: `/knowdes/x` becomes `/en/knowdes/x` on English pages. */
+function MarkdownLink({ href, ...props }: React.ComponentProps<'a'>) {
+  const locale = useLocale();
+  const normalized = normalizePostHref(href);
+  return <a href={normalized && localizeSiteHref(normalized, locale)} {...props} rel={isExternal(href) ? 'noopener noreferrer' : undefined} {...stylex.props(prose.link)} />;
+}
+
+/** `sourceAnchors` gives a translated body the source's paragraph ids, in order (see `localizePost`). */
+export function Markdown({ source, sourceAnchors }: { source: string; sourceAnchors?: readonly string[] }) {
+  const remarkPlugins = useMemo(() => sourceAnchors
+    ? markdownOptions.remarkPlugins.map(plugin => plugin === remarkParagraphAnchors ? [remarkParagraphAnchors, { sourceAnchors }] as const : plugin)
+    : markdownOptions.remarkPlugins, [sourceAnchors]);
   return (
     <div {...stylex.props(prose.root)}>
-      <ReactMarkdown {...markdownOptions} components={components}>{source}</ReactMarkdown>
+      <ReactMarkdown {...markdownOptions} remarkPlugins={remarkPlugins as typeof markdownOptions.remarkPlugins} components={components}>{source}</ReactMarkdown>
     </div>
   );
 }

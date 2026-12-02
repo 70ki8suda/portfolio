@@ -14,8 +14,14 @@ import { HomeMusic } from './music/HomeMusic';
 import { FutureGallery } from './components/FutureGallery';
 import { AdminLogin } from './components/AdminLogin';
 import { FlowerField } from './components/FlowerField';
+import { LanguageSwitch } from './i18n/LanguageSwitch';
+import { localizePath } from './i18n/locale';
+import { useLocale, useMessages } from './i18n/messages';
+import { appMessages } from './app.messages';
 
 export default function App() {
+  const t = useMessages(appMessages);
+  const locale = useLocale();
   const [camera, setCamera] = useState<CameraTurn>(CAMERA_REST);
   const artworkRef = useRef<HTMLElement>(null);
   const cameraRef = useRef(camera);
@@ -29,31 +35,32 @@ export default function App() {
 
   return (
     <div {...stylex.props(page.root)}>
-      <a href="#main" {...stylex.props(page.skip)}>Skip to content</a>
+      <a href="#main" {...stylex.props(page.skip)}>{t.skip}</a>
       <header {...stylex.props(page.header)}>
-        <a href="#top" aria-label="70ki8suda — back to top" {...stylex.props(page.identity)}>
+        <a href="#top" aria-label={t.backToTop} {...stylex.props(page.identity)}>
           <span>70ki8suda<span {...stylex.props(page.identityDot)}>.</span></span>
         </a>
         <span {...stylex.props(shared.label, page.headerDescriptor)} lang="ja">寂静 / <span lang="en">A future in harmony.</span></span>
-        <nav aria-label="Main navigation" {...stylex.props(page.nav)}>
+        <nav aria-label={t.mainNav} {...stylex.props(page.nav)}>
           <Link to="/knowdes" {...stylex.props(page.navLink)}>KNo(w)des</Link>
-          <a href="#contact" {...stylex.props(page.navLink)}>Contact<span {...stylex.props(page.navArrow)}><ArrowIcon /></span></a>
+          <a href="#contact" {...stylex.props(page.navLink)}>{t.contact}<span {...stylex.props(page.navArrow)}><ArrowIcon /></span></a>
+          <LanguageSwitch {...stylex.props(page.navLink)} />
         </nav>
       </header>
 
       <main id="main" tabIndex={-1}>
-        <section id="top" aria-label="Interactive hydroponic landscape" {...stylex.props(page.hero)}>
+        <section id="top" aria-label={t.heroLabel} {...stylex.props(page.hero)}>
           {/* The whole picture is one canvas: racks, water and rice. */}
           <figure ref={artworkRef} tabIndex={0} {...stylex.props(page.artwork)} aria-labelledby="artwork-caption" aria-describedby="artwork-instructions">
             <FluidBackdrop paused={reducedMotion} reducedMotion={reducedMotion} mode="interference" intensity={0.65} camera={camera} />
-            <figcaption id="artwork-caption" {...stylex.props(shared.screenReaderOnly)}>A living future — interactive artwork</figcaption>
-            <p id="artwork-instructions" {...stylex.props(shared.screenReaderOnly)}>Move over the picture to stir the water and bend the grass. Drag it, or use the arrow keys while it has focus, to turn the camera; Home or a double-click returns it.</p>
+            <figcaption id="artwork-caption" {...stylex.props(shared.screenReaderOnly)}>{t.artworkCaption}</figcaption>
+            <p id="artwork-instructions" {...stylex.props(shared.screenReaderOnly)}>{t.artworkInstructions}</p>
           </figure>
           <a href="#home-graph-section" {...stylex.props(page.heroNext)}>KNo(w)des <span aria-hidden="true">↓</span></a>
         </section>
 
-        <div lang="ja" {...stylex.props(page.deckEntry)}>
-          <a href="/life-cards/" {...stylex.props(page.deckLink, page.deckLife)}>
+        <div lang={locale} {...stylex.props(page.deckEntry)}>
+          <a href={localizePath('/life-cards/', locale)} {...stylex.props(page.deckLink, page.deckLife)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
             {/* Garden, net, ring, breath: a sprout inside a ring, over a woven ground. */}
             <svg aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" {...stylex.props(page.deckEmblem)}>
@@ -61,10 +68,10 @@ export default function App() {
               <path d="M48 66V36M48 50c-9 0-14-5-14-13 9 0 14 5 14 13ZM48 42c0-8 5-13 13-13 0 8-5 13-13 13Z" />
               <path d="M26 80l8 8 8-8 6 6 6-6 8 8 8-8M30 88h36" opacity=".55" />
             </svg>
-            <span {...stylex.props(page.deckText)}><span {...stylex.props(shared.label, shared.muted)}>カードデッキ</span><span {...stylex.props(page.deckTitle)}>庭と網と輪と息</span></span>
+            <span {...stylex.props(page.deckText)}><span {...stylex.props(shared.label, shared.muted)}>{t.lifeDeckLabel}</span><span {...stylex.props(page.deckTitle)}>{t.lifeDeckTitle}</span></span>
             <span aria-hidden="true" {...stylex.props(page.deckArrow)}><ArrowIcon /></span>
           </a>
-          <a href="/dream-cards/" {...stylex.props(page.deckLink, page.deckDream)}>
+          <a href={localizePath('/dream-cards/', locale)} {...stylex.props(page.deckLink, page.deckDream)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
             {/* From our home: a house under a crescent moon and a few stars. */}
             <svg aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" {...stylex.props(page.deckEmblem)}>
@@ -73,7 +80,7 @@ export default function App() {
               <path d="M22 58l26-20 26 20M28 54v28h40V54M43 82V66h10v16" />
               <path d="M14 86h68" opacity=".55" />
             </svg>
-            <span {...stylex.props(page.deckText)}><span {...stylex.props(shared.label, shared.muted)}>夢と行動基準</span><span {...stylex.props(page.deckTitle)}>わが家から</span></span>
+            <span {...stylex.props(page.deckText)}><span {...stylex.props(shared.label, shared.muted)}>{t.dreamDeckLabel}</span><span {...stylex.props(page.deckTitle)}>{t.dreamDeckTitle}</span></span>
             <span aria-hidden="true" {...stylex.props(page.deckArrow)}><ArrowIcon /></span>
           </a>
         </div>
@@ -87,12 +94,12 @@ export default function App() {
 
         <section id="contact" aria-labelledby="contact-title" {...stylex.props(shared.section, page.contact)}>
           <a href={githubProfile} target="_blank" rel="noreferrer" {...stylex.props(page.contactLink)}>
-            <h2 id="contact-title" lang="ja" {...stylex.props(page.contactTitle)}>結縁<span lang="en" style={{ fontSize: 'inherit', letterSpacing: 'inherit' }}> / Contact</span></h2>
+            <h2 id="contact-title" {...stylex.props(page.contactTitle)}><span lang="ja">{t.contactArt}</span><span lang="en" style={{ fontSize: 'inherit', letterSpacing: 'inherit' }}>{t.contactSub}</span></h2>
             <span {...stylex.props(page.contactArrow)}><ArrowIcon /></span>
-            <span {...stylex.props(shared.screenReaderOnly)}> — find 70ki8suda on GitHub (opens in a new tab)</span>
+            <span {...stylex.props(shared.screenReaderOnly)}>{t.contactSr}</span>
           </a>
           <div {...stylex.props(page.contactBottom)}>
-            <p {...stylex.props(page.contactBody)}>Find me on X (Twitter) and GitHub.</p>
+            <p {...stylex.props(page.contactBody)}>{t.contactBody}</p>
             <a href="https://x.com/70ki8suda" target="_blank" rel="noreferrer" {...stylex.props(shared.textLink)}>X (Twitter) / @70ki8suda <ArrowIcon /></a>
             <a href={githubProfile} target="_blank" rel="noreferrer" {...stylex.props(shared.textLink)}>GitHub / 70ki8suda <ArrowIcon /></a>
           </div>
@@ -101,9 +108,9 @@ export default function App() {
 
       <footer {...stylex.props(page.footer)}>
         <a href="#top" {...stylex.props(page.footerIdentity)}><SignalMark /><span>70ki8suda</span></a>
-        <span {...stylex.props(shared.label, page.footerNote)}>Made of code. Open to possibility.</span>
+        <span {...stylex.props(shared.label, page.footerNote)}>{t.footerNote}</span>
         <AdminLogin />
-        <a href="#top" {...stylex.props(shared.textLink, page.backTop)}>Back to top <span aria-hidden="true">↑</span></a>
+        <a href="#top" {...stylex.props(shared.textLink, page.backTop)}>{t.backTop} <span aria-hidden="true">↑</span></a>
       </footer>
     </div>
   );

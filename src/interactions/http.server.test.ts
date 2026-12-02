@@ -245,6 +245,22 @@ describe('admin login with GitHub',()=>{
    expect([next,(await w.call(`/auth/admin/callback?code=abc&state=${b.state}`,{cookie:b.cookie}))!.headers.get('Location')]).toEqual([next,want]);
   }
  });
+ it('returns English visitors to their /en page, and still refuses anything else',async()=>{
+  for(const [next,want] of [['/en','/en'],['/en/knowdes','/en/knowdes'],['/en/knowdes/game','/en/knowdes/game'],['/en/','/knowdes'],['/en/admin/music','/knowdes'],['/en/knowdes/game?x=1','/knowdes'],['/en/knowdes/../admin','/knowdes'],['/en//evil.example','/knowdes'],['/english/knowdes','/knowdes'],['/en/en/knowdes','/knowdes'],['https://evil.example/en/knowdes','/knowdes']] as const){
+   const w=world(),b=await w.begin(next);
+   expect([next,(await w.call(`/auth/admin/callback?code=abc&state=${b.state}`,{cookie:b.cookie}))!.headers.get('Location')]).toEqual([next,want]);
+  }
+ });
+ it('words the refusal in the visitor\'s language',async()=>{
+  const text=async(lang?:string)=>{
+   const w=world({user:{id:adminId+1,type:'User'}}),b=await w.begin('/en/knowdes/game');
+   const r=(await w.call(`/auth/admin/callback?code=abc&state=${b.state}`,{cookie:b.cookie+(lang?`; lang=${lang}`:'')}))!;
+   return [r.status,await r.text()] as const;
+  };
+  expect(await text('en')).toEqual([403,'Could not sign in as administrator.']);
+  expect(await text('ja')).toEqual([403,'管理者としてログインできませんでした。']);
+  expect(await text()).toEqual([403,'管理者としてログインできませんでした。']);
+ });
  it('logs out only its holder and only from the site itself',async()=>{
   const {call,clock}=world();const session='__Host-kn_editor='+await issueSession(key,subject,clock.now);
   expect((await call('/auth/admin/logout',{cookie:session}))!.status).toBe(405);

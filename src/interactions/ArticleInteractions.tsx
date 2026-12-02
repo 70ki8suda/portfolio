@@ -1,6 +1,11 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import * as stylex from '@stylexjs/stylex';
+import {useRouterState} from '@tanstack/react-router';
 import {selectedAnnotationRanges} from '../blog/annotationDom';
+import {annotationsEnabled} from '../blog/commentAnnotations';
+import {switchHref} from '../i18n/locale';
+import {useLocale,useMessages} from '../i18n/messages';
+import {interactionMessages} from './interactions.messages';
 import {markerContext,MARKER_QUOTE_MAX,type Marker} from './markers';
 import {hideMarkers,markerAtPoint,MARKER_HIGHLIGHT,showMarkers} from './markerDom';
 import {xShareUrl} from './shareUrl';
@@ -23,10 +28,12 @@ function place(rect:DOMRect){
  const y=rect.top>=60?rect.bottom+8:rect.bottom+60;
  return {x:Math.max(8,Math.min(rect.left,window.innerWidth-168)),y:Math.max(8,Math.min(y,window.innerHeight-52))};
 }
-const failure=(status:number)=>status===422?'本文が変わったため、この範囲には付けられません。':status===409?'この記事のマーカーが上限（200件）に達しています。':status===413||status===400?'選んだ範囲が長すぎます。短く分けてください。':status===403?'編集セッションが切れています。入り直してください。':'マーカーを保存できませんでした。';
 
 /** Likes, the X share link and shared markers for one article. The page works without it: all of this loads after render. */
 export function ArticleInteractions({slug,title,canonical}:{slug:string;title:string;canonical:string}){
+ const locale=useLocale(),m=useMessages(interactionMessages),publicHref=useRouterState({select:s=>s.location.publicHref}),enabled=annotationsEnabled(locale);
+ // Marker offsets are Japanese-paragraph offsets: English pages neither paint nor create them.
+ const failure=(status:number)=>status===422?m.failure422:status===409?m.failure409:status===413||status===400?m.failureTooLong:status===403?m.failure403:m.failureDefault;
  const bar=useRef<HTMLDivElement>(null),desired=useRef<boolean|null>(null),sending=useRef(false);
  const [state,setState]=useState<State>(initial),[floating,setFloating]=useState<Floating|null>(null),[notice,setNotice]=useState('');
  const api=`/api/article/${slug}`,markersRef=useRef<Marker[]>([]);
@@ -54,9 +61,10 @@ export function ArticleInteractions({slug,title,canonical}:{slug:string;title:st
  // Painted as highlights over the rendered paragraphs; the DOM itself is not changed.
  useLayoutEffect(()=>{
   const root=article();if(!root)return;
+  if(!enabled)return;
   showMarkers(root,state.markers);
   return()=>{hideMarkers();};
- },[state.markers]);
+ },[state.markers,enabled]);
 
  async function send(){
   if(sending.current)return;sending.current=true;
@@ -64,11 +72,11 @@ export function ArticleInteractions({slug,title,canonical}:{slug:string;title:st
    while(desired.current!==null){
     const liked=desired.current;desired.current=null;
     const response=await fetch(`${api}/like`,{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({liked})});
-    if(!response.ok)throw new Error(response.status===429?'少し待ってからもう一度お試しください。':'保存できませんでした。');
+    if(!response.ok)throw new Error(response.status===429?m.rateLimited:m.saveFailed);
     const data=await response.json() as {likes:number;liked:boolean};
     if(desired.current===null)setState(s=>({...s,likes:data.likes,liked:data.liked}));
    }
-  }catch(error){desired.current=null;setNotice(error instanceof Error?error.message:'保存できませんでした。');void load();}
+  }catch(error){desired.current=null;setNotice(error instanceof Error?error.message:m.saveFailed);void load();}
   finally{sending.current=false;}
  }
  function toggle(){
@@ -80,7 +88,7 @@ export function ArticleInteractions({slug,title,canonical}:{slug:string;title:st
 
  // Editor only: offer a marker for the current selection, or removal for a clicked marker.
  useEffect(()=>{
-  if(!state.admin)return;
+  if(!state.admin||!enabled)return;
   const root=article();if(!root)return;
   const onSelection=()=>{
    const selection=window.getSelection();if(!selection||selection.isCollapsed){setFloating(f=>f?.kind==='add'?null:f);return;}
@@ -108,7 +116,7 @@ export function ArticleInteractions({slug,title,canonical}:{slug:string;title:st
   };
   document.addEventListener('selectionchange',onSelection);document.addEventListener('click',onClick);document.addEventListener('keydown',onKey);window.addEventListener('scroll',onScroll,{passive:true});
   return()=>{document.removeEventListener('selectionchange',onSelection);document.removeEventListener('click',onClick);document.removeEventListener('keydown',onKey);window.removeEventListener('scroll',onScroll);};
- },[state.admin]);
+ },[state.admin,enabled]);
 
  async function act(){
   const current=floating;if(!current)return;setFloating(null);setNotice('');
@@ -117,12 +125,12 @@ export function ArticleInteractions({slug,title,canonical}:{slug:string;title:st
     const response=await fetch(`${api}/markers/${current.id}`,{method:'DELETE',credentials:'same-origin'});if(!response.ok)throw new Error(failure(response.status));
     setState(s=>({...s,markers:s.markers.filter(m=>m.id!==current.id)}));return;
    }
-   if(current.inputs.some(i=>i.quote.length>MARKER_QUOTE_MAX))throw new Error(`1つの段落で選べるのは${MARKER_QUOTE_MAX}字までです。短く分けてください。`);
+   if(current.inputs.some(i=>i.quote.length>MARKER_QUOTE_MAX))throw new Error(m.quoteTooLong(MARKER_QUOTE_MAX));
    const added:Marker[]=[];
    try{
     for(const input of current.inputs){
      const response=await fetch(`${api}/markers`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
-     if(!response.ok)throw new Error(failure(response.status)+(added.length?`（${current.inputs.length}段落のうち${added.length}段落は保存済みです）`:''));
+     if(!response.ok)throw new Error(failure(response.status)+(added.length?m.partlySaved(current.inputs.length,added.length):''));
      added.push(((await response.json()) as {marker:Marker}).marker);
     }
     window.getSelection()?.removeAllRanges();
@@ -133,18 +141,18 @@ export function ArticleInteractions({slug,title,canonical}:{slug:string;title:st
  async function endSession(){
   setFloating(null);
   try{const response=await fetch('/auth/admin/logout',{method:'POST',credentials:'same-origin'});if(!response.ok)throw new Error();setState(s=>({...s,admin:false,unplaced:0}));}
-  catch{setNotice('編集セッションを終了できませんでした。');}
+  catch{setNotice(m.endSessionFailed);}
  }
  const count=state.likes===null?'—':String(state.likes);
- return <div ref={bar} lang="ja" data-article-interactions {...stylex.props(styles.bar)}>
+ return <div ref={bar} lang={locale} data-article-interactions {...stylex.props(styles.bar)}>
   <style>{`::highlight(${MARKER_HIGHLIGHT}){background-color:rgba(236,200,92,.42);color:inherit;}`}</style>
-  <button type="button" onClick={toggle} disabled={state.status!=='ready'} aria-pressed={state.liked} aria-label={state.likes===null?'いいね（件数は読み込み中）':`いいね ${state.likes}件`} {...stylex.props(styles.button,state.liked&&styles.pressed)}>
-   <span aria-hidden="true">{state.liked?'♥':'♡'}</span><span>いいね</span><span data-like-count {...stylex.props(styles.count)}>{count}</span>
+  <button type="button" onClick={toggle} disabled={state.status!=='ready'} aria-pressed={state.liked} aria-label={state.likes===null?m.likeLoading:m.likeLabel(state.likes)} {...stylex.props(styles.button,state.liked&&styles.pressed)}>
+   <span aria-hidden="true">{state.liked?'♥':'♡'}</span><span>{m.like}</span><span data-like-count {...stylex.props(styles.count)}>{count}</span>
   </button>
-  <a href={xShareUrl(title,canonical)} target="_blank" rel="noopener noreferrer" {...stylex.props(styles.button)}>Xで共有</a>
-  {state.status==='error'&&<button type="button" onClick={()=>void load()} {...stylex.props(styles.button)}>いいねの数を読み込み直す</button>}
-  {state.admin&&<p data-editor-mode {...stylex.props(styles.note)}>編集セッション中：本文を選ぶとマーカーを付けられます。{!highlightsSupported()&&'このブラウザでは共有マーカーを表示できません。'}{state.unplaced>0&&`本文の変更で配置できないマーカーが${state.unplaced}件あります。`} <button type="button" data-editor-end onClick={()=>void endSession()} {...stylex.props(styles.button)}>編集を終了</button></p>}
+  <a href={xShareUrl(title,canonical)} target="_blank" rel="noopener noreferrer" {...stylex.props(styles.button)}>{m.share}</a>
+  {state.status==='error'&&<button type="button" onClick={()=>void load()} {...stylex.props(styles.button)}>{m.reload}</button>}
+  {state.admin&&<p data-editor-mode {...stylex.props(styles.note)}>{enabled?m.editorMode:<>{m.enEditorNote} <a href={switchHref(publicHref,'ja')}>{m.enEditorLink}</a> </>}{enabled&&!highlightsSupported()&&m.noHighlights}{enabled&&state.unplaced>0&&m.unplaced(state.unplaced)} <button type="button" data-editor-end onClick={()=>void endSession()} {...stylex.props(styles.button)}>{m.endEditing}</button></p>}
   {notice&&<p role="status" {...stylex.props(styles.note)}>{notice}</p>}
-  {state.admin&&floating&&<button type="button" data-marker-action={floating.kind} style={{left:floating.x,top:floating.y}} onMouseDown={e=>e.preventDefault()} onClick={()=>void act()} {...stylex.props(styles.floating)}>{floating.kind==='add'?'マーカーを付ける':'マーカーを外す'}</button>}
+  {enabled&&state.admin&&floating&&<button type="button" data-marker-action={floating.kind} style={{left:floating.x,top:floating.y}} onMouseDown={e=>e.preventDefault()} onClick={()=>void act()} {...stylex.props(styles.floating)}>{floating.kind==='add'?m.addMarker:m.removeMarker}</button>}
  </div>;
 }

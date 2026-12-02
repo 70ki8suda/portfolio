@@ -8,6 +8,27 @@ export type CommentAnnotation = {
   segments: AnnotationSegment[]; quote: string;
 };
 const encoder = new TextEncoder();
+/** Stable codes for user-facing failures; the UI maps them to the page locale. `message` stays Japanese for logs and legacy callers. */
+export type CommentErrorCode = 'too_long' | 'range_count' | 'quote_max' | 'revision_mismatch' | 'link_too_long' | 'paragraphs_only' | 'restore' | 'conversation_unavailable' | 'conversation_mismatch';
+const COMMENT_ERROR_JA: Record<CommentErrorCode, string> = {
+  too_long: '引用の情報が長すぎます。短い範囲を選んでください。',
+  range_count: '引用は1〜3段落の範囲で選んでください。',
+  quote_max: '引用は240文字以内で選んでください。',
+  revision_mismatch: '引用の本文版が一致しません。',
+  link_too_long: '引用リンクが長すぎます。',
+  paragraphs_only: '本文の段落だけを選んでください。',
+  restore: '引用を復元できません。本文から選び直してください。',
+  conversation_unavailable: '会話を確認できません。GitHubで確認してください。',
+  conversation_mismatch: '会話の対応を確認できません。',
+};
+export class CommentError extends Error {
+  constructor(readonly code: CommentErrorCode) { super(COMMENT_ERROR_JA[code]); this.name = 'CommentError'; }
+}
+/**
+ * Annotations (quote comments) are stored as offsets into the Japanese paragraphs. The English translation shares the
+ * paragraph anchors but not the text, so annotations are only ever applied to, or created from, the Japanese body.
+ */
+export const annotationsEnabled = (locale: 'ja' | 'en') => locale === 'ja';
 const anchorPattern = /^p-[a-f0-9]{16}(?:-\d+)?(?:-p)*$/;
 export async function annotationHash(text: string): Promise<string> {
   const bytes = await crypto.subtle.digest('SHA-256', encoder.encode(text));
@@ -24,12 +45,12 @@ export function canonicalAnnotation(value: unknown): string {
 }
 export function encodeAnnotation(value: CommentAnnotation): string {
   const bytes = encoder.encode(canonicalAnnotation(value));
-  if (bytes.length > 3072) throw new Error('引用の情報が長すぎます。短い範囲を選んでください。');
+  if (bytes.length > 3072) throw new CommentError('too_long');
   return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 export async function createAnnotation(slug: string, bodyRevision: string, paragraphs: AnnotationParagraph[], ranges: AnnotationRange[]): Promise<CommentAnnotation> {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !/^[a-f0-9]{64}$/.test(bodyRevision)) throw new Error('Invalid article identity');
-  if (!ranges.length || ranges.length > 3) throw new Error('引用は1〜3段落の範囲で選んでください。');
+  if (!ranges.length || ranges.length > 3) throw new CommentError('range_count');
   if (new Set(paragraphs.map(p => p.anchor)).size !== paragraphs.length) throw new Error('Ambiguous paragraph identity');
   let previous = -1;
   const segments: AnnotationSegment[] = [];
@@ -45,7 +66,7 @@ export async function createAnnotation(slug: string, bodyRevision: string, parag
     previous = index;
   }
   const quote = segments.map(s => s.exact).join('\n\n');
-  if (!quote.trim() || Array.from(quote).length > 240) throw new Error('引用は240文字以内で選んでください。');
+  if (!quote.trim() || Array.from(quote).length > 240) throw new CommentError('quote_max');
   const value: CommentAnnotation = { version: 1, renderVersion: 1, slug, bodyRevision, segments, quote };
   encodeAnnotation(value);
   return value;

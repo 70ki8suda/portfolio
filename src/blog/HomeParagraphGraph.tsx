@@ -4,10 +4,14 @@ import * as stylex from '@stylexjs/stylex';
 import type { GraphSearch } from './ParagraphGraph';
 import { graph } from '../styles/graph.stylex';
 import { shared } from '../styles/shared.stylex';
+import { useLocale, useMessages } from '../i18n/messages';
+import { graphMessages } from './graph.messages';
 const ParagraphGraph = lazy(() => import('./ParagraphGraph'));
 
 /** A bounded, opt-in interaction surface: the page keeps scrolling until the reader enters the map. */
 export function HomeParagraphGraph() {
+  const m = useMessages(graphMessages);
+  const locale = useLocale();
   const host = useRef<HTMLDivElement>(null);
   const activateButton = useRef<HTMLButtonElement>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -52,16 +56,16 @@ export function HomeParagraphGraph() {
     observer.observe(element, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [active]);
-  return <section id="home-graph-section" aria-labelledby="home-graph-heading" lang="ja" {...stylex.props(graph.homeSection)}>
-    <h2 id="home-graph-heading" {...stylex.props(shared.homeTitle, graph.homeHead)}>声字実相{' '}<span lang="en" {...stylex.props(shared.homeTitleSub)}>— KNo(w)des</span></h2>
+  return <section id="home-graph-section" aria-labelledby="home-graph-heading" lang={locale} {...stylex.props(graph.homeSection)}>
+    <h2 id="home-graph-heading" lang="ja" {...stylex.props(shared.homeTitle, graph.homeHead)}>声字実相{' '}<span lang="en" {...stylex.props(shared.homeTitleSub)}>— KNo(w)des</span></h2>
     <div ref={host} data-testid="home-graph" {...stylex.props(graph.homeMap)}>
-      <div ref={surface} tabIndex={-1} inert={!active} style={{ height: '100%' }}>{visible && <Suspense fallback={<p role="status" {...stylex.props(graph.status)}>graph viewを読み込んでいます…</p>}>
+      <div ref={surface} tabIndex={-1} inert={!active} style={{ height: '100%' }}>{visible && <Suspense fallback={<p role="status" {...stylex.props(graph.status)}>{m.homeLoading}</p>}>
         <ParagraphGraph embedded search={search} onChange={setSearch} />
       </Suspense>}</div>
       {!active ? <div {...stylex.props(graph.activation)}>
-        <button ref={activateButton} type="button" {...stylex.props(graph.glass, graph.control)} onClick={() => setActive(true)}>graph viewを操作</button>
-      </div> : <button data-label-obstacle="" type="button" {...stylex.props(graph.glass, graph.control, graph.leaveEmbedded)} onClick={() => { setActive(false); requestAnimationFrame(() => activateButton.current?.focus({ preventScroll: true })); }}>ページ操作へ</button>}
+        <button ref={activateButton} type="button" {...stylex.props(graph.glass, graph.control)} onClick={() => setActive(true)}>{m.homeEnter}</button>
+      </div> : <button data-label-obstacle="" type="button" {...stylex.props(graph.glass, graph.control, graph.leaveEmbedded)} onClick={() => { setActive(false); requestAnimationFrame(() => activateButton.current?.focus({ preventScroll: true })); }}>{m.homeLeave}</button>}
     </div>
-    <Link to="/knowdes" data-testid="home-blog-link" {...stylex.props(graph.homeBlogLink)}><span>KNo(w)desの記事一覧へ</span><span aria-hidden="true" {...stylex.props(graph.homeBlogArrow)}>→</span></Link>
+    <Link to="/knowdes" data-testid="home-blog-link" {...stylex.props(graph.homeBlogLink)}><span>{m.homeBlogLink}</span><span aria-hidden="true" {...stylex.props(graph.homeBlogArrow)}>→</span></Link>
   </section>;
 }

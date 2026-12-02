@@ -1,3 +1,4 @@
+import {cookieLocale} from '../i18n/redirect.server';
 import {randomToken,sha256} from '../music/security.server';
 import {checkMarker,parseMarkerInput} from './markers';
 import {issueSession,readSession,SESSION_MS} from './session.server';
@@ -27,13 +28,16 @@ function cookie(request:Request,name:string){
 const editorCookie=(value:string,age:number)=>`${EDITOR}=${value}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`;
 // Lax, because GitHub returns the browser with a top-level navigation from another site.
 const pendingCookie=(value:string,age:number)=>`${PENDING}=${value}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Lax`;
-const refused=(extra:string[]=[])=>{
+const refused=(request:Request,extra:string[]=[])=>{
  const headers=new Headers({...base,'Referrer-Policy':'no-referrer','Content-Type':'text/plain; charset=utf-8'});for(const c of extra)headers.append('Set-Cookie',c);
- return new Response('管理者としてログインできませんでした。',{status:403,headers});
+ const text=cookieLocale(request.headers.get('Cookie'))==='en'?'Could not sign in as administrator.':'管理者としてログインできませんでした。';
+ return new Response(text,{status:403,headers});
 };
 const b64url=(bytes:ArrayBuffer)=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
 const same=(a:string,b:string)=>{let diff=a.length^b.length;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i%Math.max(1,b.length));return diff===0;};
-const safeNext=(next:string|null)=>next==='/'||(next!==null&&/^\/knowdes(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(next))?next:'/knowdes';
+// Same-site paths only; an English page may send the visitor back to its `/en` twin.
+const NEXT=/^(?:\/en)?\/knowdes(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
+const safeNext=(next:string|null)=>next==='/'||next==='/en'||(next!==null&&NEXT.test(next))?next:'/knowdes';
 async function body(request:Request):Promise<{value:unknown}|Response>{
  if(!(request.headers.get('Content-Type')??'').toLowerCase().startsWith('application/json'))return fail(415,'json_required');
  const text=await request.text();
@@ -88,25 +92,25 @@ async function route(request:Request,env:InteractionsEnv,deps:InteractionDeps):P
   const clear=[pendingCookie('',0)];
   const pending=/^(\d{1,16})\.([\w-]{43})\.([\w-]{86})\.([\w-]{1,200})$/.exec(cookie(request,PENDING)??'');
   const code=url.searchParams.get('code'),state=url.searchParams.get('state');
-  if(deps.localAdmin||!pending||Number(pending[1])<=now||Number(pending[1])>now+LOGIN_MS||!state||!same(state,pending[2])||url.searchParams.has('error')||!code||code.length>200)return refused(clear);
+  if(deps.localAdmin||!pending||Number(pending[1])<=now||Number(pending[1])>now+LOGIN_MS||!state||!same(state,pending[2])||url.searchParams.has('error')||!code||code.length>200)return refused(request,clear);
   let next:string;
-  try{next=safeNext(new TextDecoder().decode(Uint8Array.from(atob(pending[4].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));}catch{return refused(clear);}
-  if(pending[4]!==b64url(new TextEncoder().encode(next).buffer as ArrayBuffer))return refused(clear);
+  try{next=safeNext(new TextDecoder().decode(Uint8Array.from(atob(pending[4].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));}catch{return refused(request,clear);}
+  if(pending[4]!==b64url(new TextEncoder().encode(next).buffer as ArrayBuffer))return refused(request,clear);
   // GitHub gets a few seconds; a slow or failing GitHub means no login, never a hanging request.
   const raw=deps.fetch??fetch,call=(input:string,init:RequestInit)=>raw(input,{...init,signal:AbortSignal.timeout(8000)});
   try{
    const exchanged=await call('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded','User-Agent':'knowdes-admin-login'},
     body:new URLSearchParams({client_id:client!,client_secret:secret!,code,redirect_uri:callback,code_verifier:pending[3]}).toString()});
-   if(!exchanged.ok)return refused(clear);
+   if(!exchanged.ok)return refused(request,clear);
    const granted=await exchanged.json() as {access_token?:unknown;token_type?:unknown};
-   if(typeof granted.access_token!=='string'||!granted.access_token||typeof granted.token_type!=='string'||granted.token_type.toLowerCase()!=='bearer')return refused(clear);
+   if(typeof granted.access_token!=='string'||!granted.access_token||typeof granted.token_type!=='string'||granted.token_type.toLowerCase()!=='bearer')return refused(request,clear);
    const token=granted.access_token;
    const who=await call('https://api.github.com/user',{headers:{Accept:'application/vnd.github+json',Authorization:`Bearer ${token}`,'X-GitHub-Api-Version':'2022-11-28','User-Agent':'knowdes-admin-login'}});
    const user=who.ok?await who.json() as {id?:unknown;type?:unknown}:null;
    // The token has served its purpose: revoke it. It is never stored, logged or sent to the browser.
    try{await call(`https://api.github.com/applications/${encodeURIComponent(client!)}/token`,{method:'DELETE',headers:{Accept:'application/vnd.github+json',Authorization:`Basic ${btoa(`${client}:${secret}`)}`,'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'knowdes-admin-login'},body:JSON.stringify({access_token:token})});}catch{/* best effort */}
-   if(!user||typeof user.id!=='number'||user.id!==adminId||user.type!=='User')return refused(clear);
-  }catch{return refused(clear);}
+   if(!user||typeof user.id!=='number'||user.id!==adminId||user.type!=='User')return refused(request,clear);
+  }catch{return refused(request,clear);}
   const headers=new Headers({...base,'Referrer-Policy':'no-referrer',Location:next});
   headers.append('Set-Cookie',editorCookie(await issueSession(key,subject,now),SESSION_MS/1000));headers.append('Set-Cookie',clear[0]);
   return new Response(null,{status:303,headers});

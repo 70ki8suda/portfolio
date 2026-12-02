@@ -45,3 +45,15 @@ export function switchHref(publicHref: string, target: Locale): string {
   params.append('lang', target);
   return `${localizePath(path, target)}?${params.toString()}${hash}`;
 }
+
+const SITE = /^https:\/\/70ki8suda\.com(?=\/|$)/;
+/**
+ * Moves a link that points into this site to `locale`; anything else (other sites, `//host`, `#hash`, mailto) is
+ * returned unchanged. Same-origin absolute links stay absolute.
+ */
+export function localizeSiteHref(href: string, locale: Locale): string {
+  if (locale === 'ja') return href;
+  if (SITE.test(href)) return 'https://70ki8suda.com' + localizePath(href.replace(SITE, '') || '/', locale);
+  if (!href.startsWith('/') || href.startsWith('//')) return href;
+  return localizePath(href, locale);
+}

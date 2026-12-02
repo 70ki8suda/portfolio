@@ -1,10 +1,14 @@
-import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import * as stylex from '@stylexjs/stylex';
 import {watchGraph} from './graphRefresh';
 import {articleClaimAnchors,selectArticleClaimEntrances,type ArticleClaimAnchor,type ArticleClaimMapping} from './articleGraph';
 import {ClaimDetails} from './ClaimDetails';
 import {graph} from '../styles/graph.stylex';
+import {useLocale,useMessages} from '../i18n/messages';
+import {graphMessages} from './graph.messages';
+import {applyGraphOverlay,makeGraphLang,useGraphOverlay} from './graphOverlay';
+import {LangText,claimLabel} from './graphDisplay';
 import {color,type} from '../styles/tokens.stylex';
 
 const styles=stylex.create({
@@ -20,6 +24,7 @@ type Positioned=ArticleClaimAnchor&{top:number};
 /** Controls live outside the source/CommentProvider DOM, so quotes keep their exact text. */
 export function ArticleGraphRelated({slug,sourceHash,enabled,children}:{slug:string;sourceHash?:string;enabled:boolean;children:ReactNode}) {
  const root=useRef<HTMLDivElement>(null),source=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null),origin=useRef<HTMLButtonElement|null>(null);
+ const m=useMessages(graphMessages),locale=useLocale(),overlay=useGraphOverlay();
  const [mounted,setMounted]=useState(false);
  useEffect(()=>setMounted(true),[]);
  const [mapping,setMapping]=useState<ArticleClaimMapping|null>(null),[failed,setFailed]=useState(false),[positions,setPositions]=useState<Positioned[]>([]);
@@ -31,6 +36,9 @@ export function ArticleGraphRelated({slug,sourceHash,enabled,children}:{slug:str
   return ()=>watcher.stop();
  },[slug,sourceHash,enabled]);
  const ready=!failed&&mapping?.state==='ready';
+ // The map is always read in Japanese; the English overlay is applied for display only (still loading = Japanese, marked as such).
+ const overlaid=useMemo(()=>mapping&&'data' in mapping?applyGraphOverlay(mapping.data,overlay):undefined,[mapping,overlay]);
+ const lang=useMemo(()=>makeGraphLang(locale,overlaid?.translated),[locale,overlaid]);
  useLayoutEffect(()=>{
   if(!ready||!source.current||!root.current){setPositions([]);return;}
   const spaced=new Set<HTMLElement>(),mobile=window.matchMedia('(max-width: 680px)');
@@ -60,15 +68,15 @@ export function ArticleGraphRelated({slug,sourceHash,enabled,children}:{slug:str
  const open=(item:Positioned,button:HTMLButtonElement)=>{origin.current=button;setSelection({ids:item.ids,id:item.ids[0]});};
  return <div ref={root} {...stylex.props(styles.root)} data-article-related-state={!enabled?'disabled':failed?'unavailable':mapping?.state??'loading'}>
   <div ref={source} {...stylex.props(enabled&&styles.source)}>{children}</div>
-  {positions.map(item=><button key={item.anchor} data-related-anchor={item.anchor} data-related-claim-count={item.ids.length} type="button" aria-haspopup="dialog" aria-label={`${item.scope==='section'?'この節の根拠':'この箇所'}に関連する別記事を読む（関連先${item.targetIds.length}箇所）`} title={`関連先${item.targetIds.length}箇所`} {...stylex.props(styles.entrance)} style={{top:item.top}} onClick={event=>open(item,event.currentTarget)}>
+  {positions.map(item=><button key={item.anchor} data-related-anchor={item.anchor} data-related-claim-count={item.ids.length} type="button" aria-haspopup="dialog" aria-label={m.relatedReadMore(item.scope==='section'?'section':'point',item.targetIds.length)} title={m.relatedTargets(item.targetIds.length)} {...stylex.props(styles.entrance)} style={{top:item.top}} onClick={event=>open(item,event.currentTarget)}>
    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="14" cy="14" r="11"/><text x="14" y="14" textAnchor="middle" dominantBaseline="central" stroke="none" fill="currentColor" fontFamily="system-ui, sans-serif" fontSize={item.targetIds.length>=100?10:12} fontWeight="600">{item.targetIds.length}</text></svg>
   </button>)}
-  {enabled&&(!mapping||failed||mapping.state!=='ready')&&<p role="status" {...stylex.props(styles.status)}>{failed?'関連箇所を読み込めませんでした。接続が戻ると再確認します。':!mapping?'関連箇所を読み込み中…':mapping.state==='mismatch'?'本文と関連データの版が一致しないため、関連箇所を表示していません。':'関連データを確認できないため、関連箇所を表示していません。'}</p>}
-  {mounted&&createPortal(<dialog ref={dialog} aria-label="関連する別記事の主張" lang="ja" {...stylex.props(styles.dialog)} onKeyDown={event=>{if(event.key==='Escape')event.stopPropagation();}} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target instanceof Element&&event.target.closest('a'))close();}}>
-   <div {...stylex.props(styles.head)}><h2 ref={heading} tabIndex={-1} {...stylex.props(graph.groupHeading)}>関連する別記事の主張</h2><button type="button" aria-label="関連する主張を閉じる" {...stylex.props(styles.close)} onClick={close}>×</button></div>
-   {selection&&ready&&<>
-    {selection.ids.length>1&&<nav aria-label="この箇所を根拠にする主張"><ul {...stylex.props(graph.rows)}>{selection.ids.map(id=><li key={id}><button type="button" aria-pressed={selection.id===id} {...stylex.props(graph.rowButton)} onClick={()=>choose(id)}>{mapping.data.claims!.summaries[id].label??mapping.data.nodes.find(n=>n.id===id)!.text}</button></li>)}</ul></nav>}
-    <ClaimDetails key={selection.id} data={mapping.data} id={selection.id} onSelect={choose}/>
+  {enabled&&(!mapping||failed||mapping.state!=='ready')&&<p role="status" lang={locale} {...stylex.props(styles.status)}>{failed?m.relatedFailed:!mapping?m.relatedLoading:mapping.state==='mismatch'?m.relatedMismatch:m.relatedUnavailable}</p>}
+  {mounted&&createPortal(<dialog ref={dialog} aria-label={m.relatedDialog} lang={locale} {...stylex.props(styles.dialog)} onKeyDown={event=>{if(event.key==='Escape')event.stopPropagation();}} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target instanceof Element&&event.target.closest('a'))close();}}>
+   <div {...stylex.props(styles.head)}><h2 ref={heading} tabIndex={-1} {...stylex.props(graph.groupHeading)}>{m.relatedDialog}</h2><button type="button" aria-label={m.relatedClose} {...stylex.props(styles.close)} onClick={close}>×</button></div>
+   {selection&&ready&&overlaid&&<>
+    {selection.ids.length>1&&<nav aria-label={m.relatedPicker}><ul {...stylex.props(graph.rows)}>{selection.ids.map(id=><li key={id}><button type="button" aria-pressed={selection.id===id} {...stylex.props(graph.rowButton)} onClick={()=>choose(id)}><LangText lang={overlaid.translated.nodes.has(id)||!overlaid.data.claims!.summaries[id].label?lang.node(id):lang.fixed}>{claimLabel(overlaid.data,overlaid.data.nodes.find(n=>n.id===id)!,overlaid.translated.nodes.has(id))}</LangText></button></li>)}</ul></nav>}
+    <ClaimDetails key={selection.id} data={overlaid.data} id={selection.id} lang={lang} onSelect={choose}/>
    </>}
   </dialog>,document.body)}
  </div>;

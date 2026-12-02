@@ -31,3 +31,22 @@ it('forwards only a known granularity, artists otherwise, and shows the owner sy
  const admin=await (await handleMusic(new Request(origin+'/admin/music'),configured,async()=>'owner'))!.text();
  expect(admin).toContain('取得 2 回（1回ごとの件数 50・7）');expect(admin).toContain('別々の曲 9 曲');expect(admin).toContain('さらに古いページ: なし');expect(admin).toContain('アーティスト写真: 問い合わせ 5 件、画像あり 3 件、これから問い合わせる分 2 件（今回は途中で失敗）');expect(admin).not.toContain('合成の題名');
 });
+it('serves the privacy page in Japanese at /music-privacy and in English at /en/music-privacy, each with hreflang and its own canonical',async()=>{
+ const ja=await handleMusic(new Request(origin+'/music-privacy'),{});const jaHtml=await ja!.text();
+ expect(ja!.status).toBe(200);expect(jaHtml).toContain('<html lang="ja">');expect(jaHtml).toContain('<title>音楽データについて</title>');expect(jaHtml).toContain('href="/knowdes?media=music"');
+ expect(jaHtml).toContain('<link rel="canonical" href="https://70ki8suda.com/music-privacy">');
+ const en=await handleMusic(new Request(origin+'/en/music-privacy'),{});const enHtml=await en!.text();
+ expect(en!.status).toBe(200);expect(en!.headers.get('content-type')).toContain('text/html');expect(enHtml).toContain('<html lang="en">');expect(enHtml).toContain('<title>About the music data</title>');expect(enHtml).toContain('href="/en/knowdes?media=music"');expect(enHtml).not.toContain('音楽データについて');
+ expect(enHtml).toContain('<link rel="canonical" href="https://70ki8suda.com/en/music-privacy">');
+ for(const html of [jaHtml,enHtml])for(const tag of ['<link rel="alternate" hreflang="ja" href="https://70ki8suda.com/music-privacy">','<link rel="alternate" hreflang="en" href="https://70ki8suda.com/en/music-privacy">','<link rel="alternate" hreflang="x-default" href="https://70ki8suda.com/music-privacy">'])expect(html).toContain(tag);
+ expect((await handleMusic(new Request(origin+'/en/music-privacy',{method:'POST'}),{}))!.status).toBe(405);
+});
+it('renders the owner admin page in English only when the lang cookie says so',async()=>{
+ const store={idFromName:()=>({}),get:()=>({fetch:async(r:Request)=>Response.json(new URL(r.url).pathname==='/stats'?{stats:{requests:2,items:[50,7],plays:57,distinct:9,fresh:3,library:9,day:4,week:20,olderCursor:false,photos:{asked:5,found:3,waiting:2,failed:true}}}:{version:1,status:'disconnected'})})};
+ const configured={...env,MUSIC_STORE:store} as unknown as MusicEnv;
+ const fetchAdmin=async(cookie?:string)=>{const r=await handleMusic(new Request(origin+'/admin/music',{headers:cookie?{Cookie:cookie}:{}}),configured,async()=>'owner');return {r:r!,html:await r!.text()};};
+ const ja=await fetchAdmin();expect(ja.r.status).toBe(200);expect(ja.html).toContain('<html lang="ja">');expect(ja.html).toContain('音楽の接続管理');expect(ja.html).toContain('href="/knowdes?media=music"');
+ for(const cookie of ['lang=ja','lang=fr','other=1'])expect((await fetchAdmin(cookie)).html).toContain('音楽の接続管理');
+ const en=await fetchAdmin('foo=1; lang=en');expect(en.r.status).toBe(200);expect(en.html).toContain('<html lang="en">');expect(en.html).toContain('Music connection');expect(en.html).toContain('href="/en/knowdes?media=music"');expect(en.html).toContain('href="/en/music-privacy"');expect(en.html).toContain('Last sync: 2 requests to Spotify (items per request 50 · 7)');expect(en.html).toContain('(failed partway this time)');expect(en.html).not.toContain('接続');
+ expect(en.r.headers.get('cache-control')).toBe('no-store');
+});

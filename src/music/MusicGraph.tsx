@@ -5,19 +5,19 @@ import {graph} from '../styles/graph.stylex';
 import {shared} from '../styles/shared.stylex';
 import type {MusicGraph as Data,MusicNode,MusicResponse,MusicView} from './model';
 import {musicViews,readMusic} from './model';
+import {localizePath} from '../i18n/locale';
+import {useLocale,useMessages} from '../i18n/messages';
+import {musicMessages} from './music.messages';
 import './music.css';
 const Scene=lazy(()=>import('../blog/ParagraphGraphScene'));
-const messages={loading:'音楽を読み込んでいます…',unconfigured:'音楽はまだ接続されていません。',disconnected:'音楽の接続は解除されています。',syncing:'音楽を更新しています…',reauthorize:'Spotifyへの再接続を待っています。',rate_limited:'Spotifyの利用制限により、更新を待っています。',unavailable:'音楽を読み込めませんでした。'};
 const preview=import.meta.env.DEV&&process.env.MUSIC_GRAPH_PREVIEW==='1';
 const tone={track:'#247e7a',album:'#b17b3b',artist:'#87619a'};
-const kindLabel={track:'曲',album:'アルバム',artist:'アーティスト'};
 /** The artist's own Spotify image, whole, linking to the artist. Without one, or when it fails to load, the popup shows nothing in its place. */
 function ArtistPhoto({node}:{node:MusicNode}){
- const [failed,setFailed]=useState(false);
+ const [failed,setFailed]=useState(false),t=useMessages(musicMessages);
  if(!node.image||failed)return null;
- return <a className="music-photo" href={node.url} aria-label={`Spotifyで${node.name}を見る`}><img src={node.image} alt={`${node.name}のアーティスト画像`} decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/></a>;
+ return <a className="music-photo" href={node.url} aria-label={t.artistLink(node.name)}><img src={node.image} alt={t.artistImage(node.name)} decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/></a>;
 }
-const lineNote={artist:'線は、同じ曲かアルバムに一緒にクレジットされたアーティスト同士です。線のないアーティストもいます。',album:'線は、アルバムと、そのクレジットにあるアーティストです。',track:'線は、曲の収録アルバムと、クレジットにあるアーティストです。'};
 const GOLDEN=Math.PI*(3-Math.sqrt(5));
 /** Artists only: co-credited groups sit together as rings, everyone else stands alone. Nothing is pulled together without a credit. */
 export function layoutArtists(data:Data){
@@ -49,6 +49,7 @@ export function layoutMusic(data:Data){
  return p;
 }
 export default function MusicGraph({home=false}:{home?:boolean}){
+ const t=useMessages(musicMessages),locale=useLocale(),privacy=localizePath('/music-privacy',locale);
  const [data,setData]=useState<MusicResponse|{status:'loading'}>({status:'loading'}),[view,setView]=useState<MusicView>('artist'),[active,setActive]=useState(false);
  useEffect(()=>{
   let disposed=false,sequence=0,controller:AbortController|undefined;
@@ -57,24 +58,26 @@ export default function MusicGraph({home=false}:{home?:boolean}){
   const visible=()=>{if(document.visibilityState==='visible')void load();};document.addEventListener('visibilitychange',visible);
   return()=>{disposed=true;sequence++;controller?.abort();clearInterval(timer);document.removeEventListener('visibilitychange',visible);};
  },[view]);
- return <section className={home?'music-section music-home':'music-section'} lang="ja" aria-labelledby="music-heading">
-  {home?<div className="music-head"><h2 id="music-heading" lang="ja" {...stylex.props(shared.homeTitle)}>衆妙音{' '}<span lang="en" {...stylex.props(shared.homeTitleSub)}>— Recently Listening To</span></h2>{data.status==='ready'&&<ViewSwitch view={view} onView={setView}/>}{preview&&<p className="music-preview">合成データのローカルプレビュー</p>}</div>
-  :<div className="music-intro"><h2 id="music-heading">最近の音楽</h2><p>接続してから聴いた直近180日以内の音楽を、アーティスト・アルバム・曲の粒度で見られます。線はSpotifyに記載された収録とクレジットの関係だけで、曲調や聴き方の近さは表しません。</p>{preview&&<p className="music-preview">合成データのローカルプレビュー</p>}</div>}
-  {data.status==='ready'?<>{!home&&<ViewSwitch view={view} onView={setView}/>}{data.view===view&&<Shown data={data} view={view} brief={home}/>}<MusicCanvas key={JSON.stringify(data.graph)} data={data.graph} view={data.view??'track'} active={active} setActive={setActive} home={home}/></>:<p role="status" className="music-status">{data.status==='empty'?'聴いた音楽の記録はまだありません。':messages[data.status]}</p>}
-  {!home&&<footer className="music-footer"><a href="https://open.spotify.com/" aria-label="Spotify"><img src="/spotify-logo.svg" width="90" alt="Spotify"/></a><a href="/music-privacy">音楽データについて</a></footer>}
+ return <section className={home?'music-section music-home':'music-section'} lang={locale} aria-labelledby="music-heading">
+  {home?<div className="music-head"><h2 id="music-heading" {...stylex.props(shared.homeTitle)}><span lang="ja">{t.homeHeadingArt}</span>{' '}<span lang="en" {...stylex.props(shared.homeTitleSub)}>{t.homeHeadingSub}</span></h2>{data.status==='ready'&&<ViewSwitch view={view} onView={setView}/>}{preview&&<p className="music-preview">{t.preview}</p>}</div>
+  :<div className="music-intro"><h2 id="music-heading">{t.pageTitle}</h2><p>{t.pageIntro}</p>{preview&&<p className="music-preview">{t.preview}</p>}</div>}
+  {data.status==='ready'?<>{!home&&<ViewSwitch view={view} onView={setView}/>}{data.view===view&&<Shown data={data} view={view} brief={home}/>}<MusicCanvas key={JSON.stringify(data.graph)} data={data.graph} view={data.view??'track'} active={active} setActive={setActive} home={home}/></>:<p role="status" className="music-status">{t.status[data.status]}</p>}
+  {!home&&<footer className="music-footer"><a href="https://open.spotify.com/" aria-label={t.spotify}><img src="/spotify-logo.svg" width="90" alt={t.spotify}/></a><a href={privacy}>{t.privacyLink}</a></footer>}
  </section>;
 }
 function ViewSwitch({view,onView}:{view:MusicView;onView:(v:MusicView)=>void}){
- return <div className="music-views"><div role="group" aria-label="表示する粒度" {...stylex.props(graph.glass,graph.levels)}>{musicViews.map(v=><button key={v} type="button" aria-pressed={view===v} {...stylex.props(graph.levelButton,view===v&&graph.levelCurrent)} onClick={()=>onView(v)}>{kindLabel[v]}</button>)}</div></div>;
+ const t=useMessages(musicMessages);
+ return <div className="music-views"><div role="group" aria-label={t.granularity} {...stylex.props(graph.glass,graph.levels)}>{musicViews.map(v=><button key={v} type="button" aria-pressed={view===v} {...stylex.props(graph.levelButton,view===v&&graph.levelCurrent)} onClick={()=>onView(v)}>{t.kind[v]}</button>)}</div></div>;
 }
 /** Says how many the window holds and how many are drawn, so a bounded view is never a silent cut. */
 function Shown({data,view,brief}:{data:Extract<MusicResponse,{status:'ready'}>;view:MusicView;brief:boolean}){
- const shown=data.graph.nodes.filter(n=>n.kind===view).length,total=data.total??shown;
+ const t=useMessages(musicMessages),shown=data.graph.nodes.filter(n=>n.kind===view).length,total=data.total??shown;
  // The home section stays bare: it speaks up only when the bound actually cut something.
- if(brief)return shown<total?<p className="music-note" data-testid="music-count" data-total={total} data-shown={shown}>{kindLabel[view]} {total}件のうち、新しく聴いた{shown}件を表示。</p>:null;
- return <p className="music-note" data-testid="music-count" data-total={total} data-shown={shown}>{kindLabel[view]} {total}件{shown<total&&`のうち、新しく聴いた${shown}件を表示`}。{lineNote[view]}</p>;
+ if(brief)return shown<total?<p className="music-note" data-testid="music-count" data-total={total} data-shown={shown}>{t.countBrief(t.kind[view],total,shown)}</p>:null;
+ return <p className="music-note" data-testid="music-count" data-total={total} data-shown={shown}>{t.countFull(t.kindPlural[view],total,shown)}{t.lineNote[view]}</p>;
 }
 function MusicCanvas({data,view:kind,active,setActive,home}:{data:Data;view:MusicView;active:boolean;setActive:(v:boolean)=>void;home:boolean}){
+ const t=useMessages(musicMessages),privacy=localizePath('/music-privacy',useLocale());
  const scene=useRef<SceneHandle|null>(null),labels=useRef<HTMLDivElement|null>(null),frame=useRef<HTMLDivElement|null>(null),lastButton=useRef<HTMLElement|null>(null),close=useRef<HTMLButtonElement|null>(null);
  const [ready,setReady]=useState(false),[view,setView]=useState<SceneView>(),[selected,setSelected]=useState<MusicNode>(),[list,setList]=useState(false);
  const drag=useRef<{id:number;x:number;y:number;startX:number;startY:number;moved:boolean}|undefined>(undefined),suppressClick=useRef(false);
@@ -99,21 +102,21 @@ function MusicCanvas({data,view:kind,active,setActive,home}:{data:Data;view:Musi
  const paper=home?'#faf8f3':'#efede6';
  const nodes=data.nodes.map(n=>({id:n.id,data:{kind:'node' as const,ref:n.id,radius:Math.min(7/Math.max(fit,.01),30),fill:n.kind==='album'?paper:tone[n.kind],stroke:tone[n.kind],opacity:1,ring:n.id===selected?.id?'#263732':undefined}}));
  const edges=data.edges.map(e=>({...e,id:e.source+'>'+e.target,fill:'#b8b6ab',size:Math.min(1/Math.max(fit,.01),5),data:{kind:'link' as const,ref:''}}));
- return <>{!home&&<div className="music-tools"><button type="button" {...stylex.props(graph.glass,graph.control)} onClick={()=>setList(v=>!v)} aria-expanded={list}>{kindLabel[kind]}から選ぶ</button></div>}
- {list&&<div className="music-list" aria-label={kindLabel[kind]+'の一覧'}>{data.nodes.filter(n=>n.kind===kind).map(n=><button key={n.id} onClick={e=>select(n.id,e.currentTarget)}>{n.name}</button>)}</div>}
+ return <>{!home&&<div className="music-tools"><button type="button" {...stylex.props(graph.glass,graph.control)} onClick={()=>setList(v=>!v)} aria-expanded={list}>{t.pick(t.kindPlural[kind])}</button></div>}
+ {list&&<div className="music-list" aria-label={t.listLabel(t.kindPlural[kind])}>{data.nodes.filter(n=>n.kind===kind).map(n=><button key={n.id} onClick={e=>select(n.id,e.currentTarget)}>{n.name}</button>)}</div>}
  <div ref={frame} className="music-canvas" data-testid="music-graph" data-ready={ready} data-zoom={view?.zoom} data-x={view?.x} data-y={view?.y} onPointerDownCapture={e=>{if(!e.isPrimary)cancelDrag();}} onKeyDown={e=>{if(e.key==='Escape'&&active&&!selected){e.preventDefault();leave();}}} style={{touchAction:active?'none':'pan-y'}}>
-  <div className="music-scene" style={{pointerEvents:active?'auto':'none'}}><Suspense fallback={<p role="status">グラフを準備しています…</p>}><Scene ref={scene} gestureSurface={frame} gesturesEnabled={active} nodes={nodes} edges={edges} positions={id=>positions.get(id)} rings={[]} background={paper} accent="#247e7a" minZoom={Math.max(fit*.5,.005)} maxZoom={Math.max(fit*12,2)} labels={labels} onReady={()=>setReady(true)} onView={onView} onNode={n=>select(n.ref)} onEdge={()=>{}} onBackground={()=>{if(selected)dismiss();}} onHover={()=>{}} onDragged={()=>{}}/></Suspense></div>
-  <div ref={labels} className="music-labels" inert={!active}>{data.nodes.map(n=>{const p=positions.get(n.id)!;return <div key={n.id} className="music-anchor" data-wx={p.x} data-wy={p.y}><button data-kind="paragraph-tag" data-priority={selected?.id===n.id?'3':'1'} className="music-label" onPointerDown={down} onPointerMove={move} onPointerUp={()=>{drag.current=undefined;}} onPointerCancel={cancelDrag} style={{color:tone[n.kind]}} title={`${kindLabel[n.kind]}: ${n.name}`} aria-label={`${kindLabel[n.kind]}: ${n.name}`} onClick={e=>{if(e.detail!==0&&suppressClick.current){e.preventDefault();return;}select(n.id,e.currentTarget);}}>{n.name}</button></div>;})}</div>
+  <div className="music-scene" style={{pointerEvents:active?'auto':'none'}}><Suspense fallback={<p role="status">{t.preparingGraph}</p>}><Scene ref={scene} gestureSurface={frame} gesturesEnabled={active} nodes={nodes} edges={edges} positions={id=>positions.get(id)} rings={[]} background={paper} accent="#247e7a" minZoom={Math.max(fit*.5,.005)} maxZoom={Math.max(fit*12,2)} labels={labels} onReady={()=>setReady(true)} onView={onView} onNode={n=>select(n.ref)} onEdge={()=>{}} onBackground={()=>{if(selected)dismiss();}} onHover={()=>{}} onDragged={()=>{}}/></Suspense></div>
+  <div ref={labels} className="music-labels" inert={!active}>{data.nodes.map(n=>{const p=positions.get(n.id)!;return <div key={n.id} className="music-anchor" data-wx={p.x} data-wy={p.y}><button data-kind="paragraph-tag" data-priority={selected?.id===n.id?'3':'1'} className="music-label" onPointerDown={down} onPointerMove={move} onPointerUp={()=>{drag.current=undefined;}} onPointerCancel={cancelDrag} style={{color:tone[n.kind]}} title={t.nodeLabel(t.kind[n.kind],n.name)} aria-label={t.nodeLabel(t.kind[n.kind],n.name)} onClick={e=>{if(e.detail!==0&&suppressClick.current){e.preventDefault();return;}select(n.id,e.currentTarget);}}>{n.name}</button></div>;})}</div>
   <div data-label-obstacle="" inert={!active} {...stylex.props(graph.corner,graph.bottomLeft)}>
-   <button type="button" aria-label="音楽グラフを縮小" {...stylex.props(graph.glass,graph.control)} onClick={()=>scene.current?.zoomBy(1/1.5,true)}>−</button>
-   <button type="button" aria-label="音楽グラフを拡大" {...stylex.props(graph.glass,graph.control)} onClick={()=>scene.current?.zoomBy(1.5,true)}>＋</button>
-   <button type="button" {...stylex.props(graph.glass,graph.control)} onClick={()=>scene.current?.moveTo(box.x,box.y,fit,true)}>全体</button>
+   <button type="button" aria-label={t.zoomOut} {...stylex.props(graph.glass,graph.control)} onClick={()=>scene.current?.zoomBy(1/1.5,true)}>−</button>
+   <button type="button" aria-label={t.zoomIn} {...stylex.props(graph.glass,graph.control)} onClick={()=>scene.current?.zoomBy(1.5,true)}>＋</button>
+   <button type="button" {...stylex.props(graph.glass,graph.control)} onClick={()=>scene.current?.moveTo(box.x,box.y,fit,true)}>{t.fit}</button>
   </div>
-  <p data-label-obstacle="" {...stylex.props(graph.corner,graph.glass,graph.legend,graph.bottomRight)}><span>{kind==='track'&&<><span style={{color:tone.track}}>●</span> 曲　</>}{kind!=='artist'&&<><span style={{color:tone.album}}>○</span> アルバム　</>}<span style={{color:tone.artist}}>●</span> アーティスト</span></p>
-  {home&&<div className="music-credit" data-label-obstacle=""><a href="https://open.spotify.com/" aria-label="Spotify"><img src="/spotify-logo.svg" width="70" alt="Spotify"/></a><a href="/music-privacy" aria-label="音楽データについて">データについて</a></div>}
-  {!active?<div {...stylex.props(graph.activation)}><button ref={enter} type="button" {...stylex.props(graph.glass,graph.control)} onClick={()=>setActive(true)}>音楽グラフを操作</button></div>
-   :<button data-label-obstacle="" type="button" {...stylex.props(graph.glass,graph.control,graph.leaveEmbedded)} onClick={leave}>ページ操作へ</button>}
+  <p data-label-obstacle="" {...stylex.props(graph.corner,graph.glass,graph.legend,graph.bottomRight)}><span>{kind==='track'&&<><span style={{color:tone.track}}>●</span> {t.legendTrack}</>}{kind!=='artist'&&<><span style={{color:tone.album}}>○</span> {t.legendAlbum}</>}<span style={{color:tone.artist}}>●</span> {t.legendArtist}</span></p>
+  {home&&<div className="music-credit" data-label-obstacle=""><a href="https://open.spotify.com/" aria-label={t.spotify}><img src="/spotify-logo.svg" width="70" alt={t.spotify}/></a><a href={privacy} aria-label={t.privacyLink}>{t.privacyShort}</a></div>}
+  {!active?<div {...stylex.props(graph.activation)}><button ref={enter} type="button" {...stylex.props(graph.glass,graph.control)} onClick={()=>setActive(true)}>{t.enter}</button></div>
+   :<button data-label-obstacle="" type="button" {...stylex.props(graph.glass,graph.control,graph.leaveEmbedded)} onClick={leave}>{t.leave}</button>}
  </div>
- {selected&&<aside className="music-sheet" role="dialog" aria-modal="false" aria-label="音楽の詳細"><button ref={close} className="music-close" aria-label="音楽の詳細を閉じる" onClick={dismiss}>×</button><p>{kindLabel[selected.kind]}</p><h2>{selected.name}</h2>{selected.explicit&&<span aria-label="Explicit content">E</span>}{selected.artists&&<p>{selected.artists.join(' / ')}</p>}{selected.kind==='artist'&&<ArtistPhoto key={selected.id} node={selected}/>}{selected.image&&selected.kind!=='artist'&&<a href={selected.kind==='album'?selected.url:data.nodes.find(n=>n.id===data.edges.find(e=>e.source===selected.id&&e.target.startsWith('album:'))?.target)?.url} aria-label="Spotifyでアルバムを見る"><img src={selected.image} width="220" height="220" alt={`${selected.name}のジャケット`}/></a>}<p><a href={selected.url}>Spotifyで{kindLabel[selected.kind]}を開く</a></p><ul>{data.edges.filter(e=>e.source===selected.id||e.target===selected.id).map(e=>data.nodes.find(n=>n.id===(e.source===selected.id?e.target:e.source))!).map(n=><li key={n.id}><button onClick={()=>setSelected(n)}>{kindLabel[n.kind]}: {n.name}</button></li>)}</ul></aside>}
+ {selected&&<aside className="music-sheet" role="dialog" aria-modal="false" aria-label={t.detail}><button ref={close} className="music-close" aria-label={t.closeDetail} onClick={dismiss}>×</button><p>{t.kind[selected.kind]}</p><h2>{selected.name}</h2>{selected.explicit&&<span aria-label={t.explicit}>E</span>}{selected.artists&&<p>{selected.artists.join(' / ')}</p>}{selected.kind==='artist'&&<ArtistPhoto key={selected.id} node={selected}/>}{selected.image&&selected.kind!=='artist'&&<a href={selected.kind==='album'?selected.url:data.nodes.find(n=>n.id===data.edges.find(e=>e.source===selected.id&&e.target.startsWith('album:'))?.target)?.url} aria-label={t.albumLink}><img src={selected.image} width="220" height="220" alt={t.cover(selected.name)}/></a>}<p><a href={selected.url}>{t.openOnSpotify(t.kind[selected.kind])}</a></p><ul>{data.edges.filter(e=>e.source===selected.id||e.target===selected.id).map(e=>data.nodes.find(n=>n.id===(e.source===selected.id?e.target:e.source))!).map(n=><li key={n.id}><button onClick={()=>setSelected(n)}>{t.nodeLabel(t.kind[n.kind],n.name)}</button></li>)}</ul></aside>}
  </>;
 }

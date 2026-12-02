@@ -1,4 +1,4 @@
-import type {AnnotationParagraph,AnnotationRange} from './commentAnnotations';
+import {CommentError,type AnnotationParagraph,type AnnotationRange} from './commentAnnotations';
 export function annotationParagraphs(root:HTMLElement):AnnotationParagraph[]{
  return Array.from(root.querySelectorAll<HTMLParagraphElement>('p[id^="p-"]')).map(p=>({anchor:p.id,text:p.textContent??''}));
 }
@@ -10,7 +10,7 @@ export function selectedAnnotationRanges(root:HTMLElement,selection:Selection):A
  if(selection.isCollapsed||selection.rangeCount!==1)return [];
  const range=selection.getRangeAt(0),start=paragraphFor(root,range.startContainer),end=paragraphFor(root,range.endContainer);
  if(!start||!end)return [];
- if(range.cloneContents().querySelector('h1,h2,h3,h4,h5,h6,table,pre,img,iframe,button,select,textarea'))throw new Error('本文の段落だけを選んでください。');
+ if(range.cloneContents().querySelector('h1,h2,h3,h4,h5,h6,table,pre,img,iframe,button,select,textarea'))throw new CommentError('paragraphs_only');
  const all=Array.from(root.querySelectorAll<HTMLParagraphElement>('p[id^="p-"]')),first=all.indexOf(start),last=all.indexOf(end);
  if(first<0||last<first)return [];
  return all.slice(first,last+1).map(p=>{
