@@ -338,6 +338,20 @@
       "decision": "exclude",
       "reason": "OrcaとT3 Codeの一次コードをもとにマルチエージェント・オーケストレーターの耐障害性・通信・能力注入・コンテキスト引き継ぎを整理する実践エンジニアリング記事であり、社会哲学の段落グラフ対象外（engineering一覧で公開）。",
       "decidedBy": "ai"
+    },
+    "ai-era-high-agency-personal-brand": {
+      "sourceHash": "98baa45c70bc7338fc3c9d26af048c0ac939957530468cb1620a6531680fdd36",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text read. Main purpose: summarising and critiquing Hussain Ibarra's individual strategy for the AI era (high agency, personal branding, short-form testing, newsletters, coaching/digital products/community monetisation). The AI-displacement premise is context; the analysis and limits (self-reported income, survivorship bias, platform dependence, commoditised SOPs) stay at the level of individual career and business tactics rather than institutional design of work, distribution or community. Individual practice is excluded by the map's criteria, consistent with the other self-development articles (all graph:false).",
+      "decidedBy": "ai"
+    },
+    "claude-code-review-at-agent-scale": {
+      "sourceHash": "6bcceb0eff2333f0d926321b042f6a481f03925ac60259d9c1b97e4a11c1382e",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text read. Main purpose: explaining the Claude Code team's code-review operation for an engineering audience (pre-PR verification, six review layers, convergence rules for agent review loops, risk-based human approval, adoption steps and limits). It is a software-engineering practice guide, not an argument about the institutions, labour, distribution or community life of a future society; the AI-and-work framing is limited to a single team's workflow. Consistent with the other engineering guides, which are all graph:false.",
+      "decidedBy": "ai"
     }
   }
 }
