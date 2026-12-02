@@ -17,6 +17,7 @@ const shown = (page: Page) => page.getByRole('dialog', { name: '生命を育む�
 const settled = async (page: Page) => {
   const picture = shown(page).getByRole('img');
   await expect(picture).toBeVisible();
+  await expect(shown(page)).toHaveAttribute('data-rest', '', { timeout: 15_000 });
   await expect.poll(() => picture.evaluate((i: HTMLImageElement) => getComputedStyle(i).opacity)).toBe('1');
   await expect(shown(page).locator('canvas')).toHaveCount(0);
   return picture;
@@ -113,4 +114,36 @@ test('on a tall phone screen the enlargement can fill the height and be panned s
   await zoom.tap(); await expect(zoom).toHaveAttribute('aria-pressed', 'false'); await expect.poll(async () => (await picture.boundingBox())!.width).toBeLessThanOrEqual(390);
   await shown(page).getByRole('button', { name: '拡大表示を閉じる' }).tap(); await expect(page.getByRole('dialog')).toHaveCount(0);
   await context.close();
+});
+
+test('the opening starts exactly over the thumbnail and the closing ends there: one picture, moving', async ({ page }) => {
+  const link = await open(page);
+  const thumb = (await link.locator('img').boundingBox())!;
+  // Every animation is held at its first frame the moment it starts, so the starting position can be measured.
+  await page.evaluate(() => { const real = Element.prototype.animate; Element.prototype.animate = function (this: Element, ...a: Parameters<Element['animate']>) { const anim = real.apply(this, a); anim.pause(); (window as unknown as { held: Animation[] }).held = [...((window as unknown as { held?: Animation[] }).held ?? []), anim]; return anim; }; });
+  await link.click();
+  const frame = shown(page).locator('.gallery-frame');
+  const start = (await frame.boundingBox())!;
+  for (const [a, b] of [[start.x, thumb.x], [start.y, thumb.y], [start.width, thumb.width]]) expect(Math.abs(a - b)).toBeLessThanOrEqual(2);
+  // The first frame of the dialog already shows the thumbnail's own (decoded) picture: no blank frame.
+  expect(await shown(page).getByRole('img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0 && getComputedStyle(i).opacity)).toBe('1');
+  await page.evaluate(() => (window as unknown as { held: Animation[] }).held.forEach(a => a.finish()));
+  await settled(page);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { held: Animation[] }).held.length)).toBeGreaterThan(1);
+  const end = (await frame.evaluate(e => { const h = (window as unknown as { held: Animation[] }).held.at(-1)!; h.currentTime = (h.effect!.getComputedTiming().duration as number); return e.getBoundingClientRect().toJSON(); })) as DOMRect;
+  for (const [a, b] of [[end.x, thumb.x], [end.y, thumb.y], [end.width, thumb.width]]) expect(Math.abs(a - b)).toBeLessThanOrEqual(2);
+  await page.evaluate(() => (window as unknown as { held: Animation[] }).held.at(-1)!.play());
+  await expect(page.getByRole('dialog')).toHaveCount(0); await expect(link).toBeFocused();
+});
+
+test('opening and closing in quick succession always ends with the page as it was', async ({ page }) => {
+  const link = await open(page);
+  const before = await page.evaluate(() => scrollY);
+  for (let i = 0; i < 4; i++) { await link.click(); await page.waitForTimeout(80 + i * 90); await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0); }
+  await expect(link).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  await expect(page.locator('[data-gallery-effect]')).toHaveCount(0);
+  expect(await link.evaluate(a => (a as HTMLElement).style.visibility)).toBe('');
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
 });

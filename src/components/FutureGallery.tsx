@@ -4,7 +4,7 @@ import { page } from '../styles/page.stylex';
 import { shared } from '../styles/shared.stylex';
 import { useLocale, useMessages } from '../i18n/messages';
 import { galleryMessages } from './gallery.messages';
-import { playElementTransition } from '../transitions/elementTransition';
+import { playSettle } from '../transitions/elementTransition';
 import './futureGallery.css';
 
 const GALLERY = [{ file: 'plant-factory' }, { file: 'garden-city' }];
@@ -12,16 +12,25 @@ type Item = (typeof GALLERY)[number];
 const small = (file: string) => `/images/future/${file}-960.webp`;
 const large = (file: string) => `/images/future/${file}.webp`;
 
-/** The picture never waits longer than this for the effect to start; it is then shown plainly. */
-const EFFECT_WAIT_MS = 1200;
+/** Opening: the picture travels from its place in the page to where it rests. */
+const OPEN_MS = 480;
+/** Closing: back to its place, a little quicker. */
+const CLOSE_MS = 380;
+/** The sharper file may replace the shown one before the light passes, if it is ready by then. */
+const SHARPEN_WAIT_MS = 400;
 const motionAllowed = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// From the stage's top left corner (the animations set that origin), so the picture lands exactly on `from`.
 const towards = (from: DOMRect, to: DOMRect) => `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
+/** Measured without any of our own motion still applied to it (a remount can arrive mid-animation). */
+const still = (stage: HTMLElement) => { stage.getAnimations().forEach(a => a.cancel()); return stage.getBoundingClientRect(); };
 
 interface Opened { item: Item; link: HTMLAnchorElement }
 
 /**
- * The picture grows from its place in the page into a modal that Escape, the button or the backdrop closes.
- * The shader only decorates the opening: without it, or without motion, the same picture is simply there.
+ * The picture grows from its place in the page into a modal that Escape, the button or the backdrop closes, and
+ * shrinks back to the same place. The thumbnail's own (already decoded) picture is on screen from the first frame,
+ * so there is no empty frame and no second picture. Once it rests, VFX-JS passes one soft light over it; the effect
+ * starts and ends invisible, so neither hand-off can be seen. Without motion, the picture is simply there.
  */
 function Enlarged({ item, link, onClosed }: Opened & { onClosed(): void }) {
   const t = useMessages(galleryMessages);
@@ -38,41 +47,51 @@ function Enlarged({ item, link, onClosed }: Opened & { onClosed(): void }) {
     return () => sized.disconnect();
   }, [zoomed]);
   useEffect(() => {
-    const box = dialog.current!, stage = frame.current!, image = picture.current!, thumb = link.querySelector('img')!;
+    const box = dialog.current!, stage = frame.current!, image = picture.current!, scroll = scroller.current!, thumb = link.querySelector('img')!;
     const root = document.documentElement, before = { overflow: root.style.overflow, padding: root.style.paddingRight }, gutter = window.innerWidth - root.clientWidth;
     const cancelled = new AbortController();
     let closing = false, restored = false;
     const restore = () => {
       if (restored) return; restored = true; cancelled.abort();
       root.style.overflow = before.overflow; root.style.paddingRight = before.padding; link.style.visibility = '';
-      stage.querySelectorAll('canvas').forEach(canvas => canvas.remove());
+      scroll.style.overflow = ''; stage.getAnimations().forEach(a => a.cancel()); delete box.dataset.closing; delete box.dataset.rest;
     };
+    // Same file as the thumbnail shows, so the first frame of the dialog is the thumbnail itself, only moved.
+    if (thumb.currentSrc) image.src = thumb.currentSrc;
     const from = thumb.getBoundingClientRect();
     root.style.overflow = 'hidden'; if (gutter > 0) root.style.paddingRight = `${gutter}px`;
     box.showModal(); link.style.visibility = 'hidden';
-    if (motionAllowed()) {
-      stage.animate([{ transform: towards(from, stage.getBoundingClientRect()) }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      // The VFX-JS shader (the same one as the page transitions) turns an empty frame into the picture. It runs on a
-      // plain overlay outside React's tree, so the dialog's own content is never moved or wrapped.
-      const overlay = document.createElement('div'); overlay.dataset.galleryEffect = ''; overlay.setAttribute('aria-hidden', 'true');
-      overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none';
-      image.style.opacity = '0'; stage.append(overlay);
-      const effect = new AbortController();
-      // Whatever happens to the effect, the picture itself ends up visible.
-      const show = () => { effect.abort(); overlay.remove(); image.style.opacity = '1'; };
-      const waited = setTimeout(show, EFFECT_WAIT_MS);
-      cancelled.signal.addEventListener('abort', () => { clearTimeout(waited); show(); });
-      const still = thumb.cloneNode() as HTMLImageElement; still.removeAttribute('loading'); still.removeAttribute('class');
-      still.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; still.alt = '';
-      void playElementTransition(overlay, () => { clearTimeout(waited); overlay.append(still); }, { wrapper: box, duration: 0.72, signal: effect.signal, canvasAttribute: 'data-gallery-effect' }).then(show);
-    }
+    // The sharper file always replaces the shown one once decoded; only not while the light is passing over it.
     const full = new Image(); full.src = large(item.file);
-    void full.decode().then(() => { if (!cancelled.signal.aborted) image.src = full.src; }).catch(() => { /* the smaller picture stays */ });
+    const sharp = full.decode().then(() => true, () => false);
+    let lit = false;
+    const sharpen = () => { if (!cancelled.signal.aborted && !lit) image.src = full.src; };
+    void sharp.then(ok => { if (ok) sharpen(); });
+    // Marks the dialog once nothing moves any more (for tests and for anyone inspecting the page).
+    const rest = () => { if (!cancelled.signal.aborted) box.dataset.rest = ''; };
+    const settle = async () => {
+      // A moment's wait so the light usually passes over the sharp picture rather than being followed by a swap.
+      await Promise.race([sharp, new Promise(done => setTimeout(done, SHARPEN_WAIT_MS))]);
+      if (cancelled.signal.aborted || !motionAllowed()) return rest();
+      lit = true;
+      await playSettle(image, { wrapper: box, duration: 0.9, signal: cancelled.signal, canvasAttribute: 'data-gallery-effect' });
+      lit = false;
+      void sharp.then(ok => { if (ok) sharpen(); });
+      rest();
+    };
+    if (motionAllowed()) {
+      // The scroll box would clip the picture while it is still outside it.
+      scroll.style.overflow = 'visible';
+      const move = stage.animate([{ transform: towards(from, still(stage)), transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: OPEN_MS, easing: 'cubic-bezier(.22,.8,.24,1)' });
+      void move.finished.then(() => { if (!cancelled.signal.aborted) { scroll.style.overflow = ''; void settle(); } }, () => undefined);
+    } else rest();
     const close = () => {
       if (closing) return; closing = true; cancelled.abort();
       if (!motionAllowed()) return box.close();
-      const back = stage.animate([{ transform: 'none', opacity: 1 }, { transform: towards(thumb.getBoundingClientRect(), stage.getBoundingClientRect()), opacity: 0.5 }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
-      void back.finished.catch(() => undefined).then(() => box.open && box.close());
+      scroll.style.overflow = 'visible'; box.dataset.closing = '';
+      const back = stage.animate([{ transform: 'none', transformOrigin: '0 0' }, { transform: towards(thumb.getBoundingClientRect(), still(stage)), transformOrigin: '0 0' }], { duration: CLOSE_MS, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+      // The picture lands exactly over the thumbnail: the dialog goes and the thumbnail comes back in the same frame.
+      void back.finished.catch(() => undefined).then(() => { link.style.visibility = ''; if (box.open) box.close(); });
     };
     const onCancel = (event: Event) => { event.preventDefault(); close(); };
     const onClick = (event: Event) => { if (event.target === box || (event.target as HTMLElement).closest('.gallery-close')) close(); };

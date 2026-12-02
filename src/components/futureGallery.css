@@ -14,3 +14,6 @@
 .gallery-close:focus-visible{outline:2px solid #9fd0cf;outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){.gallery-box[open]::backdrop{animation:gallery-dim .32s ease-out}.gallery-box[open] figcaption,.gallery-box[open] .gallery-close{animation:gallery-dim .4s .12s ease-out backwards}}
 @keyframes gallery-dim{from{opacity:0}}
+/* Closing: the dimmed page and the controls fade while the picture travels back to its place. */
+@media (prefers-reduced-motion:no-preference){.gallery-box[data-closing]::backdrop,.gallery-box[data-closing] figcaption,.gallery-box[data-closing] .gallery-close,.gallery-box[data-closing] .gallery-zoom{animation:gallery-undim .38s cubic-bezier(.4,0,.2,1) forwards}}
+@keyframes gallery-undim{to{opacity:0}}
