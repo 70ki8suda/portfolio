@@ -28,6 +28,15 @@ const LEAVE_SECONDS = 0.55;
 const LEAVE_DEADLINE_MS = 2000;
 /** The effect only starts if the page could be copied this soon after the click; a busy page just navigates. */
 const LEAVE_START_BUDGET_MS = 250;
+/**
+ * Leaving builds a WebGL renderer at the click. On a page that cannot hold about 20 frames a second (a weak or busy
+ * GPU) that can block the main thread for seconds, timers included, so such a page navigates plainly instead.
+ * Measured on the reader's intent (hover, focus, touch), which comes before the click.
+ */
+const SMOOTH_FRAME_MS = 50;
+// Eight gaps: the median shrugs off a few single hitches (our own still capture on hover is one of them).
+const SMOOTH_SAMPLE_FRAMES = 9;
+const SMOOTH_SAMPLE_MAX_AGE_MS = 10_000;
 const STAGE_Z_INDEX = 2147483000;
 const ENGINE_TIMEOUT_MS = 2000;
 const RENDER_TIMEOUT_MS = 1500;
@@ -259,6 +268,29 @@ export function createPageTransitions(): PageTransitions {
     window.location.assign(run.leaveTo);
   }
 
+  /** The last complete sample; one being taken replaces it only when done (the click's own pointerdown starts one). */
+  let frameSample: { times: number[]; at: number } = { times: [], at: 0 };
+  let sampling = false;
+  const sampleFrames = () => {
+    if (sampling) return;
+    sampling = true;
+    const times: number[] = [];
+    const tick = (time: number) => {
+      times.push(time);
+      if (times.length < SMOOTH_SAMPLE_FRAMES && !disposed) return void requestAnimationFrame(tick);
+      sampling = false;
+      frameSample = { times, at: performance.now() };
+    };
+    requestAnimationFrame(tick);
+  };
+  /** Whether a recent sample shows frames at least about 20 a second. No sample: not known to be smooth. */
+  const pageIsSmooth = () => {
+    const { times, at } = frameSample;
+    if (times.length < 2 || performance.now() - at > SMOOTH_SAMPLE_MAX_AGE_MS) return false;
+    const gaps = times.slice(1).map((time, i) => time - times[i]).sort((a, b) => a - b);
+    return gaps[Math.floor(gaps.length / 2)] <= SMOOTH_FRAME_MS;
+  };
+
   let preparing = false;
   function leave(href: string, keep: HTMLElement): boolean {
     if (disposed || active || preparing) return false;
@@ -268,6 +300,7 @@ export function createPageTransitions(): PageTransitions {
     if (document.visibilityState !== 'visible') return skip('document hidden');
     const viewport = currentViewport();
     if (viewport.width < 1 || viewport.height < 1) return skip('no viewport');
+    if (!pageIsSmooth()) return skip('page not smooth enough');
     // From here the navigation is ours to make: with the effect, or plainly if the page cannot be copied.
     preparing = true;
     const deadline = window.setTimeout(() => {
@@ -281,7 +314,12 @@ export function createPageTransitions(): PageTransitions {
   }
 
   async function prepareLeave(href: string, keep: HTMLElement) {
-    const plain = (reason: string) => { emit({ phase: 'skip', reason }); window.location.assign(href); };
+    // The clicked card is hovered and pressed (lifted, shadowed): a copy of the page has no :hover, so that look is
+    // held inline, on the page and therefore in its copy, until the page is left. Restored if it comes back.
+    const style = keep.getAttribute('style');
+    const unfreeze = () => { if (style === null) keep.removeAttribute('style'); else keep.setAttribute('style', style); };
+    window.addEventListener('pageshow', unfreeze, { once: true });
+    const plain = (reason: string) => { unfreeze(); emit({ phase: 'skip', reason }); window.location.assign(href); };
     // The renderer code must already be here (it is fetched while idle): a click never waits for a download.
     const ready = vfxLoaded ? await loadEngine() : null;
     if (!ready) return plain('renderer not loaded yet');
@@ -292,10 +330,14 @@ export function createPageTransitions(): PageTransitions {
     for (;;) {
       await afterOtherFrames();
       // Another navigation began meanwhile: the reader went elsewhere, so this one is dropped.
-      if (disposed || active) { emit({ phase: 'skip', reason: 'superseded by another navigation' }); return; }
+      if (disposed || active) { unfreeze(); emit({ phase: 'skip', reason: 'superseded by another navigation' }); return; }
       if (rememberStills(visibleCanvases())) break;
       if (performance.now() - clicked > LEAVE_START_BUDGET_MS) return plain('page too busy');
     }
+    const look = getComputedStyle(keep);
+    const held = { transform: look.transform, boxShadow: look.boxShadow, borderColor: look.borderColor };
+    keep.style.transition = 'none';
+    Object.assign(keep.style, held);
     let snapshot: PageSnapshot;
     try { snapshot = snapshotPage(); } catch { return plain('page could not be copied'); }
     if (snapshot.blockers.length > 0) { snapshot.dispose(); return plain(`page shows ${snapshot.blockers.join(', ')}`); }
@@ -493,6 +535,9 @@ export function createPageTransitions(): PageTransitions {
    * the stills that a navigation from it will need.
    */
   let lastStillRequest = Number.NEGATIVE_INFINITY;
+  // Any sign of a reader about to act (moving, touching, scrolling, focusing) refreshes the frame-rate sample.
+  const onActivity = () => { if (!disposed && !motionQuery.matches && !active && document.visibilityState === 'visible') sampleFrames(); };
+  const activityEvents = ['pointerover', 'pointerdown', 'focusin', 'scroll'] as const;
   const onLinkIntent = (event: Event) => {
     if (disposed || motionQuery.matches || unavailable || active) return;
     if (!(event.target instanceof Element) || !event.target.closest('a[href]')) return;
@@ -516,6 +561,7 @@ export function createPageTransitions(): PageTransitions {
   document.addEventListener('visibilitychange', onVisibility);
   const intentEvents = ['pointerover', 'pointerdown', 'focusin'] as const;
   for (const type of intentEvents) document.addEventListener(type, onLinkIntent, { capture: true, passive: true });
+  for (const type of activityEvents) document.addEventListener(type, onActivity, { capture: true, passive: true });
 
   // Fetch the renderer and inline the fonts while idle, so the first transition does not wait for them.
   if (!motionQuery.matches) {
@@ -541,6 +587,7 @@ export function createPageTransitions(): PageTransitions {
       window.removeEventListener('popstate', onPopState);
       document.removeEventListener('visibilitychange', onVisibility);
       for (const type of intentEvents) document.removeEventListener(type, onLinkIntent, { capture: true });
+      for (const type of activityEvents) document.removeEventListener(type, onActivity, { capture: true });
       void engine?.then((ready) => ready?.vfx.destroy());
       engine = undefined;
       if (current === api) current = null;

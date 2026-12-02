@@ -229,7 +229,8 @@ for (const { home, card, width } of [{ home: '/', card: '/life-cards/', width: 1
     const page = await context.newPage(), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
     await logTransitions(page);
     const tile = await homeReady(page, home);
-    if (width === 390) await tile.tap(); else await tile.click();
+    // As a reader does: the pointer arrives on the card a moment before the click (the page's frame rate is sampled then).
+    if (width === 390) await tile.tap(); else { await tile.hover(); await page.waitForTimeout(300); await tile.click(); }
     await expect(page).toHaveURL(new RegExp(card.replace(/\//g, '\\/') + '$'));
     await expect(page.locator('#card-front .tarot')).toBeVisible();
     expect(await transitionLog(page), await page.evaluate(() => sessionStorage.getItem('fx-reason') ?? '')).toEqual(['start', 'end']);
@@ -258,6 +259,21 @@ test('with reduced motion or without WebGL a deck link is an ordinary navigation
     expect(await transitionLog(page), mode).not.toContain('end');
     await context.close();
   }
+});
+
+test('a page that cannot hold its frame rate goes to the deck plainly, at once', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'no-preference' }), page = await context.newPage();
+  await logTransitions(page);
+  const tile = await homeReady(page, '/');
+  // From here every frame reports itself 120ms after the last: a page under about 8 frames a second.
+  await page.evaluate(() => { const real = window.requestAnimationFrame.bind(window); let k = 0; const base = performance.now(); window.requestAnimationFrame = cb => real(() => cb(base + 120 * k++)); });
+  await tile.hover(); await page.waitForTimeout(400);
+  const t = Date.now(); await tile.click();
+  await expect(page).toHaveURL(/\/life-cards\/$/);
+  expect(Date.now() - t).toBeLessThan(5000);
+  expect(await transitionLog(page)).toEqual(['skip']);
+  expect(await page.evaluate(() => sessionStorage.getItem('fx-reason'))).toBe('page not smooth enough');
+  await context.close();
 });
 
 test('a modified click on a deck keeps the plain link', async ({ page }) => {
