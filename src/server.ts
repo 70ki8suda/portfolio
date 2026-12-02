@@ -27,7 +27,9 @@ type AssetsEnv={ASSETS?:{fetch(request:Request):Promise<Response>}};
 export default {
  async fetch(request:CfRequest,env:MusicEnv&InteractionsEnv&AssetsEnv){
   // Language routing runs before anything else, but only ever answers document loads of non-API paths.
-  const moved=localeRedirect(request,request.cf?.country,request.cf?.botManagement?.verifiedBot);
+  // Tests pin the visitor's country locally; production builds drop this branch (import.meta.env.DEV is false).
+  const country=import.meta.env.DEV?request.headers.get('X-Dev-Country')??undefined:request.cf?.country;
+  const moved=localeRedirect(request,country,request.cf?.botManagement?.verifiedBot);
   if(moved)return moved;
   // Static pages reach the Worker only because wrangler lists them in run_worker_first; ASSETS.fetch never re-enters it.
   if(env.ASSETS&&staticPage(new URL(request.url).pathname))return env.ASSETS.fetch(request);

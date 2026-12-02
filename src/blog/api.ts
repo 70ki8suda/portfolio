@@ -1,6 +1,6 @@
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { englishTagLabels, findLocalizedPost, findVisiblePost, getLocalizedPosts, visiblePostSourceHash } from './content.server';
+import { englishTagLabels, findLocalizedPost, findVisiblePost, getLocalizedPosts, getVisiblePosts, visiblePostSourceHash } from './content.server';
 import { isPostSlug, seriesPosts, toSummary, listedPosts, articleFamily } from './posts';
 import { isLocale, type Locale } from '../i18n/locale';
 
@@ -30,6 +30,7 @@ export const fetchPost = createServerFn({ method: 'GET' })
     if (!found) throw notFound();
     const { post, status, sourceAnchors } = found;
     const all = (await getLocalizedPosts(locale)).map(l => l.post);
+    const shown = new Map(all.map(p => [p.slug, p]));
     return {
       post,
       translation: status,
@@ -39,6 +40,10 @@ export const fetchPost = createServerFn({ method: 'GET' })
       sourceHash: await visiblePostSourceHash(slug),
       // GitHub discussions are stored records: they are always described with the source title.
       sourceTitle: findVisiblePost(slug)!.title,
-      series: seriesPosts(all, post).map(({ slug, title, series, lang }) => ({ slug, title, lang, order: series!.order })),
+      // Series membership is the source's: a translated series name must not split a partly translated series.
+      series: seriesPosts(getVisiblePosts(), findVisiblePost(slug)!).map(({ slug, series }) => {
+        const part = shown.get(slug)!;
+        return { slug, title: part.title, lang: part.lang, order: series!.order };
+      }),
     };
   });
