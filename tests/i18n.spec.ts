@@ -66,7 +66,7 @@ test('the switcher moves between languages, keeps the page and sticks', async ({
   await page.goto('/knowdes');
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/knowdes$/);
   await expect(page.getByRole('link', { name: '記事', exact: true })).toBeVisible();
-  expect(errors).toEqual([]);
+  expect(errors, errors.join('\n---\n').slice(0, 3000)).toEqual([]);
 });
 
 test('a translated article keeps the Japanese paragraph identities', async ({ page, request }) => {
@@ -84,7 +84,7 @@ test('a translated article keeps the Japanese paragraph identities', async ({ pa
   await expect(page.getByText('Series / ')).toContainText('Test series');
   // Japanese offsets are never applied to English text; the way to mark or quote is the original.
   await expect(page.getByRole('link', { name: 'Comment or mark on the Japanese original' })).toHaveAttribute('href', '/knowdes/fixture-video-part-1?lang=ja');
-  expect(errors).toEqual([]);
+  expect(errors, errors.join('\n---\n').slice(0, 3000)).toEqual([]);
 });
 
 test('an untranslated or stale article shows the original, says so, and stays canonical in Japanese', async ({ page }) => {
@@ -111,4 +111,21 @@ test('music privacy has an English page with alternates', async ({ request }) =>
   const html = await (await request.get('/en/music-privacy')).text();
   expect(html).toContain('<html lang="en"');
   expect(html).toMatch(/hreflang="ja"[^>]*href="https:\/\/70ki8suda\.com\/music-privacy"|href="https:\/\/70ki8suda\.com\/music-privacy"[^>]*hreflang="ja"/);
+});
+
+test('admin login from an English page returns to it, and the editor is sent to the original to mark', async ({ page }) => {
+  test.skip(process.env.INTERACTIONS_FIXTURE_ADMIN !== '1', 'needs INTERACTIONS_FIXTURE_ADMIN=1');
+  const path = '/en/knowdes/fixture-video-part-1';
+  await page.goto(path);
+  const link = page.locator('footer [data-admin-login]');
+  await expect(link).toHaveText('Admin login');
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(path + '$'));
+  await expect(page.locator('[data-editor-mode]')).toBeVisible();
+  // Markers are never placed on English text; the editor is pointed at the Japanese page.
+  await expect(page.locator('[data-marker-action]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Mark on the Japanese original', exact: true })).toHaveAttribute('href', '/knowdes/fixture-video-part-1?lang=ja');
+  // An off-site or unknown next is refused back to the default.
+  await page.goto('/auth/admin/login?next=%2F%2Fevil.test%2Fx');
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/knowdes$/);
 });
