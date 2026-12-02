@@ -5,7 +5,7 @@ import remarkGfm from 'remark-gfm';
 import type { Root } from 'mdast';
 import { extractParagraphs } from '../blog/paragraphs';
 import { parsePost } from '../blog/parsePost';
-import { bodyStructure, checkAlignment, localizePost, parseTranslation, sha256Hex, TranslationError } from './translations';
+import { alignTranslation, bodyStructure, checkAlignment, localizePost, parseTranslation, sha256Hex, TranslationError } from './translations';
 
 const jaSource = `---
 title: "原題"
@@ -77,6 +77,17 @@ describe('localizePost', () => {
     expect(result.sourceAnchors).toEqual(bodyStructure(post.body).anchors);
     const tree = unified().use(remarkParse).use(remarkGfm).parse(result.post.body) as Root;
     expect(extractParagraphs(tree, true, result.sourceAnchors).map(p => p.anchor)).toEqual(result.sourceAnchors);
+  });
+  it('takes a precomputed alignment without parsing, and falls back to the original when none is on record', async () => {
+    const post = parsePost('content/posts/sample.md', jaSource);
+    const hash = await sha256Hex(jaSource);
+    const t = parseTranslation('x/sample.md', translation(hash));
+    const recorded = alignTranslation(post.body, t.body);
+    expect(localizePost(post, hash, t, () => recorded)).toMatchObject({ status: 'translated', sourceAnchors: recorded.anchors });
+    const none = localizePost(post, hash, t, () => undefined);
+    expect(none.status).toBe('stale');
+    expect(none.post).toBe(post);
+    expect(localizePost(post, hash, t, () => ({ anchors: [], problems: ['x'] })).status).toBe('misaligned');
   });
   it('falls back to the original when missing, stale or misaligned', async () => {
     const post = parsePost('content/posts/sample.md', jaSource);

@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { collectPosts } from '../src/blog/parsePost';
 import { paragraphHash } from '../src/blog/paragraphs';
 import { STATIC_PAGES } from '../src/i18n/staticPages';
-import { bodyStructure, localizePost, parseTranslation, sha256Hex, type PostTranslation } from '../src/i18n/translations';
+import { alignTranslation, bodyStructure, localizePost, parseTranslation, sha256Hex, type AlignmentRecord, type PostTranslation } from '../src/i18n/translations';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -29,6 +29,7 @@ const POSTS = join(root, 'content/posts');
 const TRANSLATIONS = join(root, 'content/i18n/en/posts');
 const OVERLAY = join(root, 'content/i18n/en/graph.json');
 const PUBLISHED_OVERLAY = join(root, 'public/i18n/en/graph-overlay.json');
+const ALIGNMENT = join(root, 'content/i18n/en/alignment.json');
 const GRAPHS = ['public/paragraph-graph.json', 'public/claim-graph.json'];
 
 type Evidence = { anchor: string; text: string; kind: string };
@@ -180,7 +181,31 @@ async function buildOverlay(): Promise<Published> {
   };
 }
 
+function readTranslations() {
+  const translations = new Map<string, PostTranslation>();
+  for (const f of existsSync(TRANSLATIONS) ? readdirSync(TRANSLATIONS).filter(f => f.endsWith('.md')) : []) {
+    const t = parseTranslation(`content/i18n/en/posts/${f}`, readFileSync(join(TRANSLATIONS, f), 'utf8'));
+    translations.set(t.slug, t);
+  }
+  return translations;
+}
+
+/** The alignment the server looks up instead of parsing both texts per request. Only fresh translations get one. */
+async function buildAlignment(): Promise<string> {
+  const { files, posts } = readSources(), translations = readTranslations();
+  const index: Record<string, AlignmentRecord> = {};
+  for (const post of [...posts].sort((a, b) => a.slug.localeCompare(b.slug))) {
+    const t = translations.get(post.slug), sourceHash = await sha256Hex(files[`content/posts/${post.slug}.md`]);
+    if (!t || t.sourceHash !== sourceHash) continue;
+    index[post.slug] = { sourceHash, bodyHash: await sha256Hex(t.body), ...alignTranslation(post.body, t.body) };
+  }
+  return JSON.stringify(index) + '\n';
+}
+
 async function overlay() {
+  const alignment = await buildAlignment();
+  writeFileSync(ALIGNMENT, alignment);
+  console.log(`wrote ${relative(root, ALIGNMENT)} (${alignment.length} bytes)`);
   const published = JSON.stringify(await buildOverlay()) + '\n';
   mkdirSync(dirname(PUBLISHED_OVERLAY), { recursive: true });
   writeFileSync(PUBLISHED_OVERLAY, published);
@@ -189,6 +214,7 @@ async function overlay() {
 
 interface Report {
   posts: { translated: string[]; missing: string[]; stale: string[]; misaligned: Record<string, string[]>; orphans: string[]; invalid: Record<string, string> };
+  alignmentUpToDate: boolean;
   graph: { present: boolean; upToDate: boolean; missing: Record<'tags' | 'concepts' | 'articles' | 'nodes' | 'claims' | 'quotes', string[]>; stale: string[] };
   staticPages: { missing: string[] };
   ui: { japaneseInEnglish: string[] };
@@ -226,6 +252,7 @@ async function check(args: string[]) {
   const { files, posts } = readSources();
   const report: Report = {
     posts: { translated: [], missing: [], stale: [], misaligned: {}, orphans: [], invalid: {} },
+    alignmentUpToDate: false,
     graph: { present: existsSync(OVERLAY), upToDate: false, missing: { tags: [], concepts: [], articles: [], nodes: [], claims: [], quotes: [] }, stale: [] },
     staticPages: { missing: [] },
     ui: { japaneseInEnglish: [] },
@@ -246,6 +273,7 @@ async function check(args: string[]) {
   report.posts.orphans = [...translations.keys()].filter(slug => !posts.some(p => p.slug === slug));
 
   const overlay = await buildOverlay();
+  report.alignmentUpToDate = existsSync(ALIGNMENT) && readFileSync(ALIGNMENT, 'utf8') === await buildAlignment();
   report.graph.upToDate = existsSync(PUBLISHED_OVERLAY) && readFileSync(PUBLISHED_OVERLAY, 'utf8') === JSON.stringify(overlay) + '\n';
   const graphs = readGraphs();
   const tags = new Set([...posts.flatMap(p => p.tags), ...graphs.flatMap(g => g.articles.flatMap(a => a.tags))]);
@@ -281,7 +309,7 @@ async function check(args: string[]) {
   const problems = Object.keys(report.posts.invalid).length + Object.keys(report.posts.misaligned).length + report.posts.orphans.length;
   const gaps = report.posts.missing.length + report.posts.stale.length + report.graph.stale.length
     + Object.values(report.graph.missing).reduce((n, l) => n + l.length, 0) + report.staticPages.missing.length + report.ui.japaneseInEnglish.length
-    + (report.graph.upToDate ? 0 : 1);
+    + (report.graph.upToDate ? 0 : 1) + (report.alignmentUpToDate ? 0 : 1);
 
   if (args.includes('--json')) console.log(JSON.stringify(report, null, 2));
   else {
@@ -290,6 +318,7 @@ async function check(args: string[]) {
     list('  missing', report.posts.missing); list('  stale', report.posts.stale); list('  orphan translations', report.posts.orphans);
     for (const [slug, p] of Object.entries(report.posts.misaligned)) console.log(`  misaligned ${slug}: ${p.join('; ')}`);
     for (const [f, e] of Object.entries(report.posts.invalid)) console.log(`  invalid ${f}: ${e}`);
+    console.log(`paragraph alignment index ${report.alignmentUpToDate ? 'up to date' : 'OUT OF DATE (run npm run i18n:overlay)'}`);
     console.log(`graph overlay source: ${report.graph.present ? 'present' : 'absent'}; published overlay ${report.graph.upToDate ? 'up to date' : 'OUT OF DATE (run npm run i18n:overlay)'}`);
     for (const [k, v] of Object.entries(report.graph.missing)) list(`  missing ${k}`, v);
     list('  stale', report.graph.stale);

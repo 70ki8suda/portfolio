@@ -86,6 +86,21 @@ export function checkAlignment(sourceBody: string, translatedBody: string): stri
   return problems;
 }
 
+/** Whether a translation lines up with its source, and the source anchors its paragraphs take. */
+export interface Alignment { anchors: string[]; problems: string[] }
+
+/**
+ * Parses both texts: far too slow to run per request for every post (seconds of CPU on a Worker). Computed at build
+ * time into `content/i18n/en/alignment.json`; the server only looks entries up.
+ */
+export function alignTranslation(sourceBody: string, translationBody: string): Alignment {
+  const problems = checkAlignment(sourceBody, translationBody);
+  return { anchors: problems.length ? [] : bodyStructure(sourceBody).anchors, problems };
+}
+
+/** One record per translated slug, valid only for the exact source file and translation body it was computed from. */
+export interface AlignmentRecord extends Alignment { sourceHash: string; bodyHash: string }
+
 export interface LocalizedPost {
   post: Post;
   status: TranslationStatus;
@@ -98,15 +113,18 @@ export interface LocalizedPost {
  * The English view of a post. Anything short of a fresh, aligned translation falls back to the Japanese original
  * (status says why); that is a safety net, and `npm run i18n:check -- --strict` keeps it from shipping.
  */
-export function localizePost(post: Post, sourceHash: string | undefined, translation: PostTranslation | undefined): LocalizedPost {
+export function localizePost(post: Post, sourceHash: string | undefined, translation: PostTranslation | undefined,
+  align: () => Alignment | undefined = () => translation && alignTranslation(post.body, translation.body)): LocalizedPost {
   if (post.lang === 'en') return { post, status: 'original' };
   if (!translation) return { post, status: 'missing' };
   if (!sourceHash || translation.sourceHash !== sourceHash) return { post, status: 'stale' };
-  const problems = checkAlignment(post.body, translation.body);
-  if (problems.length) return { post, status: 'misaligned', problems };
+  const alignment = align();
+  // No alignment on record for exactly these two texts: treated like a stale translation, never parsed per request.
+  if (!alignment) return { post, status: 'stale', problems: ['alignment index out of date (npm run i18n:overlay)'] };
+  if (alignment.problems.length) return { post, status: 'misaligned', problems: alignment.problems };
   return {
     status: 'translated',
-    sourceAnchors: bodyStructure(post.body).anchors,
+    sourceAnchors: alignment.anchors,
     post: {
       ...post,
       lang: 'en',
