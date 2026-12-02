@@ -40,6 +40,7 @@ export const fetchPost = createServerFn({ method: 'GET' })
       sourceHash: await visiblePostSourceHash(slug),
       // GitHub discussions are stored records: they are always described with the source title.
       sourceTitle: findVisiblePost(slug)!.title,
+      tagLabels: locale === 'en' ? englishTagLabels() : {},
       // Series membership is the source's: a translated series name must not split a partly translated series.
       series: seriesPosts(getVisiblePosts(), findVisiblePost(slug)!).map(({ slug, series }) => {
         const part = shown.get(slug)!;

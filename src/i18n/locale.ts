@@ -57,3 +57,7 @@ export function localizeSiteHref(href: string, locale: Locale): string {
   if (!href.startsWith('/') || href.startsWith('//')) return href;
   return localizePath(href, locale);
 }
+
+const JAPANESE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+/** `lang` for a label whose language is its script (tags, original video titles): Japanese script → 'ja'. */
+export const scriptLang = (text: string): 'ja' | undefined => (JAPANESE_SCRIPT.test(text) ? 'ja' : undefined);

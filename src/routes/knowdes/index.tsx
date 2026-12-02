@@ -13,6 +13,7 @@ import { pageTitle } from '../../site';
 import { knowdesMessages } from './-knowdes.messages';
 import { useLocale, useMessages } from '../../i18n/messages';
 import { localeHead } from '../../i18n/head';
+import { scriptLang } from '../../i18n/locale';
 
 const knowdes = stylex.create({
   header: {
@@ -265,7 +266,7 @@ function BlogIndex() {
   const { posts, tagLabels } = Route.useLoaderData();
   const tagText = (name: string) => tagLabels[name] ?? name;
   // A Japanese tag shown on an English page keeps its language for screen readers.
-  const tagLang = (name: string): PostLang | undefined => locale === 'en' && !tagLabels[name] ? 'ja' : undefined;
+  const tagLang = (name: string): PostLang | undefined => scriptLang(tagText(name));
   const categoryText = (key: keyof typeof t.categories) => t.categories[key];
   const search = Route.useSearch();
   const { tag, view, category } = search;
@@ -312,7 +313,7 @@ function BlogIndex() {
 
         {isLegacyTag(tag) && <p lang={locale} {...stylex.props(blog.empty)}>{t.legacyTag(tagText(tag!))}</p>}
         <p {...stylex.props(shared.label, blog.listMeta)} aria-live="polite">
-          <span>{tag ? t.tagged(tagText(tag)) : categoryLabel}</span>
+          <span lang={scriptLang(tag ? t.tagged(tagText(tag)) : categoryLabel)}>{tag ? t.tagged(tagText(tag)) : categoryLabel}</span>
           <span>{t.postCount(visible.length)}</span>
         </p>
 

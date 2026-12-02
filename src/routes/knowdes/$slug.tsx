@@ -15,7 +15,7 @@ import { pageTitle } from '../../site';
 import { knowdesMessages } from './-knowdes.messages';
 import { useLocale, useMessages } from '../../i18n/messages';
 import { localeHead } from '../../i18n/head';
-import { localizePath, switchHref } from '../../i18n/locale';
+import { localizePath, scriptLang, switchHref } from '../../i18n/locale';
 
 const subarticle = stylex.create({ item: { gridTemplateColumns: 'minmax(0, 1fr)' } });
 
@@ -58,7 +58,8 @@ function PostNotFound() {
 function PostPage() {
   const t = useMessages(knowdesMessages);
   const locale = useLocale();
-  const { post, series, sourceHash, sourceTitle, parent, children, translation, sourceAnchors } = Route.useLoaderData();
+  const { post, series, sourceHash, sourceTitle, parent, children, translation, sourceAnchors, tagLabels } = Route.useLoaderData();
+  const tagText = (tag: string) => tagLabels[tag] ?? tag;
   const fallback = locale === 'en' && post.lang !== 'en';
   const canonical = SITE_ORIGIN + localizePath(`/knowdes/${encodeURIComponent(post.slug)}`, fallback ? 'ja' : locale);
   const economy = post.listGroup === 'current-economy';
@@ -70,7 +71,7 @@ function PostPage() {
         <Link to="/knowdes" search={post.listGroup ? { category: post.listGroup } : {}} {...stylex.props(shared.textLink, blog.back)}><span aria-hidden="true">←</span> {t.allPosts}</Link>
         {parent && <p><Link to="/knowdes/$slug" params={{slug:parent.slug}} {...stylex.props(shared.textLink)}>{t.parentLink(parent.title)}</Link></p>}
         <p {...stylex.props(shared.label, blog.sideLabel)}>
-          {displayDate && <time dateTime={displayDate}>{!economy && t.updated }{formatPostDate(displayDate)}</time>}
+          {displayDate && <time dateTime={displayDate}>{!economy && <span lang={locale}>{t.updated}</span>}{formatPostDate(displayDate)}</time>}
           {post.draft && <span {...stylex.props(blog.draftBadge)}>{t.draft}</span>}
         </p>
         {post.series && series.length > 1 && (
@@ -79,7 +80,7 @@ function PostPage() {
         {post.tags.length > 0 && (
           <ul aria-label={t.tagsLabel} {...stylex.props(blog.tags)}>
             {post.tags.map((tag) => (
-              <li key={tag}><Link to="/knowdes" search={{ tag, ...(post.listGroup ? { category: post.listGroup } : {}) }} {...stylex.props(blog.tagLink)}>#{tag}</Link></li>
+              <li key={tag}><Link to="/knowdes" search={{ tag, ...(post.listGroup ? { category: post.listGroup } : {}) }} {...stylex.props(blog.tagLink)}>#<span lang={scriptLang(tagText(tag))}>{tagText(tag)}</span></Link></li>
             ))}
           </ul>
         )}
@@ -128,7 +129,7 @@ function PostPage() {
 
         <footer {...stylex.props(blog.articleFooter)}>
           <Link to="/knowdes" search={post.listGroup ? { category: post.listGroup } : {}} {...stylex.props(shared.textLink, blog.back)}><span aria-hidden="true">←</span> {t.allPosts}</Link>
-          {displayDate && <span {...stylex.props(shared.label, shared.soft)}>{!economy && t.updated }<time dateTime={displayDate}>{formatPostDate(displayDate)}</time></span>}
+          {displayDate && <span {...stylex.props(shared.label, shared.soft)}>{!economy && <span lang={locale}>{t.updated}</span>}<time dateTime={displayDate}>{formatPostDate(displayDate)}</time></span>}
         </footer>
       </div>
     </div>
