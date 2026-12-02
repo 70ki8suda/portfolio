@@ -32,3 +32,16 @@ export function alternatePaths(pathname: string): Record<Locale, string> {
 
 /** BCP 47 tag for `og:locale`. */
 export const ogLocale = (locale: Locale) => (locale === 'ja' ? 'ja_JP' : 'en_US');
+
+/** Link for the language switcher: the same page in `target`, with `?lang=` so the server remembers the choice. */
+export function switchHref(publicHref: string, target: Locale): string {
+  const hashAt = publicHref.indexOf('#');
+  const hash = hashAt < 0 ? '' : publicHref.slice(hashAt);
+  const noHash = hashAt < 0 ? publicHref : publicHref.slice(0, hashAt);
+  const queryAt = noHash.indexOf('?');
+  const path = queryAt < 0 ? noHash : noHash.slice(0, queryAt);
+  const params = new URLSearchParams(queryAt < 0 ? '' : noHash.slice(queryAt + 1));
+  params.delete('lang');
+  params.append('lang', target);
+  return `${localizePath(path, target)}?${params.toString()}${hash}`;
+}

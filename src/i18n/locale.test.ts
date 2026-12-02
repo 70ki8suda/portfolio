@@ -118,3 +118,12 @@ describe('static pages', () => {
     for (const p of ['/', '/en', '/knowdes', '/life-cards/x', '/en/knowdes/life-cards']) expect(staticPage(p), p).toBe(false);
   });
 });
+
+import { switchHref } from './locale';
+describe('switchHref', () => {
+  it('targets the other language, keeps query and hash, and replaces any lang', () => {
+    expect(switchHref('/knowdes/x?tag=a#p-1', 'en')).toBe('/en/knowdes/x?tag=a&lang=en#p-1');
+    expect(switchHref('/en?lang=en', 'ja')).toBe('/?lang=ja');
+    expect(switchHref('/en/knowdes', 'ja')).toBe('/knowdes?lang=ja');
+  });
+});
