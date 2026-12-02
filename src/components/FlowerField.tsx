@@ -124,5 +124,5 @@ export function FlowerField({disabled}:{disabled:boolean}){
   };
  },[disabled]);
  if(disabled)return null;
- return <canvas ref={canvas} aria-hidden="true" data-flower-field data-blooms="0" data-patches="0" style={{position:'fixed',inset:0,width:'100vw',height:'100dvh',pointerEvents:'none',zIndex:40}} />;
+ return <canvas ref={canvas} aria-hidden="true" data-flower-field data-snapshot="2d" data-blooms="0" data-patches="0" style={{position:'fixed',inset:0,width:'100vw',height:'100dvh',pointerEvents:'none',zIndex:40}} />;
 }

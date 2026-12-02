@@ -192,3 +192,78 @@ test('revisiting a card page is not scrolled by the page itself', async ({ page 
     expect(moved).toEqual([]);
   }
 });
+
+// --- Leaving the home page for a deck: the site's VFX-JS shader dissolves the page around the card, then the card page loads. ---
+/** Logs page-transition phases into sessionStorage, which survives the document change within the tab. */
+const logTransitions = (page: Page) => page.addInitScript(() => {
+  addEventListener('pagetransition', e => {
+    const log = JSON.parse(sessionStorage.getItem('fx-log') ?? '[]'); const d = (e as CustomEvent<{ phase: string; reason?: string }>).detail; log.push(d.phase); if (d.reason) sessionStorage.setItem('fx-reason', d.reason);
+    sessionStorage.setItem('fx-log', JSON.stringify(log));
+  });
+});
+const transitionLog = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('fx-log') ?? '[]') as string[]);
+async function homeReady(page: Page, path: string) {
+  // The test GPU is software (SwiftShader): the home page's live WebGL art starves every frame, and the deck link rightly
+  // goes without the effect on a page that busy. Those two decorative canvases get no WebGL here (they have plain
+  // fallbacks), which leaves the page about as light as on a real GPU; VFX-JS keeps its context.
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return /webgl/.test(kind) && (this.dataset.testid === 'fluid-canvas' || this.hasAttribute('data-flower-field')) ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+  const hydrated = page.waitForResponse(r => r.url().endsWith('/auth/admin/status'));
+  await page.goto(path);
+  await hydrated;
+  // The renderer is fetched while idle after load; give it that moment so the test sees the effect, not the fallback.
+  await page.waitForTimeout(2500);
+  const tile = page.locator(`a[href="${path === '/' ? '' : path}/life-cards/"]`);
+  await tile.scrollIntoViewIfNeeded();
+  await expect.poll(async () => { const a = await page.evaluate(() => scrollY); await page.waitForTimeout(150); return a === await page.evaluate(() => scrollY); }).toBe(true);
+  return tile;
+}
+
+for (const { home, card, width } of [{ home: '/', card: '/life-cards/', width: 1280 }, { home: '/en', card: '/en/life-cards/', width: 1280 }, { home: '/', card: '/life-cards/', width: 390 }])
+  test(`${home} → ${card}: the page dissolves with the VFX-JS shader, the card page loads, and back returns cleanly (${width})`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 800 }, hasTouch: width === 390, isMobile: width === 390, reducedMotion: 'no-preference' });
+    const page = await context.newPage(), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+    await logTransitions(page);
+    const tile = await homeReady(page, home);
+    if (width === 390) await tile.tap(); else await tile.click();
+    await expect(page).toHaveURL(new RegExp(card.replace(/\//g, '\\/') + '$'));
+    await expect(page.locator('#card-front .tarot')).toBeVisible();
+    expect(await transitionLog(page), await page.evaluate(() => sessionStorage.getItem('fx-reason') ?? '')).toEqual(['start', 'end']);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp((home === '/' ? '' : home) + '\\/?$'));
+    await expect(tile).toBeVisible();
+    // Nothing of the effect is left over the returned page, and the page can scroll and be used.
+    await expect(page.locator('[data-page-transition="stage"]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.hasAttribute('data-page-transition-state'))).toBe(false);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+test('with reduced motion or without WebGL a deck link is an ordinary navigation', async ({ browser }) => {
+  for (const mode of ['reduced', 'no-webgl'] as const) {
+    const context = await browser.newContext({ reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference' }), page = await context.newPage();
+    await logTransitions(page);
+    if (mode === 'no-webgl') await page.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return /webgl/.test(kind) ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest); } as typeof real; });
+    await page.goto('/');
+    const tile = page.locator('a[href="/life-cards/"]');
+    await tile.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500);
+    await tile.click();
+    await expect(page).toHaveURL(/\/life-cards\/$/);
+    await expect(page.locator('#card-front .tarot')).toBeVisible();
+    expect(await transitionLog(page), mode).not.toContain('end');
+    await context.close();
+  }
+});
+
+test('a modified click on a deck keeps the plain link', async ({ page }) => {
+  await page.goto('/'); await expect(page.getByTestId('fluid-canvas')).toHaveAttribute('data-ready', 'true');
+  const tile = page.locator('a[href="/life-cards/"]');
+  const prevented = await tile.evaluate(a => { const e = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }); a.addEventListener('click', x => x.preventDefault(), { once: true }); const before = e.defaultPrevented; a.dispatchEvent(e); return before; });
+  expect(prevented).toBe(false);
+  await expect(page.locator('[data-page-transition="stage"]')).toHaveCount(0);
+});

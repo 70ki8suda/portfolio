@@ -22,6 +22,12 @@ export const STATE_ATTR = 'data-page-transition-state';
 export const TRANSITION_EVENT = 'pagetransition';
 
 const DURATION_SECONDS = 0.7;
+/** Leaving for another document: a little shorter, since the next page adds its own card morph. */
+const LEAVE_SECONDS = 0.55;
+/** A click on a deck always reaches its page within this time, whatever the effect is doing. */
+const LEAVE_DEADLINE_MS = 2000;
+/** The effect only starts if the page could be copied this soon after the click; a busy page just navigates. */
+const LEAVE_START_BUDGET_MS = 250;
 const STAGE_Z_INDEX = 2147483000;
 const ENGINE_TIMEOUT_MS = 2000;
 const RENDER_TIMEOUT_MS = 1500;
@@ -72,6 +78,10 @@ interface Run {
   markRendered: () => void;
   watchdog: number;
   previousScrollBehavior: string;
+  /** A leave run: the full-page navigation it ends in, whatever happens to the effect. */
+  leaveTo?: string;
+  /** The navigation has been started; nothing may start it again. */
+  left?: boolean;
 }
 
 class Skip extends Error {}
@@ -92,14 +102,20 @@ function within<T>(promise: Promise<T>, ms: number, reason: string): Promise<T> 
 
 type VfxModules = [typeof import('@vfx-js/core'), typeof import('@vfx-js/transitions')];
 let vfxModules: Promise<VfxModules> | undefined;
+let vfxLoaded = false;
 /** VFX-JS and its presets, fetched once for the whole visit and shared by every effect on the site. */
 export function loadVfx(): Promise<VfxModules> {
   vfxModules ??= Promise.all([import('@vfx-js/core'), import('@vfx-js/transitions')]);
-  vfxModules.catch(() => { vfxModules = undefined; });
+  vfxModules.then(() => { vfxLoaded = true; }, () => { vfxModules = undefined; });
   return vfxModules;
 }
 
 export interface PageTransitions {
+  /**
+   * Plays the shader from the page to a quiet surface that keeps only `keep`, then loads `href` as a document.
+   * False when it cannot (the caller then lets the link navigate itself); true means navigation is guaranteed.
+   */
+  leave(href: string, keep: HTMLElement): boolean;
   /** Call synchronously while the old page is still in the DOM. */
   beforeCommit(change: PathChange): void;
   /** Call once the router has rendered the new page and restored scroll. */
@@ -192,6 +208,121 @@ export function createPageTransitions(): PageTransitions {
     if (!run) return;
     cleanup(run);
     emit({ phase: 'abort', reason });
+    // A leave that cannot finish still goes where the reader asked, at once.
+    if (run.leaveTo && !run.left) { run.left = true; window.location.assign(run.leaveTo); }
+  }
+
+  /** The surface the page dissolves into: the page background, with a copy of `keep` where it sits now. */
+  function landing(keep: HTMLElement, box: DOMRect) {
+    const surface = document.createElement('div');
+    surface.style.cssText = `position:relative;width:100%;height:100%;background:${getComputedStyle(document.body).backgroundColor};`;
+    const copy = keep.cloneNode(true) as HTMLElement;
+    copy.removeAttribute('id');
+    for (const named of [copy, ...copy.querySelectorAll<HTMLElement>('[id]')]) named.removeAttribute('id');
+    // The live element keeps its view-transition name, so the next document can still pair it; a copy must not.
+    copy.style.cssText += `;position:absolute;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;`
+      + 'margin:0;transform:none;transition:none;animation:none;view-transition-name:none;box-sizing:border-box;';
+    surface.append(copy);
+    return surface;
+  }
+
+  async function playLeave(run: Run, keep: HTMLElement, box: DOMRect) {
+    const isCurrent = () => active === run;
+    const ready = await within(loadEngine(), ENGINE_TIMEOUT_MS, 'renderer did not load in time');
+    if (!isCurrent()) return;
+    if (!ready) {
+      unavailable = true;
+      throw new Skip('renderer unavailable');
+    }
+    const fonts = document.createElement('style');
+    if (ready.capture === 'dom-to-canvas') fonts.textContent = await within(loadFontCss(), FONT_WAIT_MS, 'fonts were not ready in time');
+    await run.snapshot.finalize();
+    if (!isCurrent()) return;
+    run.target.append(fonts);
+    const handle = ready.vfx.addTransition(run.target, { transition: ready.transition, duration: LEAVE_SECONDS });
+    run.handle = handle;
+    ready.vfx.canvas.style.visibility = 'visible';
+    ready.vfx.play();
+    emit({ phase: 'start', capture: ready.capture });
+    await handle.run(() => {
+      run.target.replaceChildren(fonts, landing(keep, box));
+      run.target.scrollTop = 0;
+    });
+    if (!isCurrent() || !run.leaveTo) return;
+    ready.vfx.canvas.style.visibility = 'hidden';
+    ready.vfx.stop();
+    clearTimeout(run.watchdog);
+    run.left = true;
+    run.host.dataset.leaving = '';
+    emit({ phase: 'end', capture: ready.capture, played: true });
+    // The quiet surface stays up until the next document replaces this one (or the page comes back from bfcache).
+    window.location.assign(run.leaveTo);
+  }
+
+  let preparing = false;
+  function leave(href: string, keep: HTMLElement): boolean {
+    if (disposed || active || preparing) return false;
+    const skip = (reason: string) => { emit({ phase: 'skip', reason }); return false; };
+    if (motionQuery.matches) return skip('reduced motion');
+    if (unavailable) return skip('renderer unavailable');
+    if (document.visibilityState !== 'visible') return skip('document hidden');
+    const viewport = currentViewport();
+    if (viewport.width < 1 || viewport.height < 1) return skip('no viewport');
+    // From here the navigation is ours to make: with the effect, or plainly if the page cannot be copied.
+    preparing = true;
+    const deadline = window.setTimeout(() => {
+      const run = active;
+      if (run?.leaveTo === href && !run.left) abort('took too long');
+      else if (!run && preparing) { emit({ phase: 'skip', reason: 'took too long' }); window.location.assign(href); }
+    }, LEAVE_DEADLINE_MS);
+    void prepareLeave(href, keep).finally(() => { preparing = false; });
+    window.addEventListener('pagehide', () => clearTimeout(deadline), { once: true });
+    return true;
+  }
+
+  async function prepareLeave(href: string, keep: HTMLElement) {
+    const plain = (reason: string) => { emit({ phase: 'skip', reason }); window.location.assign(href); };
+    // The renderer code must already be here (it is fetched while idle): a click never waits for a download.
+    const ready = vfxLoaded ? await loadEngine() : null;
+    if (!ready) return plain('renderer not loaded yet');
+    // Measured from here: setting up the renderer is a one-off cost, not a sign of a busy page.
+    const clicked = performance.now();
+    // A click follows its pointerdown in the same task, before any frame: live canvases (the backdrop) need a
+    // frame of their own to be read. Only for a moment; a page too busy to give one goes without the effect.
+    for (;;) {
+      await afterOtherFrames();
+      // Another navigation began meanwhile: the reader went elsewhere, so this one is dropped.
+      if (disposed || active) { emit({ phase: 'skip', reason: 'superseded by another navigation' }); return; }
+      if (rememberStills(visibleCanvases())) break;
+      if (performance.now() - clicked > LEAVE_START_BUDGET_MS) return plain('page too busy');
+    }
+    let snapshot: PageSnapshot;
+    try { snapshot = snapshotPage(); } catch { return plain('page could not be copied'); }
+    if (snapshot.blockers.length > 0) { snapshot.dispose(); return plain(`page shows ${snapshot.blockers.join(', ')}`); }
+    const scrollY = window.scrollY, box = keep.getBoundingClientRect();
+    const { host, target } = createStage();
+    target.append(snapshot.content);
+    document.body.append(host);
+    snapshot.place(target);
+    if (Math.abs(target.scrollTop - scrollY) > 1 || !snapshot.matchesPage()) {
+      snapshot.dispose();
+      host.remove();
+      return plain('copy of the page does not match its layout');
+    }
+    const root = document.documentElement;
+    const run: Run = {
+      host, target, snapshot, handle: null, rendered: Promise.resolve(), markRendered: () => {},
+      watchdog: window.setTimeout(() => abort('timed out'), WATCHDOG_MS),
+      previousScrollBehavior: root.style.scrollBehavior,
+      leaveTo: href,
+    };
+    active = run;
+    root.setAttribute(STATE_ATTR, 'running');
+    playLeave(run, keep, box).catch((error: unknown) => {
+      if (active !== run) return;
+      if (!(error instanceof Skip)) console.warn('[page-transition] leaving without the effect:', error);
+      abort(error instanceof Error ? error.message : 'failed');
+    });
   }
 
   /** Copies the new page once its canvases, if any, have drawn a frame that can be read. */
@@ -270,7 +401,9 @@ export function createPageTransitions(): PageTransitions {
   function beforeCommit(change: PathChange) {
     if (disposed) return;
     if (active) {
-      // Rapid navigation: show the live page at once; this navigation is a plain cut.
+      // Rapid navigation: show the live page at once; this navigation is a plain cut. A pending leave is dropped:
+      // the reader went somewhere else first.
+      if (active.leaveTo) active.left = true;
       abort('superseded by another navigation');
       return;
     }
@@ -344,8 +477,13 @@ export function createPageTransitions(): PageTransitions {
   window.addEventListener('keydown', onScrollKey);
 
   const onMotionChange = () => { if (motionQuery.matches) abort('reduced motion'); };
-  const onPageHide = () => abort('page hidden');
-  const onVisibility = () => { if (document.visibilityState !== 'visible') abort('document hidden'); };
+  // Once a leave has started its navigation, its surface must stay until the next document takes over.
+  const onPageHide = () => { if (!active?.left) abort('page hidden'); };
+  // Coming back from the back/forward cache: the page is shown as it was, without the leave's surface.
+  const onPageShow = (event: PageTransitionEvent) => { if (event.persisted && active?.left) abort('restored from history'); };
+  // A run that already handed over to the next page stays as it is (the page is going away; a back/forward
+  // restore clears it on pageshow).
+  const onVisibility = () => { if (document.visibilityState !== 'visible' && !active?.left) abort('document hidden'); };
   const onPopState = (event: PopStateEvent) => {
     if ((event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) lastUaTransition = performance.now();
   };
@@ -373,6 +511,7 @@ export function createPageTransitions(): PageTransitions {
 
   motionQuery.addEventListener('change', onMotionChange);
   window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', onPageShow);
   window.addEventListener('popstate', onPopState);
   document.addEventListener('visibilitychange', onVisibility);
   const intentEvents = ['pointerover', 'pointerdown', 'focusin'] as const;
@@ -386,7 +525,8 @@ export function createPageTransitions(): PageTransitions {
     }, 1200);
   }
 
-  return {
+  const api: PageTransitions = {
+    leave,
     beforeCommit,
     rendered() { active?.markRendered(); },
     dispose() {
@@ -397,11 +537,19 @@ export function createPageTransitions(): PageTransitions {
       abort('disposed');
       motionQuery.removeEventListener('change', onMotionChange);
       window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('popstate', onPopState);
       document.removeEventListener('visibilitychange', onVisibility);
       for (const type of intentEvents) document.removeEventListener(type, onLinkIntent, { capture: true });
       void engine?.then((ready) => ready?.vfx.destroy());
       engine = undefined;
+      if (current === api) current = null;
     },
   };
+  current = api;
+  return api;
 }
+
+let current: PageTransitions | null = null;
+/** For plain links to other documents (the card pages): see `PageTransitions.leave`. */
+export const leavePage = (href: string, keep: HTMLElement) => current?.leave(href, keep) ?? false;

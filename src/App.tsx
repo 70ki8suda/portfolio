@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Link } from '@tanstack/react-router';
 import { CAMERA_REST, type CameraTurn } from './scene/fluid/grass';
@@ -19,11 +19,18 @@ import { localizePath } from './i18n/locale';
 import { useLocale, useMessages } from './i18n/messages';
 import { appMessages } from './app.messages';
 import { useOwner } from './dream/useOwner';
+import { leavePage } from './transitions/pageTransition';
 
 export default function App() {
   const t = useMessages(appMessages);
   const locale = useLocale();
   const owner = useOwner();
+  // A plain left click on a deck dissolves the page around the card with the site's VFX-JS shader, then loads the
+  // card page, whose own view transition grows the card. Anything else (new tab, keyboard modifiers) is a plain link.
+  const toDeck = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (leavePage(event.currentTarget.href, event.currentTarget)) event.preventDefault();
+  };
   const [camera, setCamera] = useState<CameraTurn>(CAMERA_REST);
   const artworkRef = useRef<HTMLElement>(null);
   const cameraRef = useRef(camera);
@@ -62,7 +69,7 @@ export default function App() {
         </section>
 
         <div lang={locale} data-decks={owner ? 2 : 1} {...stylex.props(page.deckEntry, !owner && page.deckEntrySingle)}>
-          <a href={localizePath('/life-cards/', locale)} {...stylex.props(page.deckLink, page.deckLife)}>
+          <a href={localizePath('/life-cards/', locale)} onClick={toDeck} {...stylex.props(page.deckLink, page.deckLife)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
             {/* Garden, net, ring, breath: a sprout inside a ring, over a woven ground. */}
             <svg aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" {...stylex.props(page.deckEmblem)}>
@@ -74,7 +81,7 @@ export default function App() {
             <span aria-hidden="true" {...stylex.props(page.deckArrow)}><ArrowIcon /></span>
           </a>
           {/* The dream deck is the owner's own; its link appears only once the server confirms the session. */}
-          {owner && <a href={localizePath('/dream-cards/', locale)} {...stylex.props(page.deckLink, page.deckDream)}>
+          {owner && <a href={localizePath('/dream-cards/', locale)} onClick={toDeck} {...stylex.props(page.deckLink, page.deckDream)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
             {/* From our home: a house under a crescent moon and a few stars. */}
             <svg aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" {...stylex.props(page.deckEmblem)}>

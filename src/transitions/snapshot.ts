@@ -93,6 +93,9 @@ export function captureCanvas(source: HTMLCanvasElement): HTMLCanvasElement | nu
     const probeContext = probe.getContext('2d', { willReadFrequently: true });
     if (!probeContext) return null;
     probeContext.drawImage(still, 0, 0, 16, 16);
+    // Blank from WebGL usually means the drawing buffer was read outside its frame. A 2D canvas keeps its pixels,
+    // so a canvas that says it is one (`data-snapshot="2d"`) may really be empty: that is a valid still.
+    if (source.dataset.snapshot === '2d') return still;
     return isBlankPixels(probeContext.getImageData(0, 0, 16, 16).data) ? null : still;
   } catch {
     return null; // tainted or lost
