@@ -1,5 +1,5 @@
 /**
- * Translation tooling (contract: /tmp/70ki8suda-i18n-contract.md, mirrored in docs/i18n.md).
+ * Translation tooling (see docs/i18n.md).
  *
  *   npm run i18n:source -- <slug>        Japanese paragraphs, anchors and sourceHash for one article (JSON)
  *   npm run i18n:source -- --graph       every graph string that needs English, with its `source` hash (JSON)
