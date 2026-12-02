@@ -110,3 +110,11 @@ describe('locale redirect', () => {
     expect(redirect('/en/knowdes', { country: 'JP', cookie: 'lang=en' })).toBeNull();
   });
 });
+
+import { staticPage } from './staticPages';
+describe('static pages', () => {
+  it('recognises both languages and nothing else', () => {
+    for (const p of ['/life-cards/', '/life-cards', '/en/life-cards/', '/en/dream-cards/index.html', '/analytics-preferences/']) expect(staticPage(p), p).toBe(true);
+    for (const p of ['/', '/en', '/knowdes', '/life-cards/x', '/en/knowdes/life-cards']) expect(staticPage(p), p).toBe(false);
+  });
+});

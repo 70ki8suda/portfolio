@@ -7,6 +7,15 @@
     "nodejs_compat"
   ],
   "workers_dev": true,
+  // Static pages go through the Worker first so a first US visit can be sent to /en; the Worker serves them
+  // back from ASSETS. Keep in step with src/i18n/staticPages.ts.
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/life-cards", "/life-cards/*", "/dream-cards", "/dream-cards/*", "/analytics-preferences", "/analytics-preferences/*",
+      "/en", "/en/*"
+    ]
+  },
   "routes": [
     {
       "pattern": "70ki8suda.com",

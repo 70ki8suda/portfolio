@@ -3,6 +3,8 @@ import {handleMusic,type MusicEnv} from './music/http.server';
 import {handleInteractions,type InteractionDeps,type InteractionsEnv} from './interactions/http.server';
 import {interactionPost} from './interactions/post.server';
 import {memoryStore} from './interactions/store.server';
+import {localeRedirect} from './i18n/redirect.server';
+import {staticPage} from './i18n/staticPages';
 export {MusicStore} from './music/MusicStore.server';
 
 // The local dev server has no secrets and no D1: it gets throwaway values and an in-memory store.
@@ -20,6 +22,15 @@ function interactions(request:Request,env:InteractionsEnv){
  }
  return handleInteractions(request,env,deps);
 }
+type CfRequest=Request&{cf?:{country?:string;botManagement?:{verifiedBot?:boolean}}};
+type AssetsEnv={ASSETS?:{fetch(request:Request):Promise<Response>}};
 export default {
- async fetch(request:Request,env:MusicEnv&InteractionsEnv){return await interactions(request,env)??await handleMusic(request,env)??handler.fetch(request);},
+ async fetch(request:CfRequest,env:MusicEnv&InteractionsEnv&AssetsEnv){
+  // Language routing runs before anything else, but only ever answers document loads of non-API paths.
+  const moved=localeRedirect(request,request.cf?.country,request.cf?.botManagement?.verifiedBot);
+  if(moved)return moved;
+  // Static pages reach the Worker only because wrangler lists them in run_worker_first; ASSETS.fetch never re-enters it.
+  if(env.ASSETS&&staticPage(new URL(request.url).pathname))return env.ASSETS.fetch(request);
+  return await interactions(request,env)??await handleMusic(request,env)??handler.fetch(request);
+ },
 };
