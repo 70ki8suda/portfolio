@@ -65,8 +65,9 @@ export const page = stylex.create({
   identityDot: { color: color.amber },
   headerDescriptor: { color: color.textSoft, display: { default: 'block', '@media (max-width: 1100px)': 'none' } },
   // On a phone each link is a full touch target; the row is pulled out by the link's padding so its text still ends on the gutter.
-  nav: { display: 'flex', alignItems: 'center', gap: { default: 32, '@media (max-width: 680px)': 4 }, marginRight: { default: 0, '@media (max-width: 680px)': -12 } },
-  navLink: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, minWidth: { default: 0, '@media (max-width: 680px)': space.control }, minHeight: space.control, paddingInline: { default: 0, '@media (max-width: 680px)': 12 }, color: { default: color.text, ':hover': color.cyan }, textShadow: '0 1px 3px rgba(255,255,255,0.95)', fontWeight: 500, fontSize: 13, transitionProperty: 'color', transitionDuration: '180ms' },
+  // Below 400px the padding narrows so four links (with the language switch) fit a 320px screen.
+  nav: { display: 'flex', alignItems: 'center', gap: { default: 32, '@media (max-width: 680px)': 4 }, marginRight: { default: 0, '@media (min-width: 401px) and (max-width: 680px)': -12, '@media (max-width: 400px)': -8 } },
+  navLink: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, minWidth: { default: 0, '@media (max-width: 680px)': space.control }, minHeight: space.control, paddingInline: { default: 0, '@media (min-width: 401px) and (max-width: 680px)': 12, '@media (max-width: 400px)': 8 }, color: { default: color.text, ':hover': color.cyan }, textShadow: '0 1px 3px rgba(255,255,255,0.95)', fontWeight: 500, fontSize: 13, transitionProperty: 'color', transitionDuration: '180ms' },
   navArrow: { display: { default: 'block', '@media (max-width: 460px)': 'none' } },
   // Keep the canvas composition stable when browser chrome or window height changes.
   hero: { position: 'relative', height: { default: 'clamp(720px, 62.5vw, 1080px)', '@media (max-width: 680px), (max-height: 500px) and (pointer: coarse)': 'min(820px, 92svh)' }, isolation: 'isolate' },
