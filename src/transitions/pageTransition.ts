@@ -90,6 +90,15 @@ function within<T>(promise: Promise<T>, ms: number, reason: string): Promise<T> 
   });
 }
 
+type VfxModules = [typeof import('@vfx-js/core'), typeof import('@vfx-js/transitions')];
+let vfxModules: Promise<VfxModules> | undefined;
+/** VFX-JS and its presets, fetched once for the whole visit and shared by every effect on the site. */
+export function loadVfx(): Promise<VfxModules> {
+  vfxModules ??= Promise.all([import('@vfx-js/core'), import('@vfx-js/transitions')]);
+  vfxModules.catch(() => { vfxModules = undefined; });
+  return vfxModules;
+}
+
 export interface PageTransitions {
   /** Call synchronously while the old page is still in the DOM. */
   beforeCommit(change: PathChange): void;
@@ -100,7 +109,6 @@ export interface PageTransitions {
 
 export function createPageTransitions(): PageTransitions {
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let modules: Promise<[typeof import('@vfx-js/core'), typeof import('@vfx-js/transitions')]> | undefined;
   let engine: Promise<Engine | null> | undefined;
   let unavailable = false;
   let disposed = false;
@@ -112,10 +120,7 @@ export function createPageTransitions(): PageTransitions {
     window.dispatchEvent(new CustomEvent<PageTransitionEventDetail>(TRANSITION_EVENT, { detail }));
   };
 
-  const loadModules = () => {
-    modules ??= Promise.all([import('@vfx-js/core'), import('@vfx-js/transitions')]);
-    return modules;
-  };
+  const loadModules = loadVfx;
 
   const loadFontCss = () => embeddedFontCss().catch(() => '');
 

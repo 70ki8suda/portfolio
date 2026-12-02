@@ -1,4 +1,4 @@
-// One-shot WebGL effects shared by the home gallery and the two card pages.
+// One-shot WebGL decoration for the static card pages (the light passing over a drawn card).
 // Each call owns a context only while it plays and gives it back when it ends, is cancelled or fails.
 // A caller always gets a boolean: false means "nothing was drawn, show the plain version".
 const VERT = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
@@ -6,12 +6,6 @@ const NOISE = 'precision mediump float;varying vec2 v;uniform float t;uniform fl
   + 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
   + 'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}'
   + 'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p*=2.02;a*=.5;}return s;}';
-// The picture appears from a point behind a wandering edge that bends the image slightly and carries a thin light.
-const REVEAL = NOISE + 'uniform sampler2D tex;uniform vec2 o;void main(){'
-  + 'vec2 d=(v-o)*vec2(aspect,1.);float dist=length(d);float nz=fbm(v*vec2(aspect,1.)*3.5+t*.6);'
-  + 'float edge=t*3.1-.2-(dist+(nz-.5)*.38);float a=smoothstep(0.,.12,edge);'
-  + 'float rim=smoothstep(0.,.05,edge)*(1.-smoothstep(.05,.24,edge));vec2 dir=dist>0.?d/dist:vec2(0.);'
-  + 'vec3 c=texture2D(tex,clamp(v-dir*rim*.02/vec2(aspect,1.),0.,1.)).rgb+rim*vec3(.5,.74,.7)*.55;gl_FragColor=vec4(c*a,a);}';
 // A band of water-like light crosses a transparent surface once.
 const SWEEP = NOISE + 'uniform vec3 tint;void main(){'
   + 'float along=v.x*.75+v.y*.6;float nz=fbm(v*vec2(aspect,1.)*4.+t);float c=mix(-.35,1.7,t);'
@@ -67,17 +61,6 @@ function play(canvas, fragment, duration, signal, setup) {
       };
       frame = requestAnimationFrame(draw);
     } catch { finish(false); }
-  });
-}
-
-/** Draws `image` (a loaded, same-origin <img>) into `canvas`, appearing outward from `origin` ([0..1, 0..1] from the top left). */
-export function reveal(canvas, image, { origin = [0.5, 0.5], duration = 700, signal } = {}) {
-  if (!image.complete || !image.naturalWidth) return Promise.resolve(false);
-  return play(canvas, REVEAL, duration, signal, (gl, program, keep) => {
-    gl.bindTexture(gl.TEXTURE_2D, keep('Texture', gl.createTexture()));
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    for (const [name, value] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
-    gl.uniform1i(gl.getUniformLocation(program, 'tex'), 0); gl.uniform2f(gl.getUniformLocation(program, 'o'), origin[0], origin[1]);
   });
 }
 

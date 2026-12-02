@@ -4,10 +4,13 @@ const open = async (page: Page, reduced = false) => {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await page.goto('/');
   const link = page.getByRole('link', { name: '生命を育む植物工場（画像を大きく表示）' });
-  await link.scrollIntoViewIfNeeded();
-  await expect(link.locator('img')).toHaveJSProperty('complete', true);
   // Before hydration the link is an ordinary link to the picture; these tests are about the enhanced behaviour.
   await expect(page.getByTestId('fluid-canvas')).toHaveAttribute('data-ready', 'true');
+  // Scrolled only after hydration (which may restore the page to its top), then left to come to rest: the page
+  // scrolls smoothly, and the tests measure scroll.
+  await link.scrollIntoViewIfNeeded();
+  await expect(link.locator('img')).toHaveJSProperty('complete', true);
+  await expect.poll(async () => { const a = await page.evaluate(() => scrollY); await page.waitForTimeout(150); return a === await page.evaluate(() => scrollY); }).toBe(true);
   return link;
 };
 const shown = (page: Page) => page.getByRole('dialog', { name: '生命を育む植物工場' });
@@ -73,9 +76,22 @@ test('with reduced motion the enlargement appears at once without any effect can
 });
 
 test('without WebGL the picture is still shown', async ({ page }) => {
-  await page.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return this.dataset.galleryEffect !== undefined ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest); } as typeof real; });
   const link = await open(page);
+  // From here on no new WebGL context can be made (the running backdrop keeps its own), as on a device without it.
+  await page.evaluate(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return /webgl/.test(kind) ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest); } as typeof real; });
   await link.click(); await settled(page);
+  expect(await page.locator('canvas[data-gallery-effect]').count()).toBe(0);
+  await page.keyboard.press('Escape'); await expect(link).toBeFocused({ timeout: 15_000 });
+});
+
+test('the enlargement plays the VFX-JS shader inside the dialog and leaves nothing behind', async ({ page }) => {
+  const link = await open(page);
+  // The first opening may show the picture plainly while VFX-JS is still loading (dev server); the second must play.
+  await link.click(); await settled(page); await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.evaluate(() => new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n instanceof HTMLCanvasElement && n.hasAttribute('data-gallery-effect')) (window as unknown as { effectIn: string }).effectIn = n.parentElement?.tagName ?? ''; }))).observe(document.body, { childList: true, subtree: true }));
+  await link.click(); await settled(page);
+  expect(await page.evaluate(() => (window as unknown as { effectIn?: string }).effectIn)).toBe('DIALOG');
+  await expect(page.locator('[data-gallery-effect]')).toHaveCount(0);
   await page.keyboard.press('Escape'); await expect(link).toBeFocused({ timeout: 15_000 });
 });
 

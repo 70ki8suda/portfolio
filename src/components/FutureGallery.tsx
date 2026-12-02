@@ -4,6 +4,7 @@ import { page } from '../styles/page.stylex';
 import { shared } from '../styles/shared.stylex';
 import { useLocale, useMessages } from '../i18n/messages';
 import { galleryMessages } from './gallery.messages';
+import { playElementTransition } from '../transitions/elementTransition';
 import './futureGallery.css';
 
 const GALLERY = [{ file: 'plant-factory' }, { file: 'garden-city' }];
@@ -11,27 +12,18 @@ type Item = (typeof GALLERY)[number];
 const small = (file: string) => `/images/future/${file}-960.webp`;
 const large = (file: string) => `/images/future/${file}.webp`;
 
-interface Effects { reveal(canvas: HTMLCanvasElement, image: HTMLImageElement, options: { origin: [number, number]; duration: number; signal: AbortSignal }): Promise<boolean> }
-// A plain module in /public shared with the static card pages; loaded only when a picture is first opened.
-// It is fetched as a file and imported from a blob, because the dev server refuses to import anything under /public.
-let effects: Promise<Effects> | undefined;
-const loadEffects = () => effects ??= fetch('/fx/organic.js', { signal: AbortSignal.timeout(4000) }).then(async response => {
-  if (!response.ok) throw Error('effects unavailable');
-  const url = URL.createObjectURL(new Blob([await response.text()], { type: 'text/javascript' }));
-  try { return await (import(/* @vite-ignore */ url) as Promise<Effects>); } finally { URL.revokeObjectURL(url); }
-}).catch(error => { effects = undefined; throw error; });
-/** The picture never waits longer than this for the effect code; it is then shown plainly. */
+/** The picture never waits longer than this for the effect to start; it is then shown plainly. */
 const EFFECT_WAIT_MS = 1200;
 const motionAllowed = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const towards = (from: DOMRect, to: DOMRect) => `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
 
-interface Opened { item: Item; link: HTMLAnchorElement; origin: [number, number] }
+interface Opened { item: Item; link: HTMLAnchorElement }
 
 /**
  * The picture grows from its place in the page into a modal that Escape, the button or the backdrop closes.
  * The shader only decorates the opening: without it, or without motion, the same picture is simply there.
  */
-function Enlarged({ item, link, origin, onClosed }: Opened & { onClosed(): void }) {
+function Enlarged({ item, link, onClosed }: Opened & { onClosed(): void }) {
   const t = useMessages(galleryMessages);
   const text = t.items[item.file];
   const locale = useLocale();
@@ -60,13 +52,19 @@ function Enlarged({ item, link, origin, onClosed }: Opened & { onClosed(): void 
     box.showModal(); link.style.visibility = 'hidden';
     if (motionAllowed()) {
       stage.animate([{ transform: towards(from, stage.getBoundingClientRect()) }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      const canvas = document.createElement('canvas'); canvas.dataset.galleryEffect = ''; canvas.setAttribute('aria-hidden', 'true');
-      image.style.opacity = '0'; stage.append(canvas);
+      // The VFX-JS shader (the same one as the page transitions) turns an empty frame into the picture. It runs on a
+      // plain overlay outside React's tree, so the dialog's own content is never moved or wrapped.
+      const overlay = document.createElement('div'); overlay.dataset.galleryEffect = ''; overlay.setAttribute('aria-hidden', 'true');
+      overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+      image.style.opacity = '0'; stage.append(overlay);
+      const effect = new AbortController();
       // Whatever happens to the effect, the picture itself ends up visible.
-      const show = () => { canvas.remove(); image.style.opacity = '1'; };
+      const show = () => { effect.abort(); overlay.remove(); image.style.opacity = '1'; };
       const waited = setTimeout(show, EFFECT_WAIT_MS);
       cancelled.signal.addEventListener('abort', () => { clearTimeout(waited); show(); });
-      void loadEffects().then(fx => { clearTimeout(waited); return canvas.isConnected ? fx.reveal(canvas, thumb, { origin, duration: 720, signal: cancelled.signal }) : false; }).catch(() => false).then(show);
+      const still = thumb.cloneNode() as HTMLImageElement; still.removeAttribute('loading'); still.removeAttribute('class');
+      still.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; still.alt = '';
+      void playElementTransition(overlay, () => { clearTimeout(waited); overlay.append(still); }, { wrapper: box, duration: 0.72, signal: effect.signal, canvasAttribute: 'data-gallery-effect' }).then(show);
     }
     const full = new Image(); full.src = large(item.file);
     void full.decode().then(() => { if (!cancelled.signal.aborted) image.src = full.src; }).catch(() => { /* the smaller picture stays */ });
@@ -81,7 +79,7 @@ function Enlarged({ item, link, origin, onClosed }: Opened & { onClosed(): void 
     const onClose = () => { if (box.dataset.remount !== undefined) { delete box.dataset.remount; return; } restore(); link.focus({ preventScroll: true }); onClosed(); };
     box.addEventListener('cancel', onCancel); box.addEventListener('click', onClick); box.addEventListener('close', onClose);
     return () => { box.removeEventListener('cancel', onCancel); box.removeEventListener('click', onClick); box.removeEventListener('close', onClose); restore(); if (box.open) { box.dataset.remount = ''; box.close(); } };
-  }, [item, link, origin, onClosed]);
+  }, [item, link, onClosed]);
   return (
     <dialog ref={dialog} className={zoomed ? 'gallery-box is-zoomed' : 'gallery-box'} aria-label={text.title} lang={locale}>
       <button type="button" className="gallery-close" aria-label={t.close}>×</button>
@@ -103,10 +101,7 @@ export function FutureGallery() {
     // New tab, new window, download and context-menu gestures keep the plain link to the full picture.
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || typeof HTMLDialogElement === 'undefined') return;
     event.preventDefault();
-    const box = event.currentTarget.querySelector('img')!.getBoundingClientRect(), within = (value: number) => Math.min(1, Math.max(0, value));
-    // A keyboard activation has no pointer position: the picture then appears from its centre.
-    const origin: [number, number] = event.detail === 0 ? [0.5, 0.5] : [within((event.clientX - box.left) / box.width), within((event.clientY - box.top) / box.height)];
-    setOpened({ item, link: event.currentTarget, origin });
+    setOpened({ item, link: event.currentTarget });
   };
   return (
     <section aria-labelledby="gallery-heading" lang={locale} {...stylex.props(page.gallery)}>
