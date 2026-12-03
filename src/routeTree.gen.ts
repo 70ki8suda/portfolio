@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogRouteRouteImport } from './routes/blog/route'
+import { Route as HeartSutraRouteImport } from './routes/heart-sutra'
 import { Route as KnowdesRouteRouteImport } from './routes/knowdes/route'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const BlogRouteRoute = BlogRouteRouteImport.update({
   id: '/blog',
   path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HeartSutraRoute = HeartSutraRouteImport.update({
+  id: '/heart-sutra',
+  path: '/heart-sutra',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KnowdesRouteRoute = KnowdesRouteRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/blog': typeof BlogRouteRouteWithChildren
   '/knowdes': typeof KnowdesRouteRouteWithChildren
+  '/heart-sutra': typeof HeartSutraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/knowdes/$slug': typeof KnowdesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/heart-sutra': typeof HeartSutraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/knowdes/$slug': typeof KnowdesSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -74,6 +82,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/blog': typeof BlogRouteRouteWithChildren
   '/knowdes': typeof KnowdesRouteRouteWithChildren
+  '/heart-sutra': typeof HeartSutraRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/knowdes/$slug': typeof KnowdesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -85,17 +94,25 @@ export interface FileRouteTypes {
     | '/'
     | '/blog'
     | '/knowdes'
+    | '/heart-sutra'
     | '/blog/$slug'
     | '/knowdes/$slug'
     | '/blog/'
     | '/knowdes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/blog/$slug' | '/knowdes/$slug' | '/blog' | '/knowdes'
+  to:
+    | '/'
+    | '/heart-sutra'
+    | '/blog/$slug'
+    | '/knowdes/$slug'
+    | '/blog'
+    | '/knowdes'
   id:
     | '__root__'
     | '/'
     | '/blog'
     | '/knowdes'
+    | '/heart-sutra'
     | '/blog/$slug'
     | '/knowdes/$slug'
     | '/blog/'
@@ -106,6 +123,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BlogRouteRoute: typeof BlogRouteRouteWithChildren
   KnowdesRouteRoute: typeof KnowdesRouteRouteWithChildren
+  HeartSutraRoute: typeof HeartSutraRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -122,6 +140,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog'
       preLoaderRoute: typeof BlogRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/heart-sutra': {
+      id: '/heart-sutra'
+      path: '/heart-sutra'
+      fullPath: '/heart-sutra'
+      preLoaderRoute: typeof HeartSutraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/knowdes': {
@@ -194,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BlogRouteRoute: BlogRouteRouteWithChildren,
   KnowdesRouteRoute: KnowdesRouteRouteWithChildren,
+  HeartSutraRoute: HeartSutraRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
