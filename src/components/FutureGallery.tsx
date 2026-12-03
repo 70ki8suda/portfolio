@@ -4,7 +4,7 @@ import { page } from '../styles/page.stylex';
 import { shared } from '../styles/shared.stylex';
 import { useLocale, useMessages } from '../i18n/messages';
 import { galleryMessages } from './gallery.messages';
-import { playFocus } from '../transitions/elementTransition';
+import { playGlitch } from '../transitions/elementTransition';
 import './futureGallery.css';
 
 const GALLERY = [{ file: 'plant-factory' }, { file: 'garden-city' }];
@@ -16,8 +16,8 @@ const large = (file: string) => `/images/future/${file}.webp`;
 const OPEN_MS = 480;
 /** Closing: back to its place, a little quicker. */
 const CLOSE_MS = 380;
-/** The sharper file may replace the shown one before the focus effect, if it is ready by then. */
-const SHARPEN_WAIT_MS = 400;
+/** Seconds of the landing glitch. */
+const GLITCH_SECONDS = 0.32;
 const motionAllowed = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // From the stage's top left corner (the animations set that origin), so the picture lands exactly on `from`.
 const towards = (from: DOMRect, to: DOMRect) => `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
@@ -29,7 +29,8 @@ interface Opened { item: Item; link: HTMLAnchorElement }
 /**
  * The picture grows from its place in the page into a modal that Escape, the button or the backdrop closes, and
  * shrinks back to the same place. The thumbnail's own (already decoded) picture is on screen from the first frame,
- * so the image is visible while it moves. At full size, VFX-JS adds a short focus adjustment.
+ * so the image is visible while it moves. As it lands, VFX-JS glitches it for a moment, as if it were still
+ * decoding, and leaves the original picture exactly.
  */
 function Enlarged({ item, link, onClosed }: Opened & { onClosed(): void }) {
   const t = useMessages(galleryMessages);
@@ -60,29 +61,29 @@ function Enlarged({ item, link, onClosed }: Opened & { onClosed(): void }) {
     const from = thumb.getBoundingClientRect();
     root.style.overflow = 'hidden'; if (gutter > 0) root.style.paddingRight = `${gutter}px`;
     box.showModal(); link.style.visibility = 'hidden';
-    // The sharper file always replaces the shown one once decoded; outside the focus effect.
+    // The sharper file always replaces the shown one once decoded; never during the glitch.
     const full = new Image(); full.src = large(item.file);
     const sharp = full.decode().then(() => true, () => false);
-    let focusing = false;
-    const sharpen = () => { if (!cancelled.signal.aborted && !focusing) image.src = full.src; };
+    let glitching = false;
+    const sharpen = () => { if (!cancelled.signal.aborted && !glitching) image.src = full.src; };
     void sharp.then(ok => { if (ok) sharpen(); });
     // Marks the dialog once nothing moves any more (for tests and for anyone inspecting the page).
     const rest = () => { if (!cancelled.signal.aborted) box.dataset.rest = ''; };
-    const settle = async () => {
-      // Prefer the decoded full-size picture for the effect.
-      await Promise.race([sharp, new Promise(done => setTimeout(done, SHARPEN_WAIT_MS))]);
-      if (cancelled.signal.aborted || !motionAllowed()) return rest();
-      focusing = true;
-      await playFocus(image, { wrapper: box, duration: 0.36, signal: cancelled.signal, canvasAttribute: 'data-gallery-effect' });
-      focusing = false;
-      void sharp.then(ok => { if (ok) sharpen(); });
-      rest();
-    };
     if (motionAllowed()) {
       // The scroll box would clip the picture while it is still outside it.
       scroll.style.overflow = 'visible';
       const move = stage.animate([{ transform: towards(from, still(stage)), transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: OPEN_MS, easing: 'cubic-bezier(.22,.8,.24,1)' });
-      void move.finished.then(() => { if (!cancelled.signal.aborted) { scroll.style.overflow = ''; void settle(); } }, () => undefined);
+      // On landing VFX-JS takes over the picture already shown (decoded) and glitches it; set up on a real GPU in
+      // well under 100ms, and never while the picture is still moving. The sharper file follows once it has passed.
+      glitching = true;
+      void move.finished.then(async () => {
+        if (cancelled.signal.aborted) return;
+        scroll.style.overflow = '';
+        await playGlitch(image, { wrapper: box, duration: GLITCH_SECONDS, signal: cancelled.signal, canvasAttribute: 'data-gallery-effect' });
+        glitching = false;
+        void sharp.then(ok => { if (ok) sharpen(); });
+        rest();
+      }, () => undefined);
     } else rest();
     const close = () => {
       if (closing) return; closing = true; cancelled.abort();
