@@ -11,9 +11,13 @@ export const page = stylex.create({
   galleryCaption: { marginTop: 10, fontFamily: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif', fontSize: { default: 16, '@media (max-width: 680px)': 15 }, lineHeight: 1.6, letterSpacing: '0.06em', color: color.text },
   // Two small cards, a pair: same frame, different emblem and accent, so the two decks read as siblings but not as one.
   deckEntry: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: { default: 20, '@media (max-width: 680px)': 12 }, maxWidth: 560, marginInline: 'auto', paddingInline: space.gutter, paddingBlock: { default: 56, '@media (max-width: 680px)': 36 }, boxSizing: 'content-box' },
-  deckEntrySingle: { gridTemplateColumns: 'minmax(0, 260px)', justifyContent: 'center' },
+  // With the owner's dream deck there are three: one row on a wide screen, two then one on a phone.
+  deckEntryThree: { gridTemplateColumns: { default: 'repeat(3, minmax(0, 1fr))', '@media (max-width: 680px)': 'repeat(2, minmax(0, 1fr))' }, maxWidth: 840 },
   deckLink: {
-    position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', gap: 14, aspectRatio: '5 / 7', boxSizing: 'border-box',
+    position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', gap: 14, boxSizing: 'border-box',
+    // A playing card's 5:7 where there is room. On a phone a long title (English) needs more height than 5:7 gives,
+    // so the tiles take their content's height there and the row stretches them to one height.
+    aspectRatio: { default: '5 / 7', '@media (max-width: 680px)': 'auto' }, minHeight: { default: 0, '@media (max-width: 680px)': 230 },
     padding: { default: 22, '@media (max-width: 680px)': 14 }, textAlign: 'center',
     backgroundColor: color.surfaceRaised, borderWidth: 1, borderStyle: 'solid', borderColor: color.border, borderRadius: 10,
     boxShadow: { default: '0 6px 24px rgba(55, 48, 38, 0.06)', ':hover': depth.panel },
@@ -26,6 +30,8 @@ export const page = stylex.create({
   // The names pair each link with the large card on its page for the browser's cross-document transition.
   deckLife: { borderColor: { default: color.border, ':hover': color.cyan }, '--deck-accent': color.cyan, viewTransitionName: 'deck-life' },
   deckDream: { borderColor: { default: color.border, ':hover': color.amber }, '--deck-accent': color.amber, viewTransitionName: 'deck-dream' },
+  // The Heart Sutra is a reading, not a deck: the same card, in the gold of its own page, and no shared transition name.
+  deckSutra: { borderColor: { default: color.border, ':hover': '#7a6030' }, '--deck-accent': '#7a6030' },
   deckAccent: { color: 'var(--deck-accent)', borderColor: 'var(--deck-accent)' },
   deckEmblem: { width: '50%', maxWidth: 124, height: 'auto', marginTop: 'auto', color: 'var(--deck-accent)' },
   deckText: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginBottom: 'auto' },

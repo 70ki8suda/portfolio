@@ -68,7 +68,7 @@ export default function App() {
           <a href="#home-graph-section" {...stylex.props(page.heroNext)}>KNo(w)des <span aria-hidden="true">↓</span></a>
         </section>
 
-        <div lang={locale} data-decks={owner ? 2 : 1} {...stylex.props(page.deckEntry, !owner && page.deckEntrySingle)}>
+        <div lang={locale} data-decks={owner ? 3 : 2} {...stylex.props(page.deckEntry, owner && page.deckEntryThree)}>
           <a href={localizePath('/life-cards/', locale) + '?draw=1'} onClick={toDeck} {...stylex.props(page.deckLink, page.deckLife)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
             {/* Garden, net, ring, breath: a sprout inside a ring, over a woven ground. */}
@@ -80,6 +80,18 @@ export default function App() {
             <span {...stylex.props(page.deckText)}><span {...stylex.props(shared.label, shared.muted)}>{t.lifeDeckLabel}</span><span {...stylex.props(page.deckTitle)}>{t.lifeDeckTitle}</span></span>
             <span aria-hidden="true" {...stylex.props(page.deckArrow)}><ArrowIcon /></span>
           </a>
+          <Link to="/heart-sutra" {...stylex.props(page.deckLink, page.deckSutra)}>
+            <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
+            {/* 照見: a small flame whose light falls on an open folding sutra book. */}
+            <svg aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" {...stylex.props(page.deckEmblem)}>
+              <path d="M48 10c-5 6-7 10-7 14a7 7 0 0 0 14 0c0-4-2-8-7-14Z" />
+              <path d="M38 38l-10 8M58 38l10 8M48 36v8" opacity=".55" />
+              <path d="M16 58l16-6 16 6 16-6 16 6v26l-16-6-16 6-16-6-16 6Z" />
+              <path d="M32 52v26M48 58v26M64 52v26" opacity=".55" />
+            </svg>
+            <span {...stylex.props(page.deckText)}><span {...stylex.props(shared.label, shared.muted)}>{t.heartSutraLabel}</span><span {...stylex.props(page.deckTitle)}>{t.heartSutraTitle}</span></span>
+            <span aria-hidden="true" {...stylex.props(page.deckArrow)}><ArrowIcon /></span>
+          </Link>
           {/* The dream deck is the owner's own; its link appears only once the server confirms the session. */}
           {owner && <a href={localizePath('/dream-cards/', locale) + '?draw=1'} onClick={toDeck} {...stylex.props(page.deckLink, page.deckDream)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
