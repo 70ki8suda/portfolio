@@ -69,7 +69,7 @@ export default function App() {
         </section>
 
         <div lang={locale} data-decks={owner ? 2 : 1} {...stylex.props(page.deckEntry, !owner && page.deckEntrySingle)}>
-          <a href={localizePath('/life-cards/', locale)} onClick={toDeck} {...stylex.props(page.deckLink, page.deckLife)}>
+          <a href={localizePath('/life-cards/', locale) + '?draw=1'} onClick={toDeck} {...stylex.props(page.deckLink, page.deckLife)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
             {/* Garden, net, ring, breath: a sprout inside a ring, over a woven ground. */}
             <svg aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" {...stylex.props(page.deckEmblem)}>
@@ -81,7 +81,7 @@ export default function App() {
             <span aria-hidden="true" {...stylex.props(page.deckArrow)}><ArrowIcon /></span>
           </a>
           {/* The dream deck is the owner's own; its link appears only once the server confirms the session. */}
-          {owner && <a href={localizePath('/dream-cards/', locale)} onClick={toDeck} {...stylex.props(page.deckLink, page.deckDream)}>
+          {owner && <a href={localizePath('/dream-cards/', locale) + '?draw=1'} onClick={toDeck} {...stylex.props(page.deckLink, page.deckDream)}>
             <span aria-hidden="true" {...stylex.props(page.deckFrame, page.deckAccent)} />
             {/* From our home: a house under a crescent moon and a few stars. */}
             <svg aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" {...stylex.props(page.deckEmblem)}>

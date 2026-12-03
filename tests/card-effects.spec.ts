@@ -100,7 +100,7 @@ test('choosing from the dream list opens that card in the reader, as before', as
 
 test('a visitor who is not the owner sees no dream deck anywhere', async ({ page, request }) => {
   await page.goto('/');
-  await expect(page.locator('a[href="/life-cards/"]')).toBeVisible();
+  await expect(page.locator('a[href="/life-cards/?draw=1"]')).toBeVisible();
   await page.waitForResponse(r => r.url().endsWith('/auth/admin/status')).catch(() => {});
   await expect(page.locator('a[href*="dream-cards"]')).toHaveCount(0);
   for (const path of ['/dream-cards/', '/dream-cards', '/dream-cards/index.html', '/en/dream-cards/', '/images/dream/future-room.webp', '/images/dream/future-room-960.webp']) {
@@ -114,15 +114,20 @@ test('a visitor who is not the owner sees no dream deck anywhere', async ({ page
 });
 
 test('the home card links lead to the card pages and back, each paired with its large card', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (location.search === '?draw=1') Math.random = () => 0.5;
+  });
   await open(page, '/dream-cards/');
-  await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.goto('/');
-  const link = page.locator('a[href="/dream-cards/"]');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await homeReady(page, '/');
+  const link = page.locator('a[href="/dream-cards/?draw=1"]');
   expect(await link.evaluate(el => getComputedStyle(el).viewTransitionName)).toBe('deck-dream');
-  expect(await page.locator('a[href="/life-cards/"]').evaluate(el => getComputedStyle(el).viewTransitionName)).toBe('deck-life');
-  await link.click(); await expect(page).toHaveURL(/\/dream-cards\/$/);
+  expect(await page.locator('a[href="/life-cards/?draw=1"]').evaluate(el => getComputedStyle(el).viewTransitionName)).toBe('deck-life');
+  await link.click(); await expect(page).toHaveURL(/\/dream-cards\/\?draw=1$/);
+  await expect(page.locator('#counter')).toContainText('7 / 12');
   expect(await page.locator('#card-front .tarot').evaluate(el => getComputedStyle(el).viewTransitionName)).toBe('deck-dream');
-  await page.goBack(); await expect(page).toHaveURL(/\/$/); await expect(page.locator('a[href="/dream-cards/"]')).toBeVisible();
-  await page.goForward(); await expect(page).toHaveURL(/\/dream-cards\/$/); await expect(page.locator('#card-front .tarot')).toBeVisible();
+  await page.goBack(); await expect(page).toHaveURL(/\/$/); await expect(link).toBeVisible();
+  await page.goForward(); await expect(page).toHaveURL(/\/dream-cards\/\?draw=1$/); await expect(page.locator('#card-front .tarot')).toBeVisible();
   // A direct visit works without having come from the home page.
   await page.goto('/life-cards/'); await expect(page.locator('#card-front .tarot')).toBeVisible();
 });
@@ -217,7 +222,7 @@ async function homeReady(page: Page, path: string) {
   await hydrated;
   // The renderer is fetched while idle after load; give it that moment so the test sees the effect, not the fallback.
   await page.waitForTimeout(2500);
-  const tile = page.locator(`a[href="${path === '/' ? '' : path}/life-cards/"]`);
+  const tile = page.locator(`a[href="${path === '/' ? '' : path}/life-cards/?draw=1"]`);
   await tile.scrollIntoViewIfNeeded();
   await expect.poll(async () => { const a = await page.evaluate(() => scrollY); await page.waitForTimeout(150); return a === await page.evaluate(() => scrollY); }).toBe(true);
   return tile;
@@ -228,10 +233,14 @@ for (const { home, card, width } of [{ home: '/', card: '/life-cards/', width: 1
     const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 800 }, hasTouch: width === 390, isMobile: width === 390, reducedMotion: 'no-preference' });
     const page = await context.newPage(), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
     await logTransitions(page);
+    await page.addInitScript(() => {
+      if (location.search === '?draw=1') Math.random = () => 0.5;
+    });
     const tile = await homeReady(page, home);
     // As a reader does: the pointer arrives on the card a moment before the click (the page's frame rate is sampled then).
     if (width === 390) await tile.tap(); else { await tile.hover(); await page.waitForTimeout(300); await tile.click(); }
-    await expect(page).toHaveURL(new RegExp(card.replace(/\//g, '\\/') + '$'));
+    await expect(page).toHaveURL(card + '?draw=1');
+    await expect(page.locator('#counter')).toHaveText('IX / 16');
     await expect(page.locator('#card-front .tarot')).toBeVisible();
     expect(await transitionLog(page), await page.evaluate(() => sessionStorage.getItem('fx-reason') ?? '')).toEqual(['start', 'end']);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -251,10 +260,10 @@ test('with reduced motion or without WebGL a deck link is an ordinary navigation
     await logTransitions(page);
     if (mode === 'no-webgl') await page.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return /webgl/.test(kind) ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest); } as typeof real; });
     await page.goto('/');
-    const tile = page.locator('a[href="/life-cards/"]');
+    const tile = page.locator('a[href="/life-cards/?draw=1"]');
     await tile.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500);
     await tile.click();
-    await expect(page).toHaveURL(/\/life-cards\/$/);
+    await expect(page).toHaveURL(/\/life-cards\/\?draw=1$/);
     await expect(page.locator('#card-front .tarot')).toBeVisible();
     expect(await transitionLog(page), mode).not.toContain('end');
     await context.close();
@@ -269,7 +278,7 @@ test('a page that cannot hold its frame rate goes to the deck plainly, at once',
   await page.evaluate(() => { const real = window.requestAnimationFrame.bind(window); let k = 0; const base = performance.now(); window.requestAnimationFrame = cb => real(() => cb(base + 120 * k++)); });
   await tile.hover(); await page.waitForTimeout(400);
   const t = Date.now(); await tile.click();
-  await expect(page).toHaveURL(/\/life-cards\/$/);
+  await expect(page).toHaveURL(/\/life-cards\/\?draw=1$/);
   expect(Date.now() - t).toBeLessThan(5000);
   expect(await transitionLog(page)).toEqual(['skip']);
   expect(await page.evaluate(() => sessionStorage.getItem('fx-reason'))).toBe('page not smooth enough');
@@ -278,7 +287,7 @@ test('a page that cannot hold its frame rate goes to the deck plainly, at once',
 
 test('a modified click on a deck keeps the plain link', async ({ page }) => {
   await page.goto('/'); await expect(page.getByTestId('fluid-canvas')).toHaveAttribute('data-ready', 'true');
-  const tile = page.locator('a[href="/life-cards/"]');
+  const tile = page.locator('a[href="/life-cards/?draw=1"]');
   const prevented = await tile.evaluate(a => { const e = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }); a.addEventListener('click', x => x.preventDefault(), { once: true }); const before = e.defaultPrevented; a.dispatchEvent(e); return before; });
   expect(prevented).toBe(false);
   await expect(page.locator('[data-page-transition="stage"]')).toHaveCount(0);

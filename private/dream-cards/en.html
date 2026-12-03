@@ -14,6 +14,7 @@
 (()=>{'use strict';
 const data=JSON.parse(document.getElementById('deck-data').textContent),cards=data.cards;
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const randomEntry = new URLSearchParams(location.search).get('draw') === '1';
 const roman=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];let selected=0,lastDraw=0;
 const glyphs=[
 '<path d="M50 115L100 70L150 115M62 106V157H138V106M90 157V125H110V157M44 172Q100 198 156 172M29 186Q100 221 171 186M93 101H107V113H93Z"/>',
@@ -37,6 +38,6 @@ function open(i){render(i);show('reading');document.getElementById('status').tex
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));document.getElementById('dream').onclick=()=>open(0);
 document.getElementById('draw').onclick=()=>{const pool=cards.map((_,i)=>i).filter(i=>i>0&&i!==selected&&i!==lastDraw);const i=pool[Math.floor(Math.random()*pool.length)];lastDraw=i;open(i)};
 document.getElementById('grid').innerHTML=cards.map((c,i)=>'<button type="button" class="mini" data-card="'+i+'" aria-label="Read '+e(c.title)+'"><span aria-hidden="true">'+front(i)+'</span><span class="caption">'+e(c.title)+'</span></button>').join('');document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>open(Number(b.dataset.card)));
-document.getElementById('roadmap').innerHTML=data.roadmap.map(p=>'<article class="phase"><h3>'+e(p.date)+'</h3><p class="label">Provisional date</p><p>'+e(p.body)+'</p></article>').join('');document.getElementById('usage').innerHTML='<h2>Daily use</h2>'+data.usage.map(t=>'<p>'+e(t)+'</p>').join('');render(0);
+document.getElementById('roadmap').innerHTML=data.roadmap.map(p=>'<article class="phase"><h3>'+e(p.date)+'</h3><p class="label">Provisional date</p><p>'+e(p.body)+'</p></article>').join('');document.getElementById('usage').innerHTML='<h2>Daily use</h2>'+data.usage.map(t=>'<p>'+e(t)+'</p>').join('');render(randomEntry ? Math.floor(Math.random() * cards.length) : 0);
 })();
 </script><script type="module" src="/fx/cards.js"></script></body></html>
