@@ -106,7 +106,8 @@ test('WebGL is optional and releases the canvas when motion is reduced', async (
   const presence = () => page.locator('canvas').evaluate(canvas => {
     const gl = (canvas as HTMLCanvasElement).getContext('webgl2')!;
     const program = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram | null;
-    return program ? gl.getUniform(program, gl.getUniformLocation(program, 'uPresence')) : null;
+    const location = program && gl.getUniformLocation(program, 'uPresence');
+    return program && location ? gl.getUniform(program, location) : null;
   });
   await expect.poll(presence).toBe(1);
   await page.getByRole('link', { name: '四 空の中には', exact: true }).click();
