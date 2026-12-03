@@ -352,6 +352,20 @@
       "decision": "exclude",
       "reason": "Full text read. Main purpose: explaining the Claude Code team's code-review operation for an engineering audience (pre-PR verification, six review layers, convergence rules for agent review loops, risk-based human approval, adoption steps and limits). It is a software-engineering practice guide, not an argument about the institutions, labour, distribution or community life of a future society; the AI-and-work framing is limited to a single team's workflow. Consistent with the other engineering guides, which are all graph:false.",
       "decidedBy": "ai"
+    },
+    "software-moats-and-aluminum-foil": {
+      "sourceHash": "23c40af285a27992de31c24c84dd6f432b1f0c6036e3891eda8339df754403d1",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text read. Main purpose: an investor's thesis on the economics of the software industry in the AI era, summarising and critiquing Andrew Wilkinson (Gerstner's test of businesses that improve as models get smarter, features absorbed by model vendors, open-source clones as a bridge, upstream UI generation in the prompt box, the end of focus as a moat and of per-seat pricing, the aluminium analogy for collapsing margins). Its limits section weighs extrapolation, compliance/audit liability and systems of record, and it closes on where a software business can still stand. It analyses margins, moats and pricing of software companies rather than arguing about the institutions, work, distribution or community life of a future society, so it stays out of the social-philosophy map. It is an investment thesis rather than a point-in-time valuation, so the editorial class is other; its list is set explicitly to current-economy alongside the other AI-investment articles.",
+      "decidedBy": "ai"
+    },
+    "dan-koe-one-hour-deep-work": {
+      "sourceHash": "13e7a645971164a5408ebe8bacba62b6e236ed4862257bb612b5737fedfd777c",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text read. Main purpose: explaining Dan Koe's personal working method (the status reversal of busyness, employment as a historical exception and a return to craft/self-employment, specialising in one life's work and trading in an 'anyone can build anything' AI era, leverage through product and distribution, one deep-work hour every morning), with limits on self-reported numbers, accumulated audience and jobs that cannot become personal-brand products. The historical and AI framing supports an individual practice, like the two other Dan Koe articles, and does not argue independently about the institutions or distribution of a future society.",
+      "decidedBy": "ai"
     }
   }
 }
