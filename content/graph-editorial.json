@@ -366,6 +366,13 @@
       "decision": "exclude",
       "reason": "Full text read. Main purpose: explaining Dan Koe's personal working method (the status reversal of busyness, employment as a historical exception and a return to craft/self-employment, specialising in one life's work and trading in an 'anyone can build anything' AI era, leverage through product and distribution, one deep-work hour every morning), with limits on self-reported numbers, accumulated audience and jobs that cannot become personal-brand products. The historical and AI framing supports an individual practice, like the two other Dan Koe articles, and does not argue independently about the institutions or distribution of a future society.",
       "decidedBy": "ai"
+    },
+    "agent-ambition-and-validated-production": {
+      "sourceHash": "cc2966727795e03b89e9e9338e06582e4d2b039876e4bf63ff7b7de5465f4c12",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text read. Main purpose: a product-engineering practice guide summarising Addy Osmani (with Felix Rieseberg) on setting agent goals above human and model under-estimates: 10x validated production, the 2x-100x ladder, dividing estimates by 30, four product ambitions (backlog clearing, prototype funnels instead of meetings, build-to-learn with kill dates, prototyping the product that would replace your own), three metrics for verification, decision and kill, and IMPOSSIBLE.md, with limits on token budgets, the expensive work beyond building, and who owns kill decisions. It addresses how software teams plan and verify agent work, not the institutions, work, distribution or community life of a future society, like the other engineering articles.",
+      "decidedBy": "ai"
     }
   }
 }
