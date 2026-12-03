@@ -4,7 +4,7 @@ import { page } from '../styles/page.stylex';
 import { shared } from '../styles/shared.stylex';
 import { useLocale, useMessages } from '../i18n/messages';
 import { galleryMessages } from './gallery.messages';
-import { playSettle } from '../transitions/elementTransition';
+import { playFocus } from '../transitions/elementTransition';
 import './futureGallery.css';
 
 const GALLERY = [{ file: 'plant-factory' }, { file: 'garden-city' }];
@@ -16,7 +16,7 @@ const large = (file: string) => `/images/future/${file}.webp`;
 const OPEN_MS = 480;
 /** Closing: back to its place, a little quicker. */
 const CLOSE_MS = 380;
-/** The sharper file may replace the shown one before the light passes, if it is ready by then. */
+/** The sharper file may replace the shown one before the focus effect, if it is ready by then. */
 const SHARPEN_WAIT_MS = 400;
 const motionAllowed = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // From the stage's top left corner (the animations set that origin), so the picture lands exactly on `from`.
@@ -29,8 +29,7 @@ interface Opened { item: Item; link: HTMLAnchorElement }
 /**
  * The picture grows from its place in the page into a modal that Escape, the button or the backdrop closes, and
  * shrinks back to the same place. The thumbnail's own (already decoded) picture is on screen from the first frame,
- * so there is no empty frame and no second picture. Once it rests, VFX-JS passes one soft light over it; the effect
- * starts and ends invisible, so neither hand-off can be seen. Without motion, the picture is simply there.
+ * so the image is visible while it moves. At full size, VFX-JS adds a short focus adjustment.
  */
 function Enlarged({ item, link, onClosed }: Opened & { onClosed(): void }) {
   const t = useMessages(galleryMessages);
@@ -61,21 +60,21 @@ function Enlarged({ item, link, onClosed }: Opened & { onClosed(): void }) {
     const from = thumb.getBoundingClientRect();
     root.style.overflow = 'hidden'; if (gutter > 0) root.style.paddingRight = `${gutter}px`;
     box.showModal(); link.style.visibility = 'hidden';
-    // The sharper file always replaces the shown one once decoded; only not while the light is passing over it.
+    // The sharper file always replaces the shown one once decoded; outside the focus effect.
     const full = new Image(); full.src = large(item.file);
     const sharp = full.decode().then(() => true, () => false);
-    let lit = false;
-    const sharpen = () => { if (!cancelled.signal.aborted && !lit) image.src = full.src; };
+    let focusing = false;
+    const sharpen = () => { if (!cancelled.signal.aborted && !focusing) image.src = full.src; };
     void sharp.then(ok => { if (ok) sharpen(); });
     // Marks the dialog once nothing moves any more (for tests and for anyone inspecting the page).
     const rest = () => { if (!cancelled.signal.aborted) box.dataset.rest = ''; };
     const settle = async () => {
-      // A moment's wait so the light usually passes over the sharp picture rather than being followed by a swap.
+      // Prefer the decoded full-size picture for the effect.
       await Promise.race([sharp, new Promise(done => setTimeout(done, SHARPEN_WAIT_MS))]);
       if (cancelled.signal.aborted || !motionAllowed()) return rest();
-      lit = true;
-      await playSettle(image, { wrapper: box, duration: 0.9, signal: cancelled.signal, canvasAttribute: 'data-gallery-effect' });
-      lit = false;
+      focusing = true;
+      await playFocus(image, { wrapper: box, duration: 0.36, signal: cancelled.signal, canvasAttribute: 'data-gallery-effect' });
+      focusing = false;
       void sharp.then(ok => { if (ok) sharpen(); });
       rest();
     };

@@ -19,30 +19,27 @@ export interface ElementTransitionOptions {
 }
 
 /**
- * A soft band of light crossing the picture once. `amount` starts and ends at 0, where the output is exactly the
- * texture: handing the picture to WebGL and back shows no change at either end.
+ * A short, radial focus adjustment. The centre stays sharp as the outer detail settles, with no added light.
+ * At zero strength every sample lands on the original pixel, so both hand-offs match the underlying image.
  */
-const SETTLE_SHADER = `
+const FOCUS_SHADER = `
 precision highp float;
 uniform vec2 resolution;
 uniform vec2 offset;
 uniform sampler2D src;
 uniform float amount;
-uniform float progress;
 out vec4 outColor;
 void main() {
   vec2 uv = (gl_FragCoord.xy - offset) / resolution;
-  vec4 c = texture(src, uv);
-  float along = uv.x * 0.8 + (1.0 - uv.y) * 0.45;
-  float band = exp(-pow((along - mix(-0.35, 1.6, progress)) / 0.2, 2.0));
-  outColor = vec4(c.rgb + band * amount * 0.2 * vec3(1.0, 0.97, 0.88) * c.a, c.a);
+  vec2 stepTowardsCentre = (vec2(0.5) - uv) * amount * 0.003;
+  outColor = texture(src, uv) * 0.38
+    + texture(src, uv + stepTowardsCentre) * 0.28
+    + texture(src, uv + stepTowardsCentre * 2.0) * 0.20
+    + texture(src, uv + stepTowardsCentre * 3.0) * 0.14;
 }`;
 
-/**
- * VFX-JS draws `image` itself (no page capture) with a light passing over it once, then hands it back. For a picture
- * that has just arrived where it rests. Resolves when the image is plain HTML again; `signal` ends it at once.
- */
-export async function playSettle(image: HTMLImageElement, { wrapper, duration, signal, canvasAttribute }: ElementTransitionOptions): Promise<boolean> {
+/** Play the focus adjustment over a decoded image once it has arrived in the dialog. */
+export async function playFocus(image: HTMLImageElement, { wrapper, duration, signal, canvasAttribute }: ElementTransitionOptions): Promise<boolean> {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   let modules;
   try { modules = await loadVfx(); } catch { return false; }
@@ -63,8 +60,8 @@ export async function playSettle(image: HTMLImageElement, { wrapper, duration, s
   });
   try {
     await vfx.add(image, {
-      shader: SETTLE_SHADER,
-      uniforms: { amount: () => Math.sin(Math.PI * progress()), progress },
+      shader: FOCUS_SHADER,
+      uniforms: { amount: () => Math.sin(Math.PI * progress()) },
     });
     started = performance.now();
     await done;
