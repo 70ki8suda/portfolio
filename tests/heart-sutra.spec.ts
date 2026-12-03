@@ -103,8 +103,15 @@ test('WebGL is optional and releases the canvas when motion is reduced', async (
   await page.goto('/heart-sutra');
   await expect(page.locator('.heart-sutra')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('canvas')).toHaveCount(1);
+  const presence = () => page.locator('canvas').evaluate(canvas => {
+    const gl = (canvas as HTMLCanvasElement).getContext('webgl2')!;
+    const program = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram | null;
+    return program ? gl.getUniform(program, gl.getUniformLocation(program, 'uPresence')) : null;
+  });
+  await expect.poll(presence).toBe(1);
   await page.getByRole('link', { name: '四 空の中には', exact: true }).click();
   await expect(page.locator('.heart-sutra')).toHaveAttribute('data-active', 's04');
+  await expect.poll(presence).toBe(0);
   await page.getByRole('button', { name: '五蘊をほどく', exact: true }).click();
   await expect(page.locator('.hs-aggregates')).toHaveAttribute('data-unbound', 'true');
   await page.getByRole('button', { name: '関係に焦点', exact: true }).click();

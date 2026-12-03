@@ -1,27 +1,30 @@
-import { Canvas, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
-import { Vector2 } from 'three';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { ShaderMaterial, Vector2 } from 'three';
 import { paperFragmentShader, paperVertexShader } from './paper-shader';
 
 interface Props { spread: boolean; focus: boolean; presence: boolean; pointer: [number, number]; onFailure: () => void }
 
 function Paper({ spread, focus, presence, pointer }: Props) {
   const { gl, size, invalidate } = useThree();
+  const material = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(() => ({
     uPointer: { value: new Vector2(.27, .5) }, uResolution: { value: new Vector2(1, 1) },
     uSpread: { value: 0 }, uFocus: { value: 0 }, uPresence: { value: 0 },
   }), []);
-  useEffect(() => {
-    gl.getDrawingBufferSize(uniforms.uResolution.value);
-    uniforms.uPointer.value.set(pointer[0], pointer[1]);
-    uniforms.uSpread.value = Number(spread);
-    uniforms.uFocus.value = Number(focus);
-    uniforms.uPresence.value = Number(presence);
-    invalidate();
-  }, [gl, size, uniforms, spread, focus, presence, pointer, invalidate]);
+  useFrame(() => {
+    if (!material.current) return;
+    const live = material.current.uniforms;
+    gl.getDrawingBufferSize(live.uResolution.value);
+    live.uPointer.value.set(pointer[0], pointer[1]);
+    live.uSpread.value = Number(spread);
+    live.uFocus.value = Number(focus);
+    live.uPresence.value = Number(presence);
+  });
+  useEffect(() => invalidate(), [size, spread, focus, presence, pointer, invalidate]);
   return <mesh frustumCulled={false}>
     <planeGeometry args={[2, 2]} />
-    <shaderMaterial uniforms={uniforms} vertexShader={paperVertexShader} fragmentShader={paperFragmentShader}
+    <shaderMaterial ref={material} uniforms={uniforms} vertexShader={paperVertexShader} fragmentShader={paperFragmentShader}
       depthTest={false} depthWrite={false} toneMapped={false} />
   </mesh>;
 }
