@@ -65,6 +65,19 @@ test('mobile English content, language switch, reduced motion and search', async
   await expect(page.locator('.hs-character-section button')).toHaveCount(262);
   await page.getByRole('button', { name: 'No attainment / attainment', exact: true }).click();
   await expect(page.locator('.hs-relation-detail')).toContainText('mind without obstruction');
+  for (const choice of await page.locator('.hs-relation-choices button').all()) {
+    await choice.click();
+    for (const link of await page.locator('.hs-relation-passages a').all()) {
+      const target = await link.getAttribute('href');
+      const phrase = (await link.innerText()).replace(/[\s↗]/g, '');
+      const original = await page.locator(`${target} .hs-original`).evaluate(el => {
+        const copy = el.cloneNode(true) as Element;
+        copy.querySelectorAll('rt').forEach(rt => rt.remove());
+        return copy.textContent!.replace(/\s/g, '');
+      });
+      expect(original).toContain(phrase);
+    }
+  }
   await page.getByRole('link', { name: '日本語', exact: true }).click();
   await expect(page.locator('.heart-sutra')).toHaveAttribute('lang', 'ja');
   await expect(page).toHaveURL(/\/heart-sutra(?:\?|$)/);
@@ -86,9 +99,12 @@ test('server-rendered content remains readable without JavaScript', async ({ bro
 test('WebGL is optional and releases the canvas when motion is reduced', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/heart-sutra');
   await expect(page.locator('.heart-sutra')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('canvas')).toHaveCount(1);
+  await page.getByRole('link', { name: '四 空の中には', exact: true }).click();
+  await expect(page.locator('.heart-sutra')).toHaveAttribute('data-active', 's04');
   await page.getByRole('button', { name: '五蘊をほどく', exact: true }).click();
   await expect(page.locator('.hs-aggregates')).toHaveAttribute('data-unbound', 'true');
   await page.getByRole('button', { name: '関係に焦点', exact: true }).click();

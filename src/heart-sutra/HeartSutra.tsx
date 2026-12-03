@@ -158,13 +158,21 @@ export function HeartSutra() {
     const context = canvas.getContext('webgl2');
     setWebgl(Boolean(context));
     context?.getExtension('WEBGL_lose_context')?.loseContext();
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
-    }, { rootMargin: '-15% 0px -55% 0px' });
-    document.querySelectorAll('.hs-folio, #opening, #atlas, #sources').forEach(el => observer.observe(el));
-    return () => { observer.disconnect(); };
+    let observer: IntersectionObserver;
+    const observe = () => {
+      observer?.disconnect();
+      // IntersectionObserver percentage margins resolve against width, even vertically.
+      // Pixel margins keep the reading band nonempty on wide, short screens.
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+      }, { rootMargin: `-${Math.round(innerHeight * .15)}px 0px -${Math.round(innerHeight * .55)}px 0px` });
+      document.querySelectorAll('.hs-folio, #opening, #atlas, #sources').forEach(el => observer.observe(el));
+    };
+    observe();
+    window.addEventListener('resize', observe);
+    return () => { observer.disconnect(); window.removeEventListener('resize', observe); };
   }, []);
-  return <div className="heart-sutra" lang={locale} data-quiet={reduced} data-reading={reading} data-ready={hydrated}>
+  return <div className="heart-sutra" lang={locale} data-quiet={reduced} data-reading={reading} data-ready={hydrated} data-active={active}>
     <a className="hs-skip" href="#s01">{t.skip}</a>
     <div className="hs-backdrop" aria-hidden="true">
       {webgl && graphics && !reduced && <SceneBoundary><Suspense fallback={null}><InteractivePaper spread={spread} focus={focus} presence={active === 'opening'} onFailure={() => setWebgl(false)} /></Suspense></SceneBoundary>}
@@ -190,7 +198,7 @@ export function HeartSutra() {
         <header className="hs-folio-heading"><span lang="ja">{folio.number}</span><h2 id={`${folio.id}-title`}>{folio.title[locale]}</h2><small>{String(index + 1).padStart(2, '0')} / 10</small></header>
         <div className="hs-folio-body">
           {index < 2 ? <div className="hs-art" aria-hidden="true"><ThreadDrawing spread={spread} focus={focus} /></div> :
-            <div className="hs-kundoku"><span className="hs-label">{locale === 'ja' ? '書き下し' : 'A line to hold'}</span>{sections.filter(s => (folio.sections as readonly number[]).includes(s.id)).map(s => <p key={s.id}>{s.glimpse[locale]}</p>)}</div>}
+            <div className="hs-kundoku"><span className="hs-label">{locale === 'ja' ? '書き下し' : 'In brief'}</span>{sections.filter(s => (folio.sections as readonly number[]).includes(s.id)).map(s => <p key={s.id}>{s.glimpse[locale]}</p>)}</div>}
           <div className="hs-original" lang="ja" aria-label={t.original}>
             {sections.filter(s => (folio.sections as readonly number[]).includes(s.id)).map(s => <div className="hs-original-section" key={s.id}>
               {s.original.split(' ').map((phrase, i) => <button className="hs-phrase" key={i} aria-label={`${phrase} — ${t.unfold}`} onClick={() => {

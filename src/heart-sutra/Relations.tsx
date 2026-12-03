@@ -7,7 +7,7 @@ const relations = [
     text: { ja: '冒頭で五蘊すべてを「空」と見る。続く節は色を取り上げ、受・想・行・識も「亦復如是」と続ける。五つのうち一つだけが空なのではない。', en: 'The opening sees all five aggregates as empty. The next passage takes form as its example, then extends the same insight to feeling, perception, formations, and consciousness.' },
   },
   {
-    name: { ja: '三つの分類', en: 'Three ways to analyse' }, from: '無色 無受想行識', to: '無眼界乃至無意識界', targets: ['s01', 's04'],
+    name: { ja: '三つの分類', en: 'Three ways to analyse' }, from: '照見五蘊皆空', to: '無眼界乃至無意識界', targets: ['s01', 's04'],
     text: { ja: '五蘊は経験を五つの面から、十二処は認識の入口と対象から、十八界はそこに認識作用を加えて数える。部品を積み足す図ではなく、異なる分類の仕方。「是故空中」はそのいずれも実体視しないという限定を置く。', en: 'Five aggregates analyse experience; twelve bases pair faculties and objects; eighteen elements include their consciousnesses. These are different classifications, not parts added to a machine. “In emptiness” frames the negation of their supposed intrinsic reality.' },
   },
   {
