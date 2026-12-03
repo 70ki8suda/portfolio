@@ -1,0 +1,262 @@
+{
+ "ja": {
+  "01": {
+   "title": "庭師",
+   "essence": "支配するのではなく、世話をする。",
+   "question": "いま自分が世話をしているものは何か。放っておけば荒れると知っていて、手を入れていないものは何か。",
+   "month": "生きものを一つだけ決めて世話をする。鉢でも、ベランダの土でも、近所の木の落ち葉でもよい。収穫や見栄えは目当てにせず、手を入れた日に気づいたことを一行書く。水やりを忘れた日があっても、記録を責める材料にしない。",
+   "year": "この一年、世話を支えていたのは必要か、楽しみか、人との関係かを振り返る。次の一年は、一人の鉢から、誰かと一緒に世話をする場所へ一歩近づく。共同の庭、地域の清掃、知人の畑の手伝いなど、通える範囲で一つ訪ねてみる。",
+   "shadow": "世話が義務になり、枯らした自分を責めはじめたら偏りの合図。やり方を自分で決められない世話や、失敗が暮らしを脅かす世話は、楽しみではなくきつい仕事になる。規模を小さく戻し、やめてもよいことを確かめる。"
+  },
+  "02": {
+   "title": "千回洗うコップ",
+   "essence": "つくるのは一度、保つのは毎日。",
+   "question": "自分の暮らしを支えている維持の仕事を、誰がしているか。自分はどれを引き受け、どれを見ていないか。",
+   "month": "壊れたものか調子の悪いものを一つ選び、自分で直すか、直せる人や場所を探す。直せなかった場合は、足りなかったのが部品か、知識か、道具か、そもそも直せない設計かを書き留める。直らなくても、それが分かれば十分とする。",
+   "year": "修理や手入れの技能を一つ、人から教わったか、人に渡したかを振り返る。次の一年は、直す場に身を置く。修理の集まりや道具の貸し借りが近くにあれば通い、なければ友人と持ち寄って直す日を一度つくってみる。",
+   "shadow": "何でも一人で直そうと抱え込む。古いものを使い続けることを正しさの証にして、買い替える人を裁く。使うあいだの電気や水の消費が大きい製品は、替えたほうがよい場合もある。ものごとに確かめる。"
+  },
+  "03": {
+   "title": "さびの色",
+   "essence": "時間の跡を、欠点ではなく色合いとして見る。",
+   "question": "買い替えたいと思っているものは、壊れているのか、古びて見えるだけか。",
+   "month": "何かを新しく買う前に、一度だけ「すでにあるもので足りるか」を確かめる。足りなければ買ってよい。あわせて、長く使っているものを一つ選び、傷や色の変化がいつ、どうしてついたのかを思い出しながら眺める。",
+   "year": "この一年で控えたことのうち、自分で選び取った簡素はどれで、強いられた不足はどれだったかを分ける。前者は続ける。後者は美しいと言わず、収入、時間、住まいといった条件の問題として、変えられる部分を探す。",
+   "shadow": "貧しさや我慢を「わび」と呼んで美化する。自分の好みとしての簡素を、他人に勧める道徳にする。古びたものを集めること自体が新しい消費になる。選べない不足は、味わいではなく条件の問題として見る。"
+  },
+  "04": {
+   "title": "支えの地図",
+   "essence": "風景の美しさより先に、何に支えられているかを見る。",
+   "question": "今日使った電気、水、食べ物はどこから来て、ごみはどこへ行ったか。車を使えない人は、この町でどう暮らしているか。",
+   "month": "近所の一か所（駅、図書館、商店街、公園）を歩き、五つの問いで眺める。どう暮らせるか。何に支えられているか。誰に開かれているか。どう維持しているか。どう変えていけるか。答えが分からない問いは、分からないまま持ち帰る。",
+   "year": "暮らしを支えるもののうち、遠すぎる、仕組みが見えないと感じたものを一つ選ぶ。次の一年は、その支えに一歩近づく。地元でつくる人から買う、施設の見学に行く、自治体の計画や説明会に目を通すなど、知ることから始める。",
+   "shadow": "自然の近くに住めば負荷が小さいと思い込む。緑の量や見た目で判断する。歩ける道や近くの店がないことを、個人の心がけの問題にしてしまう。見た目の魅力と、移動やエネルギーの実際は、別々に確かめる。"
+  },
+  "05": {
+   "title": "つながったままの備え",
+   "essence": "切り離すためではなく、止まっても続けるために。",
+   "question": "電気、水、通信、食べ物のうち、三日止まったら最初に困るのはどれか。そのとき声をかけられる人は誰か。",
+   "month": "備えを一つだけ足す（飲み水、灯り、充電の手段、紙に書いた連絡先）。あわせて、近所の人か友人の一人と、電気や通信が止まったときにどうするかを一度話す。物を増やすより、声をかけ合える相手を一人確かめることを先にする。",
+   "year": "備えは選べる道を増やしたか、不安を増やしただけかを振り返る。次の一年は、一人の備えを数人の備えへ広げる。地域の防災訓練に出る、道具や場所を融通し合える相手を増やすなど、すでにある仕組みを使いながら足していく。",
+   "shadow": "備えが買い込みと孤立に変わる。網から抜けること自体を目的にして、網に残る人の負担を見ない。備えは、外とつながったまま、止まっても続けるためのもの。不安で物が増えはじめたら、人と話すほうへ戻る。"
+  },
+  "06": {
+   "title": "誰が止められるか",
+   "essence": "設備が分かれていても、決める力が分かれているとは限らない。",
+   "question": "自分が頼っている道具や場について、誰が持ち、誰が止められ、どこに異議を言えるか。",
+   "month": "よく使うサービスか共同の場を一つ選び、四つを調べる。設計や決まりは公開されているか。誰の持ち物か。利益は誰に渡るか。維持の費用と手間は誰が負っているか。分からなかった項目は、分からないと書いておく。",
+   "year": "自分が関わる集まりや場で、決め方に一度でも口を出せたかを振り返る。次の一年は、利用者として使うだけの場のうち一つで、運営に少し関わる。総会に出る、意見を届ける、当番を一度引き受ける、といった小さな関わりでよい。",
+   "shadow": "小さくて地域のものなら公正だと思い込む。分散という言葉に満足して、所有と手続きを確かめない。逆に、調べるほど誰も信じられなくなる。確かめるのは疑うためではなく、関われる場所を見つけるため。"
+  },
+  "07": {
+   "title": "降りられる足場",
+   "essence": "足りないのは勇気ではなく、支えかもしれない。",
+   "question": "いまの働き方や評価から一歩降りるとしたら、何が支えになり、何を失うか。",
+   "month": "暮らしに必要なもののうち、賃金を通さずに手に入っているものを一つ見つけて書く。図書館、歩いて行ける場所、分けてもらった野菜、頼れる人など。増やせそうなものがあれば、一つだけ試す。収入を減らす話ではなく、支えを数える月にする。",
+   "year": "暮らしの糧、借り、肩書き、蓄えの四つを、決断のためではなく地図として眺め直す。次の一年は、支えを一本増やす方向を探す。仕事や住まいの大きな変更は、家計と家族の事情を知る人と、事実を並べて話してから考える。",
+   "shadow": "降りられない自分や他人を責める。条件を確かめないまま勢いで降りる。降りること自体が新しい競争になる。辞めないのは、気づきが足りないからとは限らない。先に確かめるのは、降りたあとの暮らしを支えるもの。"
+  },
+  "08": {
+   "title": "浮いた時間の行き先",
+   "essence": "速くなった分は、放っておけば仕事に戻っていく。",
+   "question": "道具やAIで速く済むようになった時間は、どこへ行ったか。",
+   "month": "早く終わった時間を一度だけ、次の作業に回さず、休むこと、誰かの世話、直すこと、地域の用事のどれかに使う。使えなかった場合は、妨げたのが締め切りか、職場の決まりか、自分の癖かを書く。責めずに、原因だけを見る。",
+   "year": "時間の使い方を決めているのが、自分か、職場の決まりか、収入の必要かを分ける。次の一年は、自分で動かせる部分を一つ、世話や地域の用事に定期的に充てる。動かせない部分については、同じ立場の人と話せる場を探す。",
+   "shadow": "余暇まで成果で埋める。休めないことを意志の弱さにする。休める働き方がなければ、休息は心がけだけでは生まれない。休めない理由が条件の側にあるなら、一人で工夫するより、条件を話し合える相手を探す。"
+  },
+  "09": {
+   "title": "授かりと分け前",
+   "essence": "見つけた人は、持ち主ではなく届ける人。",
+   "question": "最近、自分が受け取ったものは何か。自分が見つけたもののうち、まだ誰にも渡していないものは何か。",
+   "month": "知ったこと、作ったもの、余ったものを一つ、見返りを数えずに誰かに渡す。その場にいなかった人の分も考える。受け取る側になったときは、遠慮せずに受け取り、礼を言う。渡した回数や相手の反応は記録しない。",
+   "year": "もらうことと渡すことの、どちらが苦手だったかを振り返る。次の一年は、分けても減らない知識の共有と、手間や費用のかかる道具や場所の共有を分けて考える。後者は、負担の分け方を先に決めてから、少人数で一つ試す。",
+   "shadow": "与える側に立ち続けて、受け取れなくなる。分かち合いという言葉で、誰かの無償の働きを当てにする。世話や手間を引き受けている人に、時間や対価が返っているかを確かめる。自分が引き受けすぎていないかも見る。"
+  },
+  "10": {
+   "title": "橋の言葉",
+   "essence": "言い負かす一文より、両側がうなずける一文。",
+   "question": "意見が割れている相手と、それでも一致している一点は何か。",
+   "month": "意見の合わない話題で一度だけ、反論の前に「ここは同じだと思う」を一つ探して言葉にする。見つからなければ、相手の言い分を、相手がうなずく形で言い直してみる。同意する必要はない。違いは違いのまま残してよい。",
+   "year": "自分がいくつの集まり（家族、仕事、地域、趣味、信仰）に属しているかを数え直す。次の一年は、ふだん交わらない二つの集まりのあいだで、人か言葉を一度つなぐ。合意に至らなかった意見も、消さずに書き留めておく。",
+   "shadow": "合意を急いで、残すべき対立を消す。橋渡し役を引き受けすぎて、自分の意見がなくなる。多くの人の話をよく聞くには、注意と時間がかかる。聞ける量には限りがあると認め、聞く相手と場を選ぶ。"
+  },
+  "11": {
+   "title": "出口のある輪",
+   "essence": "割れても続けられ、合わなければ離れられる。",
+   "question": "自分のいる集まりで、反対を言えるか。抜けたいと言えるか。",
+   "month": "関わっている集まりを一つ選び、もめたときの決め方と、抜け方があるかを確かめる。なければ、小さな約束を一つ提案する。進行役を交代する、決めたことを書き残す、欠席や退会を責めない、といった程度のものでよい。",
+   "year": "この一年で輪に入った人と離れた人、その理由を思い出す。自分に課された負担と、自分で選んだ制約を分ける。次の一年は、続けたい輪を一つ選び、意見が割れたときの手続きを、仲間と一緒に言葉にしておく。",
+   "shadow": "調和を守るために黙る。共生という言葉で、合わない人に合わせることを求める。逆に、少しの摩擦ですぐ離れる。目指すのは対立のない輪ではなく、割れても続けられ、合わなければ離れられる輪。"
+  },
+  "12": {
+   "title": "土地の数人",
+   "essence": "場所は、誰の任期よりも長い時間でできている。",
+   "question": "関わりたい土地や場で、すでに長く手を入れてきたのは誰か。自分はそこで何を聞いたか。",
+   "month": "住んでいる場所か通っている場所で、長く続いている営み（祭り、清掃、店、畑）を一つ訪ね、手伝うか、話を聞く。提案はしない月にする。誰がどれくらいの年月、何を保ってきたのかを聞いて、覚えておく。",
+   "year": "自分の一生より長く続いてほしいものを一つ挙げる。次の一年は、その営みに通い続ける。担い手のうち顔と名前の分かる人を数人に増やし、頼まれた小さな役を一つ引き受ける。住む場所を変える話は急がない。",
+   "shadow": "理想の共同体を探して場所を渡り歩く。よそから答えを持ち込む。長くいるというだけで、外から来る人を閉め出す。小さな共同体にも、医療や移動や働く場の課題がある。憧れと暮らしの条件は分けて見る。"
+  },
+  "13": {
+   "title": "門番",
+   "essence": "注意はいつも、どこかに向いている。",
+   "question": "いま、注意はどこに向いているか。それは自分で選んだ向きか、繰り返しでできた癖か。",
+   "month": "一日に一度、決まった合図（湯を沸かす、扉を開ける）で「いまどこを見ていたか」を確かめる。止めようとせず、気づくだけにする。あわせて、何度も開いてしまう画面を一つ、開きにくい場所へ移す。癖は道具の側からも変えられる。",
+   "year": "この一年、注意の癖をつくっていた制度や道具は何だったかを振り返る。次の一年は、座る、歩く、唱える、写すなど、自分に合う稽古の形を、縁のある伝統や教える人のもとで確かめる。一人で続けるより、共に行う場を探す。",
+   "shadow": "心を整えることが、競争に耐えるための燃料になる。苦しさの原因を自分の内側だけに探す。気づけなかった自分を責める。働き方や道具の側に原因があるなら、整えるだけでなく、条件のほうを人と話す。"
+  },
+  "14": {
+   "title": "天井と挨拶",
+   "essence": "感謝は起こすものではなく、起きるもの。",
+   "question": "今日、すでにそこにあって、気づいていなかったものは何か。",
+   "month": "寝る前に、その日のささやかなことを一つ思い出す。天井があった、挨拶された、息ができている、という程度のことでよい。感謝しようとはしない。何も浮かばない日や、つらさしか浮かばない日は、そのままにして眠る。",
+   "year": "欲しいものが増えたか減ったか、足るを知ることが自分で選んだ簡素になっているかを振り返る。次の一年は、受けた恩を一つ、相手に言葉で伝えるか、別の誰かへ手渡す。気づいたことを、人との関わりへつなげる。",
+   "shadow": "感謝できない自分を責める。苦しい状況にある人に、自分を含めて「足るを知れ」と説く。喜びを数えはじめる。足るを知るは、もとは修行する人の心得。暮らしの条件が苦しいときは、条件のほうを先に見る。"
+  },
+  "15": {
+   "title": "もう一本の物差し",
+   "essence": "点ではなく、方角。",
+   "question": "いま追っている数字は、もとの目的に役立っているか。振り返って、やめることができるか。",
+   "month": "気にしている数字を一つ選び、ひと月だけ、見る回数を減らすか表示を隠す。数字そのものは捨てない。代わりに、顔の見える反応（かけられた言葉、相手の表情）を一つ覚えておく。ひと月後、戻すかどうかを自分で決める。",
+   "year": "一年の振り返りを、達成した数ではなく「どの方角へ歩いたか」で書く。数字にならない判断を一つ、理由を言葉で残し、翌年に確かめる。次の一年は、仕事の評価とは別の物差しで付き合える人や場を、一つ持つ。",
+   "shadow": "数字を悪者にして、確かめることまでやめる。「役に立てたか」という新しい物差しにとらわれる。このカードの実践を回数で数えはじめる。数字は状態を知る道具として残し、やめられるかどうかだけを問う。"
+  },
+  "16": {
+   "title": "春の夜の夢",
+   "essence": "続かないと知っているから、世話をする。",
+   "question": "この一年で終わったものは何か。それを見送ったか。続けるものは何か。",
+   "month": "終わったことか手放すものを一つ決めて、小さく区切りをつける。片づける、礼を言う、書いて閉じる、など。次に、続けたいものを一つ選び、手を入れる。終わらせることと続けることを、同じ月のなかで一つずつ行う。",
+   "year": "引いたカードを並べ、何が続き、何が終わったかを見分ける。変えられないと思っていたことのうち、理由があって起きていること、つまり変えられるかもしれないことを一つ選ぶ。次の一年の方角を一つの言葉にし、一緒に歩く人を一人思い浮かべる。",
+   "shadow": "「どうせ移ろう」と眺めて、変えられることまで手放す。他人の喪失や災害を美しいと言う。受け入れるのは、いまいる地点。そこから先は歩いてよい。理由のある不正まで、移ろいとして見送らない。"
+  }
+ },
+ "en": {
+  "01": {
+   "title": "The Gardener",
+   "essence": "Not to dominate, but to tend.",
+   "question": "What are you tending right now? What do you know will go wild if left alone, yet have left untouched?",
+   "month": "Choose just one living thing to care for. It can be a potted plant, balcony soil, or fallen leaves around a neighborhood tree. Do not aim for harvest or appearances; write a single line on days you tended it noting what you noticed. Even if you miss a day of watering, do not turn the record into something to blame yourself with.",
+   "year": "Look back on whether what sustained your tending this year was necessity, enjoyment, or relationships with people. Next year, take one step from a solitary pot toward a place where you tend something together with someone. Visit one place within reach—a shared garden, a neighborhood cleanup, or helping out in an acquaintance's field.",
+   "shadow": "When tending turns into duty and you begin blaming yourself for letting something wither, that is a sign of bias. Care whose methods you cannot choose yourself, or care where failure threatens your livelihood, becomes grueling work rather than enjoyment. Scale back down and confirm that it is okay to stop."
+  },
+  "02": {
+   "title": "The Cup Washed a Thousand Times",
+   "essence": "Made once, maintained every day.",
+   "question": "Who does the maintenance work that keeps your daily life running? How much of it do you take on, and how much goes unseen?",
+   "month": "Pick one broken or poorly working object and either fix it yourself or look for a person or place that can repair it. If it cannot be fixed, write down whether what was missing was a part, knowledge, a tool, or a design that cannot be repaired at all. Even if it stays unfixed, finding that out is enough.",
+   "year": "Look back on whether you learned one repair or maintenance skill from someone, or passed one on to someone. Next year, spend time in a place where things are fixed. If there is a repair gathering or tool-lending library nearby, visit it; if not, try setting up a day once with friends to bring things and fix them together.",
+   "shadow": "Trying to fix everything alone and taking on too much. Turning continued use of old things into proof of righteousness and judging people who replace them. For appliances that use a great deal of electricity or water while running, replacing them can be better. Check case by case."
+  },
+  "03": {
+   "title": "The Color of Sabi",
+   "essence": "See the marks of time not as flaws, but as a patina.",
+   "question": "Is what you want to replace actually broken, or does it merely look worn?",
+   "month": "Before buying something new, check just once whether what you already have is enough. If it is not enough, go ahead and buy it. At the same time, pick one object you have used for a long time and look at it while recalling when and how its scratches or color changes came to be.",
+   "year": "Separate the things you held back on this year into chosen simplicity versus imposed scarcity. Keep the former. Do not call the latter beautiful; look at it as a matter of conditions—income, time, housing—and search for the parts that can be changed.",
+   "shadow": "Calling poverty or endurance \"wabi\" and romanticizing it. Turning your personal preference for simplicity into a morality you urge on others. Collecting aged things itself becoming a new form of consumption. Scarcity you cannot choose should be seen as a matter of conditions, not aesthetic taste."
+  },
+  "04": {
+   "title": "A Map of Supports",
+   "essence": "Before admiring the scenery, look at what holds it up.",
+   "question": "Where did the electricity, water, and food you used today come from, and where did the trash go? How do people who cannot drive live in this town?",
+   "month": "Walk through one neighborhood spot (a station, library, shopping street, or park) and view it through five questions: How can people live here? What sustains it? Who is it open to? How is it maintained? How can it change? Questions you cannot answer, bring home unanswered.",
+   "year": "Pick one thing supporting your daily life that feels too distant or whose workings are invisible. Next year, take one step closer to that support—start by learning: buying from someone who makes it locally, visiting a facility tour, or reading through local government plans or briefings.",
+   "shadow": "Assuming that living near nature automatically means a smaller footprint. Judging by the amount of greenery or outward appearance. Treating the lack of walkable paths or nearby shops as a matter of individual attitude. Visual appeal and the reality of mobility and energy must be checked separately."
+  },
+  "05": {
+   "title": "Preparedness Still Connected",
+   "essence": "Not to cut yourself off, but to keep going even when things stop.",
+   "question": "Among electricity, water, communications, and food, which would cause trouble first if it stopped for three days? Who could you call out to then?",
+   "month": "Add just one item of preparedness (drinking water, a light, a way to charge, or contacts written on paper). At the same time, talk once with one neighbor or friend about what you would do if power or communications went out. Put confirming one person you can call out to ahead of accumulating objects.",
+   "year": "Look back on whether preparedness expanded your available paths or only increased anxiety. Next year, expand one person's preparedness to a few people's preparedness—adding to what already exists by joining a local disaster drill or increasing the people with whom you can share tools and space.",
+   "shadow": "Preparedness turning into hoarding and isolation. Making detachment from the grid an end in itself without seeing the burden left on those who remain on it. Preparedness is for continuing even when things stop while staying connected outward. When things start piling up out of anxiety, return to talking with people."
+  },
+  "06": {
+   "title": "Who Can Turn It Off?",
+   "essence": "Even when equipment is distributed, the power to decide is not necessarily distributed.",
+   "question": "For the tools and spaces you rely on, who owns them, who can shut them down, and where can you voice an objection?",
+   "month": "Pick one service or shared space you use often and check four things: Are its design and rules public? Who owns it? Who receives the profit? Who bears the cost and effort of maintaining it? For items you could not find out, write down \"unknown.\"",
+   "year": "Look back on whether you had even one chance to speak up about how decisions are made in a gathering or space you belong to. Next year, take a small part in running one space where you have only been a user—attending a general meeting, sending feedback, or taking a turn on duty once.",
+   "shadow": "Assuming something is fair just because it is small and local. Being satisfied with the word \"decentralized\" without checking ownership and procedures. Conversely, growing unable to trust anyone the more you investigate. You check not to suspect, but to find where you can take part."
+  },
+  "07": {
+   "title": "Footing to Step Down",
+   "essence": "What is missing may not be courage, but support.",
+   "question": "If you were to step one pace back from your current way of working or being evaluated, what would support you, and what would you lose?",
+   "month": "Find and write down one thing needed for daily life that reaches you without passing through wages—a library, somewhere reachable on foot, shared vegetables, someone you can rely on. If there is something you might add to, try just one. Make this a month not for cutting income, but for counting supports.",
+   "year": "Look back over the four things—livelihood, debts, titles, and savings—not to force a decision, but as a map. Next year, look for a way to add one more support. Any major change to work or housing should be considered only after laying out the facts in conversation with people who know your household and family circumstances.",
+   "shadow": "Blaming yourself or others for not being able to step away. Stepping down on impulse without checking conditions. Turning stepping away itself into a new competition. Not quitting does not necessarily mean lacking awareness. What comes first is checking what will sustain life afterward."
+  },
+  "08": {
+   "title": "Where Freed Time Goes",
+   "essence": "Left to itself, time saved simply flows back into work.",
+   "question": "Where did the time go that tools and AI made faster?",
+   "month": "Just once, instead of rolling finished-early time into the next task, use it for rest, caring for someone, fixing something, or a neighborhood errand. If you could not use it that way, write down whether what blocked it was a deadline, a workplace rule, or your own habit. Look only at the cause, without blaming yourself.",
+   "year": "Separate what determines how your time is used into yourself, workplace rules, or income needs. Next year, regularly devote one part you can move yourself to care or community errands. For the parts you cannot move, look for a place where you can talk with others in the same position.",
+   "shadow": "Filling even leisure time with achievements. Treating an inability to rest as weakness of will. Without a way of working that allows rest, rest does not come from mindset alone. If the reason you cannot rest lies in working conditions, look for people to discuss conditions with rather than trying harder alone."
+  },
+  "09": {
+   "title": "Gifts and Shares",
+   "essence": "The finder is not the owner, but the courier.",
+   "question": "What have you received recently? Among the things you have found, what have you not yet passed on to anyone?",
+   "month": "Pass on one thing you learned, made, or had to spare without counting returns—thinking also of those who were not there at the time. When you are on the receiving side, accept without holding back and say thank you. Do not keep track of how many times you gave or how others reacted.",
+   "year": "Look back on whether receiving or giving was harder for you. Next year, separate sharing knowledge (which does not shrink when divided) from sharing tools or spaces (which take effort and cost). For the latter, decide how burdens will be shared first, then try one thing with a small group.",
+   "shadow": "Always staying on the giving side until you can no longer receive. Relying on someone's unpaid labor under the name of sharing. Check whether time and compensation are returning to those who take on care and trouble. Watch also whether you are taking on too much yourself."
+  },
+  "10": {
+   "title": "Words for a Bridge",
+   "essence": "Rather than a sentence that wins the argument, one both sides can nod to.",
+   "question": "With someone whose opinion differs from yours, what is one point on which you still agree?",
+   "month": "Once, in a topic where opinions clash, look for one thing before countering—\"I think we agree here\"—and put it into words. If none comes to mind, try restating the other person's view in a way they would nod to. You do not need to agree; differences may stay different.",
+   "year": "Recount how many groups (family, work, neighborhood, hobbies, faith) you belong to. Next year, connect one person or one set of words between two groups that do not usually cross paths. Write down even opinions that never reached consensus, without erasing them.",
+   "shadow": "Rushing to consensus and erasing conflicts that ought to remain. Taking on the bridge-builder role so much that your own view disappears. Listening well to many people takes attention and time; acknowledge that what you can hear has limits, and choose whom and where to listen."
+  },
+  "11": {
+   "title": "A Circle With an Exit",
+   "essence": "Able to continue even when split, and able to leave when it does not fit.",
+   "question": "In the groups you belong to, can you say you disagree? Can you say you want to leave?",
+   "month": "Choose one group you take part in and check whether there is a way to decide when disputes arise and a way to leave. If not, propose one small agreement—such as rotating the facilitator, writing down what was decided, or not blaming absences or departures.",
+   "year": "Recall who joined and who left your circles this year, and why. Separate burdens imposed on you from constraints you chose yourself. Next year, choose one circle you want to keep going and put into words with your peers the procedure for when opinions divide.",
+   "shadow": "Staying silent to keep harmony. Demanding in the name of coexistence that those who do not fit conform. Conversely, walking away at the slightest friction. What to aim for is not a circle with no conflict, but one that can continue when divided and be left when it no longer fits."
+  },
+  "12": {
+   "title": "A Few People of the Place",
+   "essence": "A place is made of longer time than anyone's term of office.",
+   "question": "In the land or place you want to engage with, who has already been tending it for a long time? What have you listened to there?",
+   "month": "Where you live or visit, seek out one long-running practice (a festival, cleanup, shop, or field) and either lend a hand or listen to its story. Make this a month for making no proposals. Listen to and remember who has kept what going, and for how many years.",
+   "year": "Name one thing you want to last longer than your own lifetime. Next year, keep visiting that practice. Increase the number of people carrying it whose faces and names you know to a few, and take on one small role asked of you. Do not rush talks of changing where you live.",
+   "shadow": "Wandering from place to place looking for an ideal community. Bringing answers in from outside. Shutting out newcomers merely because you have been there longer. Even small communities face challenges in healthcare, mobility, and work; look at longing and living conditions separately."
+  },
+  "13": {
+   "title": "The Gatekeeper",
+   "essence": "Attention is always turned somewhere.",
+   "question": "Where is your attention turned right now? Is that a direction you chose, or a habit formed by repetition?",
+   "month": "Once a day, at a fixed cue (boiling water, opening a door), check \"Where was I looking just now?\" Without trying to stop it, simply notice. Also move one screen you open repeatedly to a harder-to-open spot. Habits can be reshaped from the side of the tool too.",
+   "year": "Look back on what institutions or tools shaped your habits of attention this year. Next year, verify a form of practice suited to you—sitting, walking, chanting, or copying texts—under a tradition or teacher you connect with. Look for a place to practice together rather than continuing alone.",
+   "shadow": "Composing your mind becoming fuel for enduring competition. Looking for the cause of distress only inside yourself. Blaming yourself for failing to notice. If the cause lies in how work or tools are set up, talk with others about the conditions as well as composing yourself."
+  },
+  "14": {
+   "title": "Ceiling and Greeting",
+   "essence": "Gratitude is not forced into being; it arises.",
+   "question": "What was already there today that you had not noticed?",
+   "month": "Before going to sleep, recall one modest thing from the day—there was a ceiling, someone greeted you, you were able to breathe. Do not try to feel grateful. On days when nothing comes to mind, or only hardship does, leave it as it is and go to sleep.",
+   "year": "Look back on whether what you want has grown or shrunk, and whether knowing enough has become simplicity you chose yourself. Next year, pass on one kindness you received—either by telling the person in words or handing it on to someone else. Connect what you noticed to relationships with people.",
+   "shadow": "Blaming yourself when you cannot feel grateful. Preaching \"know enough\" to people in painful circumstances, yourself included. Starting to count joys like a score. Knowing enough was originally guidance for practitioners; when living conditions are harsh, look at the conditions first."
+  },
+  "15": {
+   "title": "Another Measuring Stick",
+   "essence": "Not a point, but a direction.",
+   "question": "Are the numbers you are chasing now serving the original purpose? Can you step back and stop chasing them?",
+   "month": "Pick one number you keep checking and, for just one month, look at it less often or hide its display. Do not throw the number itself away. Instead, remember one visible human response—words spoken to you, someone's expression. After a month, decide for yourself whether to bring the number back.",
+   "year": "Write your yearly reflection not by numbers achieved, but by \"which direction did I walk?\" Keep one judgment that cannot be put into numbers, along with its reason in words, and verify it the next year. Next year, keep one person or place where you relate by a different measuring stick than work evaluation.",
+   "shadow": "Turning numbers into the villain and stopping checking altogether. Becoming attached to a new measuring stick called \"was I useful?\" Starting to count how many times you practiced this card. Keep numbers as a tool for knowing conditions, and ask only whether you can stop."
+  },
+  "16": {
+   "title": "A Spring Night's Dream",
+   "essence": "Because you know it will not last, you tend it.",
+   "question": "What ended this year? Did you see it off? What will you continue?",
+   "month": "Choose one thing that has ended or that you are letting go, and mark a small closing—tidying up, saying thank you, writing it to a close. Next, choose one thing you want to continue and put care into it. Do one ending and one continuing within the same month.",
+   "year": "Lay out the cards you drew and tell apart what continued from what ended. Among the things you thought could not be changed, pick one that happens for a reason—meaning something that might be changed. Put next year's direction into a single phrase, and picture one person to walk alongside.",
+   "shadow": "Watching passively with \"everything passes anyway\" and letting go even of what can be changed. Calling someone else's loss or disaster beautiful. What you accept is where you stand now; from there, it is right to walk. Do not wave off injustice that has causes as mere impermanence."
+  }
+ }
+}

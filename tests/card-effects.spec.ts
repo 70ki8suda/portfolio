@@ -1,6 +1,6 @@
 import { expect, test, type Cookie, type Page } from '@playwright/test';
 
-const pages = [{ path: '/dream-cards/', deck: 'deck-dream', draw: '行動カードを引く ↗', list: '12枚の一覧' }, { path: '/life-cards/', deck: 'deck-life', draw: '今月の一枚を引く ↗', list: '' }];
+const pages = [{ path: '/dream-cards/', deck: 'deck-dream', draw: '行動カードを引く ↗', list: '12枚の一覧' }, { path: '/life-cards/', deck: 'deck-life', draw: '一枚を引く ↗', list: '' }];
 // The dream deck is owner-only. Its cases sign in first with the local fixture admin (a dev server started with
 // INTERACTIONS_FIXTURE_ADMIN=1) and are skipped without it.
 let session: Cookie | undefined;
@@ -16,7 +16,10 @@ async function open(page: Page, path: string) {
       expect(session).toBeTruthy();
     } else await page.context().addCookies([session]);
   }
-  return page.goto(path);
+  const response = await page.goto(path);
+  // The life deck opens on today's three; these cases are about the one-card reader, a tab away.
+  if (path.includes('/life-cards')) await page.locator('[data-view=reading]').click();
+  return response;
 }
 /** Records every effect canvas and opening class the page ever shows. */
 const watch = (page: Page) => page.addInitScript(() => {
@@ -128,8 +131,8 @@ test('the home card links lead to the card pages and back, each paired with its 
   expect(await page.locator('#card-front .tarot').evaluate(el => getComputedStyle(el).viewTransitionName)).toBe('deck-dream');
   await page.goBack(); await expect(page).toHaveURL(/\/$/); await expect(link).toBeVisible();
   await page.goForward(); await expect(page).toHaveURL(/\/dream-cards\/\?draw=1$/); await expect(page.locator('#card-front .tarot')).toBeVisible();
-  // A direct visit works without having come from the home page.
-  await page.goto('/life-cards/'); await expect(page.locator('#card-front .tarot')).toBeVisible();
+  // A direct visit works without having come from the home page: the life deck opens on today's three.
+  await page.goto('/life-cards/'); await expect(page.getByRole('button', { name: '今日の三枚を引く' })).toBeVisible();
 });
 
 // Choosing the last card of a list far down the page must land at the top of the page, on that card.
@@ -240,8 +243,9 @@ for (const { home, card, width } of [{ home: '/', card: '/life-cards/', width: 1
     // As a reader does: the pointer arrives on the card a moment before the click (the page's frame rate is sampled then).
     if (width === 390) await tile.tap(); else { await tile.hover(); await page.waitForTimeout(300); await tile.click(); }
     await expect(page).toHaveURL(card + '?draw=1');
-    await expect(page.locator('#counter')).toHaveText('IX / 16');
-    await expect(page.locator('#card-front .tarot')).toBeVisible();
+    // Arriving from the home card draws today's three.
+    await expect(page.locator('#spread-cards .tarot')).toHaveCount(3);
+    await expect(page.locator('#spread-cards .tarot').first()).toBeVisible();
     expect(await transitionLog(page), await page.evaluate(() => sessionStorage.getItem('fx-reason') ?? '')).toEqual(['start', 'end']);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await page.goBack();
@@ -264,7 +268,7 @@ test('with reduced motion or without WebGL a deck link is an ordinary navigation
     await tile.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500);
     await tile.click();
     await expect(page).toHaveURL(/\/life-cards\/\?draw=1$/);
-    await expect(page.locator('#card-front .tarot')).toBeVisible();
+    await expect(page.locator('#spread-cards .tarot')).toHaveCount(3);
     expect(await transitionLog(page), mode).not.toContain('end');
     await context.close();
   }
