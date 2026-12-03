@@ -8,8 +8,8 @@
       "en": "Seeing the Five Aggregates as Empty"
     },
     "explanation": {
-      "ja": "観自在菩薩（観音菩薩）が深い「智慧の完成（般若波羅蜜多）」を実践していたとき、人間と世界を成り立たせる五つの要素（五蘊）はどれも固定した実体を持たない（空である）と明瞭に見極め、あらゆる苦しみや災いを超え渡った、と経は説き起こす。中観系の説明では、空とは「何もない」ことではなく、他との依存関係で成り立つゆえに独立した本体（自性）がないことを指す。",
-      "en": "The sutra opens by stating that while practicing deep perfection of wisdom (prajñāpāramitā), the Bodhisattva Avalokiteśvara clearly beheld that all five aggregates constituting human experience are empty of independent self-nature, and thereby crossed beyond all suffering and distress. In the Madhyamaka explanation, emptiness does not mean nothingness; it means lacking fixed, self-sufficient essence because all things arise in dependence."
+      "ja": "観自在菩薩（観音菩薩）が深い「智慧の完成（般若波羅蜜多）」を実践していたとき、身心の経験を五つの面から数えたもの（五蘊）はどれも固定した実体を持たない（空である）と明瞭に見極め、あらゆる苦しみや災いを超え渡った、と経は説き起こす。中観系の説明では、空とは「何もない」ことではなく、他との依存関係で成り立つゆえに独立した本体（自性）がないことを指す。",
+      "en": "The sutra opens by stating that while practicing deep perfection of wisdom (prajñāpāramitā), the Bodhisattva Avalokiteśvara clearly beheld that the five aggregates through which experience is analysed are empty of independent self-nature, and thereby crossed beyond all suffering and distress. In the Madhyamaka explanation, emptiness does not mean nothingness; it means lacking fixed, self-sufficient essence because all things arise in dependence."
     },
     "terms": [
       {
@@ -24,7 +24,7 @@
         "word": "五蘊",
         "reading": "ごうん",
         "meaning": {
-          "ja": "身心と経験を成り立たせる五つの集まり。色（物質）・受（感受）・想（概念化）・行（意志）・識（認識）。",
+          "ja": "身心の経験を五つの面から数えたもの。色（物質・身体）・受（感受）・想（表象・特徴を捉える働き）・行（意志などの形成作用）・識（認識）。",
           "en": "The five aggregates of experience: form (rūpa), feeling (vedanā), perception (saṃjñā), mental formations (saṃskāra), and consciousness (vijñāna)."
         }
       },
@@ -41,7 +41,16 @@
       "ja": "空海『般若心経秘鍵』は本節を「人法総通分」とし、単なる過去の出来事ではなく、修行者に具わる悟りの種（因）・実践（行）・智慧（証）・涅槃（入）・機根の時間（時）の五つを示す見取り図として読む。",
       "en": "In his Secret Key to the Heart Sutra, Kūkai classifies this opening as the 'General Section of Person and Dharma,' reading it not merely as a narrative event but as a fivefold map of practice: innate cause, practice, realization, entry into nirvāṇa, and timing."
     },
-    "sourceIds": ["text", "madhyamaka", "kukai"]
+    "sourceIds": [
+      "text",
+      "madhyamaka",
+      "kukai"
+    ],
+    "kundoku": "観自在菩薩、深き般若波羅蜜多を行ぜし時、五蘊みな空なりと照見して、一切の苦厄を度したまえり。",
+    "glimpse": {
+      "ja": "観自在菩薩、深き般若波羅蜜多を行ぜし時、五蘊みな空なりと照見して、一切の苦厄を度したまえり。",
+      "en": "Seeing the five aggregates as empty."
+    }
   },
   {
     "id": 2,
@@ -76,8 +85,8 @@
         "word": "空即是色",
         "reading": "くうそくぜしき",
         "meaning": {
-          "ja": "固定した実体がない（空である）からこそ、条件に応じて具体的な現象（色）として現れうること。",
-          "en": "Emptiness itself is form: precisely because things lack rigid essence, they manifest dynamically as phenomena."
+          "ja": "空は色と別にあるのではなく、色そのものである、という句。中観系では、固定した自性を欠くからこそ条件に依って成り立つ、と読む。",
+          "en": "Emptiness is not separate from form but is form itself. In a Madhyamaka reading, phenomena can depend on conditions precisely because they lack fixed intrinsic nature."
         }
       }
     ],
@@ -85,7 +94,16 @@
       "ja": "空海は「分別諸乗分」の第一段「建」として華厳（普賢菩薩）の教えにあて、金の獅子や波と水のたとえを用いて現象（事）と真理（理）の不二を説く。",
       "en": "Kūkai assigns this passage to the first division ('Establishing') of the 'Section Distinguishing the Vehicles,' aligning it with Kegon (Huayan) and Samantabhadra, using analogies such as a golden lion and waves on water to illustrate non-duality."
     },
-    "sourceIds": ["text", "madhyamaka", "kukai"]
+    "sourceIds": [
+      "text",
+      "madhyamaka",
+      "kukai"
+    ],
+    "kundoku": "舎利子よ、色は空に異ならず、空は色に異ならず。色は即ち是れ空、空は即ち是れ色なり。受・想・行・識も亦復た是くの如し。",
+    "glimpse": {
+      "ja": "舎利子よ、色は空に異ならず、空は色に異ならず。色は即ち是れ空、空は即ち是れ色なり。受・想・行・識も亦復た是くの如し。",
+      "en": "Form is emptiness. Emptiness is form."
+    }
   },
   {
     "id": 3,
@@ -121,7 +139,16 @@
       "ja": "空海は「分別諸乗分」の「絶」として三論（文殊菩薩）にあて、対立概念による言葉の増殖（戯論）を文殊の利剣が断ち切る働きとして読む。",
       "en": "Kūkai designates this passage 'Cutting Off' and maps it to Sanron (Madhyamaka) and Mañjuśrī, whose sword of wisdom cuts through conceptual proliferation."
     },
-    "sourceIds": ["text", "madhyamaka", "kukai"]
+    "sourceIds": [
+      "text",
+      "madhyamaka",
+      "kukai"
+    ],
+    "kundoku": "舎利子よ、是の諸法の空相は、生ぜず滅せず、垢つかず浄からず、増さず減らず。",
+    "glimpse": {
+      "ja": "舎利子よ、是の諸法の空相は、生ぜず滅せず、垢つかず浄からず、増さず減らず。",
+      "en": "Neither arising nor ceasing."
+    }
   },
   {
     "id": 4,
@@ -157,7 +184,16 @@
       "ja": "空海は「分別諸乗分」の「相」として法相（唯識・弥勒菩薩）にあて、認識対象が意識を離れて独立に存在しないという唯識の教えに重ねて読む。",
       "en": "Kūkai labels this section 'Characteristics' and maps it to Hossō (Yogācāra) and Maitreya, connecting it to the teaching that perceived objects do not exist independently of consciousness."
     },
-    "sourceIds": ["text", "madhyamaka", "kukai"]
+    "sourceIds": [
+      "text",
+      "madhyamaka",
+      "kukai"
+    ],
+    "kundoku": "是の故に空の中には色も無く、受・想・行・識も無く、眼・耳・鼻・舌・身・意も無く、色・声・香・味・触・法も無く、眼界も無く、乃至、意識界も無し。",
+    "glimpse": {
+      "ja": "是の故に空の中には色も無く、受・想・行・識も無く、眼・耳・鼻・舌・身・意も無く、色・声・香・味・触・法も無く、眼界も無く、乃至、意識界も無し。",
+      "en": "Therefore, in emptiness…"
+    }
   },
   {
     "id": 5,
@@ -193,7 +229,16 @@
       "ja": "空海は次節の四諦の否定と合わせて「分別諸乗分」の「二」とし、十二縁起の否定を縁覚（独覚）の教えにあてる。",
       "en": "Together with the next section, Kūkai classifies this under 'Two Vehicles,' assigning the negation of the twelve links to the pratyekabuddha path."
     },
-    "sourceIds": ["text", "madhyamaka", "kukai"]
+    "sourceIds": [
+      "text",
+      "madhyamaka",
+      "kukai"
+    ],
+    "kundoku": "無明も無く、亦た無明の尽くることも無し。乃至、老死も無く、亦た老死の尽くることも無し。",
+    "glimpse": {
+      "ja": "無明も無く、亦た無明の尽くることも無し。乃至、老死も無く、亦た老死の尽くることも無し。",
+      "en": "Neither ignorance nor its extinction."
+    }
   },
   {
     "id": 6,
@@ -221,7 +266,16 @@
       "ja": "空海は「分別諸乗分」の「二」のうち、この四諦の否定を声聞の教えにあてる。",
       "en": "Within the 'Two Vehicles' division, Kūkai assigns the negation of the Four Noble Truths to the śrāvaka path."
     },
-    "sourceIds": ["text", "madhyamaka", "kukai"]
+    "sourceIds": [
+      "text",
+      "madhyamaka",
+      "kukai"
+    ],
+    "kundoku": "苦・集・滅・道も無し。",
+    "glimpse": {
+      "ja": "苦・集・滅・道も無し。",
+      "en": "No suffering, origin, cessation, or path."
+    }
   },
   {
     "id": 7,
@@ -249,7 +303,16 @@
       "ja": "空海は「分別諸乗分」の最後「一」として天台（観自在菩薩）にあて、知る側の智と知られる側の理が融けて一つになった境地と読む。",
       "en": "Kūkai assigns this final subsection ('One') to Tendai (Tiantai) and Avalokiteśvara, reading it as the non-dual unity of knowing wisdom and known principle."
     },
-    "sourceIds": ["text", "madhyamaka", "kukai"]
+    "sourceIds": [
+      "text",
+      "madhyamaka",
+      "kukai"
+    ],
+    "kundoku": "智も無く亦た得も無し。所得無きを以ての故に。",
+    "glimpse": {
+      "ja": "智も無く亦た得も無し。所得無きを以ての故に。",
+      "en": "Because there is nothing to attain…"
+    }
   },
   {
     "id": 8,
@@ -293,7 +356,16 @@
       "ja": "空海は本節と次節を「行人得益分」とし、修行者が実践によって得る具体的な利益を示す段とする。",
       "en": "Kūkai groups this and the following section as the 'Section on the Practitioner's Benefits,' detailing the fruits of practice."
     },
-    "sourceIds": ["text", "madhyamaka", "kukai"]
+    "sourceIds": [
+      "text",
+      "madhyamaka",
+      "kukai"
+    ],
+    "kundoku": "菩提薩埵は、般若波羅蜜多に依るが故に、心に罣礙（けいげ）無し。罣礙無きが故に、恐怖有ること無く、一切の顛倒夢想を遠離して、涅槃を究竟す。",
+    "glimpse": {
+      "ja": "菩提薩埵は、般若波羅蜜多に依るが故に、心に罣礙（けいげ）無し。罣礙無きが故に、恐怖有ること無く、一切の顛倒夢想を遠離して、涅槃を究竟す。",
+      "en": "A mind without obstruction."
+    }
   },
   {
     "id": 9,
@@ -329,7 +401,16 @@
       "ja": "空海は前節と合わせて「行人得益分」に含め、菩薩の境地から仏の完全な悟りまでが般若波羅蜜多に依ることを示す段とする。",
       "en": "Kūkai includes this within the 'Section on the Practitioner's Benefits,' extending the fruit of practice from bodhisattva liberation to complete Buddhahood."
     },
-    "sourceIds": ["text", "madhyamaka", "kukai"]
+    "sourceIds": [
+      "text",
+      "madhyamaka",
+      "kukai"
+    ],
+    "kundoku": "三世の諸仏も、般若波羅蜜多に依るが故に、阿耨多羅三藐三菩提を得たまえり。",
+    "glimpse": {
+      "ja": "三世の諸仏も、般若波羅蜜多に依るが故に、阿耨多羅三藐三菩提を得たまえり。",
+      "en": "All Buddhas rely on the perfection of wisdom."
+    }
   },
   {
     "id": 10,
@@ -348,7 +429,7 @@
         "word": "呪",
         "reading": "しゅ",
         "meaning": {
-          "ja": "サンスクリット語のマン卜ラ（真言）やヴィディヤー（明呪）の漢訳。仏の智慧を宿す聖なる言葉。",
+          "ja": "サンスクリット語のマントラ（真言）やヴィディヤー（明呪）の漢訳。仏の智慧を宿す聖なる言葉。",
           "en": "Mantra or vidyā: sacred utterance embodying awakened wisdom rather than a mundane magic spell."
         }
       },
@@ -365,7 +446,15 @@
       "ja": "空海は本節を「総帰持明分」とし、経の全体が真言へ帰結すると位置づける。四つの呪をそれぞれ声聞（大神呪）・縁覚（大明呪）・大乗（無上呪）・秘蔵密教（無等等呪）に配する。",
       "en": "Kūkai calls this the 'Section Returning Everything to Mantra,' mapping the four mantras respectively to śrāvakas, pratyekabuddhas, Mahāyāna, and Esoteric Buddhism."
     },
-    "sourceIds": ["text", "kukai"]
+    "sourceIds": [
+      "text",
+      "kukai"
+    ],
+    "kundoku": "故に知るべし、般若波羅蜜多は、是れ大神呪なり、是れ大明呪なり、是れ無上呪なり、是れ無等等呪なり。能く一切の苦を除き、真実にして虚しからず。",
+    "glimpse": {
+      "ja": "故に知るべし、般若波羅蜜多は、是れ大神呪なり、是れ大明呪なり、是れ無上呪なり、是れ無等等呪なり。能く一切の苦を除き、真実にして虚しからず。",
+      "en": "The perfection of wisdom is praised as mantra."
+    }
   },
   {
     "id": 11,
@@ -393,7 +482,14 @@
       "ja": "",
       "en": ""
     },
-    "sourceIds": ["text"]
+    "sourceIds": [
+      "text"
+    ],
+    "kundoku": "故に般若波羅蜜多の呪を説く。即ち呪を説きて曰く、",
+    "glimpse": {
+      "ja": "故に般若波羅蜜多の呪を説く。即ち呪を説きて曰く、",
+      "en": "Thus the mantra is spoken."
+    }
   },
   {
     "id": 12,
@@ -405,7 +501,7 @@
     },
     "explanation": {
       "ja": "サンスクリットの音（gate gate pāragate pārasaṃgate bodhi svāhā）を訳さず漢字で写した真言である。語義を参考として訳すなら「往ける者よ、往ける者よ、彼岸へ往ける者よ、彼岸へことごとく往ける者よ、悟りよ、幸いあれ」という呼びかけと祝福の響きを持つ。分析的な否定の果てに、音のまま唱え実践する結びが置かれている。",
-      "en": "A phonetic transliteration of the Sanskrit mantra 'gate gate pāragate pārasaṃgate bodhi svāhā,' left untranslated. Literally, it resonates as 'Gone, gone, gone beyond, gone utterly beyond—awakening, svāhā!' At the culmination of analytical negation, the sutra closes with direct vocal practice."
+      "en": "A phonetic transliteration of the Sanskrit mantra 'gate gate pāragate pārasaṃgate bodhi svāhā,' left untranslated. One interpretive rendering is 'Gone, gone, gone beyond, gone utterly beyond—awakening, svāhā!' At the culmination of analytical negation, the sutra closes with direct vocal practice."
     },
     "terms": [
       {
@@ -437,6 +533,14 @@
       "ja": "空海は本節を「秘蔵真言分」とし、経の全体がここへ帰着すると説く。五句を声聞・縁覚・大乗諸宗・真言の円満・悟りへ配し、「真言は不思議なり、観誦すれば無明を除く」と詠んだ。",
       "en": "Kūkai designates this final passage the 'Section of the Secret Mantra,' holding that the entire sutra culminates here, mapping its five phrases across the Buddhist paths and praising its contemplative recitation."
     },
-    "sourceIds": ["text", "kukai"]
+    "sourceIds": [
+      "text",
+      "kukai"
+    ],
+    "kundoku": "",
+    "glimpse": {
+      "ja": "",
+      "en": "gate gate pāragate pārasaṃgate bodhi svāhā"
+    }
   }
 ]

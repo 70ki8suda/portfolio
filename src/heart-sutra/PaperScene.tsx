@@ -3,21 +3,22 @@ import { useEffect, useMemo } from 'react';
 import { Vector2 } from 'three';
 import { paperFragmentShader, paperVertexShader } from './paper-shader';
 
-interface Props { spread: boolean; focus: boolean; pointer: [number, number]; onFailure: () => void }
+interface Props { spread: boolean; focus: boolean; presence: boolean; pointer: [number, number]; onFailure: () => void }
 
-function Paper({ spread, focus, pointer }: Props) {
+function Paper({ spread, focus, presence, pointer }: Props) {
   const { gl, size, invalidate } = useThree();
   const uniforms = useMemo(() => ({
     uPointer: { value: new Vector2(.27, .5) }, uResolution: { value: new Vector2(1, 1) },
-    uSpread: { value: 0 }, uFocus: { value: 0 },
+    uSpread: { value: 0 }, uFocus: { value: 0 }, uPresence: { value: 0 },
   }), []);
   useEffect(() => {
     gl.getDrawingBufferSize(uniforms.uResolution.value);
     uniforms.uPointer.value.set(pointer[0], pointer[1]);
     uniforms.uSpread.value = Number(spread);
     uniforms.uFocus.value = Number(focus);
+    uniforms.uPresence.value = Number(presence);
     invalidate();
-  }, [gl, size, uniforms, spread, focus, pointer, invalidate]);
+  }, [gl, size, uniforms, spread, focus, presence, pointer, invalidate]);
   return <mesh frustumCulled={false}>
     <planeGeometry args={[2, 2]} />
     <shaderMaterial uniforms={uniforms} vertexShader={paperVertexShader} fragmentShader={paperFragmentShader}

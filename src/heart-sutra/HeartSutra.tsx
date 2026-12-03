@@ -1,10 +1,11 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useMessages } from '../i18n/messages';
 import { localizePath, switchHref, type Locale } from '../i18n/locale';
 import { useReducedMotion } from '../components/useReducedMotion';
 import rawSections from './content.json';
-import { aggregates, folios, links, mantra, senseRows, sources, truths, type SutraSection } from './model';
+import { aggregates, folios, links, mantra, senseRows, senseNotes, sources, truths, type SutraSection } from './model';
 import { heartMessages } from './heart.messages';
+import { Relations } from './Relations';
 import './heart-sutra.css';
 
 const sections: SutraSection[] = rawSections;
@@ -17,6 +18,22 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   render() { return this.state.failed ? null : this.props.children; }
 }
 
+function InteractivePaper({ spread, focus, presence, onFailure }: { spread: boolean; focus: boolean; presence: boolean; onFailure: () => void }) {
+  const [pointer, setPointer] = useState<[number, number]>([.27, .5]);
+  useEffect(() => {
+    let frame = 0;
+    let last = 0;
+    const move = (event: PointerEvent) => {
+      if (frame || performance.now() - last < 33) return;
+      const point: [number, number] = [event.clientX / innerWidth, 1 - (event.clientY - (event.pointerType === 'touch' ? 56 : 0)) / innerHeight];
+      frame = requestAnimationFrame(() => { setPointer(point); last = performance.now(); frame = 0; });
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => { window.removeEventListener('pointermove', move); cancelAnimationFrame(frame); };
+  }, []);
+  return <PaperScene spread={spread} focus={focus} presence={presence} pointer={pointer} onFailure={onFailure} />;
+}
+
 function SourceLinks({ ids, locale }: { ids: string[]; locale: Locale }) {
   return <ul className="hs-source-links">{sources.filter(s => ids.includes(s.id)).map(s =>
     <li key={s.id}><a href={s.url} target="_blank" rel="noreferrer">{s.name} ↗</a><small>{s.note[locale]}</small></li>)}</ul>;
@@ -27,6 +44,7 @@ function SectionNotes({ section, locale, t }: { section: SutraSection; locale: L
     <h4>{section.title[locale]}</h4>
     <p className="hs-label">{t.original}</p><p className="hs-note-original" lang="ja">{section.original}</p>
     <p className="hs-label">{t.pronunciation}</p><p lang="ja">{section.reading}</p>
+    <p className="hs-label">{locale === 'ja' ? '書き下し' : 'Japanese prose reading'}</p><p lang="ja">{section.kundoku}</p>
     <h5>{t.explanation}</h5><p>{section.explanation[locale]}</p>
     <h5>{t.glossary}</h5><dl>{section.terms.map(term => <div key={term.word} id={`term-${section.id}-${term.word}`}>
       <dt lang="ja"><ruby>{term.word}<rt>{term.reading}</rt></ruby></dt><dd>{term.meaning[locale]}</dd>
@@ -43,7 +61,7 @@ function ThreadDrawing({ spread, focus }: { spread: boolean; focus: boolean }) {
       return <g key={word}><path d={`M${x} 20 C${x - 90} 115 ${x + 90} 225 ${x} 340`} />
         {spread && <text x={x} y="182">{word}</text>}</g>;
     })}
-    {focus && <path className="hs-thread-relation" d="M100 90 Q250 190 400 90 M100 270 Q250 170 400 270" />}
+    {focus && [0, 1, 2, 3].map(i => <path key={i} className="hs-thread-relation" d={`M${100 + i * 75} ${75 + i * 60} q38 25 75 0`} />)}
   </svg>;
 }
 
@@ -54,7 +72,7 @@ function Senses({ locale, t }: { locale: Locale; t: Texts }) {
     <div className="hs-sense-table" role="group" aria-label={t.expandSenses}>
       <div className="hs-sense-head"><span>{t.faculties}</span><span>{t.objects}</span><span>{t.consciousness}</span></div>
       {senseRows.map((row, i) => <button key={row[0]} className="hs-sense-row" aria-pressed={selected === i} onClick={() => setSelected(i)}>
-        {row.slice(0, 3).map((word, j) => <span key={word}><span lang="ja">{word}</span>{locale === 'en' && <small>{row[j + 3]}</small>}</span>)}
+        {row.slice(0, 3).map((word, j) => <span key={word}><span lang="ja">{word}</span><small>{locale === 'en' ? row[j + 3] : senseNotes[i][j]}</small></span>)}
       </button>)}
     </div><p>{t.sensesNote}</p>
   </details>;
@@ -91,8 +109,8 @@ const divisions = [
   { ja: '人法総通分', en: 'Person and Dharma', ids: [1] },
   { ja: '分別諸乗分 · 建・絶・相・二・一', en: 'Distinguishing the vehicles', ids: [2, 3, 4, 5, 6, 7] },
   { ja: '行人得益分', en: 'Benefits of practice', ids: [8, 9] },
-  { ja: '総帰持明分', en: 'Returning to mantra', ids: [10, 11] },
-  { ja: '秘蔵真言分', en: 'The secret mantra', ids: [12] },
+  { ja: '総帰持明分', en: 'Returning to mantra', ids: [10] },
+  { ja: '秘蔵真言分', en: 'The secret mantra', ids: [11, 12] },
 ];
 
 function Overview({ locale, t }: { locale: Locale; t: Texts }) {
@@ -104,6 +122,7 @@ function Overview({ locale, t }: { locale: Locale; t: Texts }) {
   const found = query.trim() ? sections.filter(s => [s.original, s.reading, s.title[locale], s.explanation[locale], ...s.terms.map(term => `${term.word} ${term.reading} ${term.meaning[locale]}`)].join(' ').toLowerCase().includes(query.trim().toLowerCase())) : [];
   return <section id="atlas" className="hs-atlas" aria-labelledby="atlas-title">
     <header><p className="hs-label">262 / {t.overview}</p><h2 id="atlas-title">{locale === 'ja' ? '字のあいだに。' : 'Between the characters.'}</h2><p>{t.overviewNote}</p></header>
+    <Relations locale={locale} />
     <div className="hs-actions" role="group" aria-label={t.grouping}>
       <button aria-pressed={!kukai} onClick={() => setKukai(false)}>{t.editorial}</button><button aria-pressed={kukai} onClick={() => setKukai(true)}>{t.kukai}</button>
     </div>
@@ -127,14 +146,14 @@ export function HeartSutra() {
   const [quiet, setQuiet] = useState(false);
   const [graphics, setGraphics] = useState(true);
   const [webgl, setWebgl] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [reading, setReading] = useState(false);
   const [spread, setSpread] = useState(false);
   const [focus, setFocus] = useState(false);
-  const [pointer, setPointer] = useState<[number, number]>([.27, .5]);
   const [active, setActive] = useState('opening');
-  const pointerFrame = useRef(0);
   const reduced = osReduced || quiet;
   useEffect(() => {
+    setHydrated(true);
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('webgl2');
     setWebgl(Boolean(context));
@@ -143,12 +162,12 @@ export function HeartSutra() {
       for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
     }, { rootMargin: '-15% 0px -55% 0px' });
     document.querySelectorAll('.hs-folio, #opening, #atlas, #sources').forEach(el => observer.observe(el));
-    return () => { observer.disconnect(); cancelAnimationFrame(pointerFrame.current); };
+    return () => { observer.disconnect(); };
   }, []);
-  return <div className="heart-sutra" lang={locale} data-quiet={reduced} data-reading={reading}>
+  return <div className="heart-sutra" lang={locale} data-quiet={reduced} data-reading={reading} data-ready={hydrated}>
     <a className="hs-skip" href="#s01">{t.skip}</a>
     <div className="hs-backdrop" aria-hidden="true">
-      {webgl && graphics && !reduced && <SceneBoundary><Suspense fallback={null}><PaperScene spread={spread} focus={focus} pointer={pointer} onFailure={() => setWebgl(false)} /></Suspense></SceneBoundary>}
+      {webgl && graphics && !reduced && <SceneBoundary><Suspense fallback={null}><InteractivePaper spread={spread} focus={focus} presence={active === 'opening'} onFailure={() => setWebgl(false)} /></Suspense></SceneBoundary>}
     </div>
     <header className="hs-topbar"><a className="hs-brand" href="#opening"><span lang="ja">照見</span><small>SHŌKEN</small></a>
       <nav aria-label={t.read}><a href="#atlas">{t.overview}</a><a href="#sources">{t.sources}</a><a href={switchHref('/heart-sutra', locale === 'ja' ? 'en' : 'ja')}>{locale === 'ja' ? 'EN' : '日本語'}</a></nav>
@@ -159,13 +178,9 @@ export function HeartSutra() {
       </div></details>
     </header>
     <nav className="hs-folio-nav" aria-label={t.editorial}>{folios.map(f => <a key={f.id} href={`#${f.id}`} aria-label={`${f.number} ${f.title[locale]}`} aria-current={active === f.id ? 'location' : undefined}><span lang="ja">{f.number}</span></a>)}</nav>
-    <main onPointerMove={event => {
-      if (reduced || pointerFrame.current) return;
-      const next: [number, number] = [event.clientX / window.innerWidth, 1 - event.clientY / window.innerHeight];
-      pointerFrame.current = requestAnimationFrame(() => { setPointer(next); pointerFrame.current = 0; });
-    }}>
+    <main>
       <section id="opening" className="hs-opening">
-        <div className="hs-opening-mark" aria-hidden="true"><ThreadDrawing spread={spread} focus={focus} /></div>
+        <div className="hs-opening-mark" aria-hidden="true">{(!webgl || !graphics || reduced) && <ThreadDrawing spread={spread} focus={focus} />}</div>
         <div className="hs-opening-title"><p className="hs-label">{t.eyebrow}</p><h1 lang="ja">般若心経</h1><p className="hs-subtitle">{t.subtitle}</p><p className="hs-introduction">{t.introduction}</p>
           <div className="hs-actions"><a className="hs-primary" href="#s01">{t.enter} <span>↓</span></a><a href="#atlas">{t.overview} ↗</a></div>
         </div><p className="hs-opening-foot">{t.appearance}<span>01 — 10</span></p>
@@ -174,12 +189,14 @@ export function HeartSutra() {
       {folios.map((folio, index) => <section className="hs-folio" id={folio.id} key={folio.id} aria-labelledby={`${folio.id}-title`}>
         <header className="hs-folio-heading"><span lang="ja">{folio.number}</span><h2 id={`${folio.id}-title`}>{folio.title[locale]}</h2><small>{String(index + 1).padStart(2, '0')} / 10</small></header>
         <div className="hs-folio-body">
-          <div className="hs-art" aria-hidden="true">
-            {(index < 2) ? <ThreadDrawing spread={spread} focus={focus} /> : <span className="hs-large-character">{['', '', '不', '無', '乃至', '得', '心', '依', '呪', '聲'][index]}</span>}
-          </div>
+          {index < 2 ? <div className="hs-art" aria-hidden="true"><ThreadDrawing spread={spread} focus={focus} /></div> :
+            <div className="hs-kundoku"><span className="hs-label">{locale === 'ja' ? '書き下し' : 'A line to hold'}</span>{sections.filter(s => (folio.sections as readonly number[]).includes(s.id)).map(s => <p key={s.id}>{s.glimpse[locale]}</p>)}</div>}
           <div className="hs-original" lang="ja" aria-label={t.original}>
             {sections.filter(s => (folio.sections as readonly number[]).includes(s.id)).map(s => <div className="hs-original-section" key={s.id}>
-              {s.original.split(' ').map((phrase, i) => <span className="hs-phrase" key={i}><ruby>{phrase}<rt>{s.reading.split(' ')[i]}</rt></ruby></span>)}
+              {s.original.split(' ').map((phrase, i) => <button className="hs-phrase" key={i} aria-label={`${phrase} — ${t.unfold}`} onClick={() => {
+                const notes = document.getElementById(`notes-${folio.id}`) as HTMLDetailsElement | null;
+                if (notes) { notes.open = true; notes.querySelector('summary')?.focus(); notes.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' }); }
+              }}><ruby>{phrase}<rt>{s.reading.split(' ')[i]}</rt></ruby></button>)}
             </div>)}
           </div>
         </div>
@@ -193,7 +210,7 @@ export function HeartSutra() {
           {index === 5 && <><div className="hs-truths">{truths.map(([word, en, jaNote, enNote]) => <div key={word}><span lang="ja">{word}</span>{locale === 'en' && <h3>{en}</h3>}<p>{locale === 'ja' ? jaNote : enNote}</p></div>)}</div><p className="hs-hint">{t.truthsNote}</p><a className="hs-hinge" href="#s07"><span lang="ja">{t.hinge}</span><small>{t.hingeNote}</small>↓</a></>}
           {index === 7 && <a className="hs-return" href="#s06">← {t.noGain}</a>}
           {index === 9 && <Mantra t={t} />}
-          <details className="hs-notes"><summary>{t.unfold} <span>＋</span></summary><div className="hs-notes-inner"><p className="hs-hint">{t.framing}</p>{sections.filter(s => (folio.sections as readonly number[]).includes(s.id)).map(s => <SectionNotes key={s.id} section={s} locale={locale} t={t} />)}</div></details>
+          <details className="hs-notes" id={`notes-${folio.id}`}><summary>{t.unfold} <span>＋</span></summary><div className="hs-notes-inner"><p className="hs-hint">{t.framing}</p>{sections.filter(s => (folio.sections as readonly number[]).includes(s.id)).map(s => <SectionNotes key={s.id} section={s} locale={locale} t={t} />)}</div></details>
           {index < 9 && <a className="hs-next" href={`#${folios[index + 1].id}`}>{folios[index + 1].title[locale]} ↓</a>}
         </div>
       </section>)}

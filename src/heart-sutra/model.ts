@@ -5,6 +5,8 @@ export interface SutraSection {
   id: number;
   original: string;
   reading: string;
+  kundoku: string;
+  glimpse: Bilingual;
   title: Bilingual;
   explanation: Bilingual;
   terms: { word: string; reading: string; meaning: Bilingual }[];
@@ -41,6 +43,11 @@ export const senseRows = [
   ['眼', '色', '眼識', 'Eye', 'Visible form', 'Visual consciousness'], ['耳', '声', '耳識', 'Ear', 'Sound', 'Auditory consciousness'],
   ['鼻', '香', '鼻識', 'Nose', 'Odour', 'Olfactory consciousness'], ['舌', '味', '舌識', 'Tongue', 'Taste', 'Gustatory consciousness'],
   ['身', '触', '身識', 'Body', 'Tangible objects', 'Tactile consciousness'], ['意', '法', '意識', 'Mind', 'Mental objects', 'Mental consciousness'],
+];
+export const senseNotes = [
+  ['視覚の根', '見える色・形', '視覚の認識'], ['聴覚の根', '音', '聴覚の認識'],
+  ['嗅覚の根', 'におい', '嗅覚の認識'], ['味覚の根', '味', '味覚の認識'],
+  ['触覚の根', '触れられるもの', '触覚の認識'], ['心の働き', '心の対象', '心の認識'],
 ];
 export const links = [
   ['無明', 'Ignorance', 'あり方を見誤ること', 'Not seeing things as they are'], ['行', 'Formations', '意志的な形成作用', 'Volitional formations'],
