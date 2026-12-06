@@ -373,6 +373,48 @@
       "decision": "exclude",
       "reason": "Full text read. Main purpose: a product-engineering practice guide summarising Addy Osmani (with Felix Rieseberg) on setting agent goals above human and model under-estimates: 10x validated production, the 2x-100x ladder, dividing estimates by 30, four product ambitions (backlog clearing, prototype funnels instead of meetings, build-to-learn with kill dates, prototyping the product that would replace your own), three metrics for verification, decision and kill, and IMPOSSIBLE.md, with limits on token budgets, the expensive work beyond building, and who owns kill decisions. It addresses how software teams plan and verify agent work, not the institutions, work, distribution or community life of a future society, like the other engineering articles.",
       "decidedBy": "ai"
+    },
+    "agent-operating-system-seven-parts": {
+      "sourceHash": "7dc92357f8fdc85b81d96294ff4e674fedb008e142b7265b2ceb7621f22b2cdf",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text: a practitioner setup guide (Greg Isenberg) for briefs, text memory, skills, evals, taste.md, parallel runs and scheduled tool access, with limits on upkeep and permissions. A product-engineering how-to like the other engineering articles, not a social-philosophy argument.",
+      "decidedBy": "ai"
+    },
+    "dan-koe-articulate-intelligently": {
+      "sourceHash": "d9509847552beeb2fc1ad113f42f50946fd7504a89885ac72dbeb34217c561f0",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text: a self-development guide (Dan Koe) on keeping 8-10 core ideas and three writing structures (micro-story, pyramid principle, cross-field synthesis), with limits of attention-optimised rhetoric. Personal communication practice, not social philosophy.",
+      "decidedBy": "ai"
+    },
+    "getting-rich-as-a-skill-and-environment": {
+      "sourceHash": "8a0d404f7d50f96e041a3e227dbcc509853c810f41446eff0073bc3bd580e182",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text: a self-development essay (Devon Canup) on feedback speed, four stages of skill, self-image and moving environments to earn more, with caveats on self-reported income, survivorship bias and who can relocate. Individual earning practice; it does not argue about inequality or ownership as social structure.",
+      "decidedBy": "ai"
+    },
+    "learn-at-the-speed-of-correction": {
+      "sourceHash": "837c84a8d4be7919ef1d1988d597c134419117456c7f44ac05008d8f3aa5cefc",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text: a learning-method guide (msclz) on recall over recognition, counting corrections and a seven-step routine, with limits for high-risk and theory-heavy fields. Personal study practice, not social philosophy.",
+      "decidedBy": "ai"
+    },
+    "multiagent-engineering-problems": {
+      "sourceHash": "6a64fc6b9cb50e871c5f1ca61a8d211111a7f956bfa19041548d5ee003e11b62",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text: an engineering overview (Katelyn Lesse) of infrastructure, authorization, isolation and halting for large multi-agent systems, with practical points for teams running a few agents. A technical problem map like the other engineering articles; the identity worry in the opening is only the hook.",
+      "decidedBy": "ai"
+    },
+    "upside-down-hiring-people-over-process": {
+      "sourceHash": "e0505432c4d610496724b452bfdafdb32dcb0b0ec5c02e6a7a117dc219b813a5",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text: a startup hiring practice essay (Erik Torenberg, Sarah Ding Wang) on hiring people before roles, backchannels and speed, with its conditions and limits. Organisational strategy for value-creating companies; the AI and power-law remarks motivate the practice rather than argue about society.",
+      "decidedBy": "ai"
     }
   }
 }

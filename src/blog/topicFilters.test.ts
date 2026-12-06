@@ -15,12 +15,12 @@ describe('topic and editorial listing filters',()=>{
   // Category and graph membership are separate: one Buddhism article stays on the map because it argues about an economy built on craving.
   expect(buddhism.map(p=>[p.slug,p.graph]).sort()).toEqual([['attention-and-awareness',false],['craving-and-enough',true],['kukai-heart-sutra-ai-simulation-quantum',false],['kukai-inner-light-mitsugon',false]]);
   expect(essays.find(p=>p.slug==='quantum-consciousness-simulation')?.graph).toBe(false);
-  expect(self.map(p=>p.slug).sort()).toEqual(['ai-era-high-agency-personal-brand','dan-koe-fix-your-life-in-one-day','dan-koe-multiple-interests','dan-koe-one-hour-deep-work']);
+  expect(self.map(p=>p.slug).sort()).toEqual(['ai-era-high-agency-personal-brand','dan-koe-articulate-intelligently','dan-koe-fix-your-life-in-one-day','dan-koe-multiple-interests','dan-koe-one-hour-deep-work','getting-rich-as-a-skill-and-environment','learn-at-the-speed-of-correction']);
   expect(self.every(p=>p.graph===false)).toBe(true);
-  expect(strategy.map(p=>p.slug).sort()).toEqual(['game-theory-economic-behavior','randomness-strategy-and-tarot']);
+  expect(strategy.map(p=>p.slug).sort()).toEqual(['game-theory-economic-behavior','randomness-strategy-and-tarot','upside-down-hiring-people-over-process']);
   expect(strategy.every(p=>p.graph===false)).toBe(true);
   expect(essays.some(p=>economy.includes(p)||engineering.includes(p)||strategy.includes(p)||self.includes(p)||buddhism.includes(p))).toBe(false);
-  expect(engineering.map(p=>p.slug).sort()).toEqual(['agent-ambition-and-validated-production','agent-design-and-evals','agent-design-first-agent-to-multi-agent','agent-engineering-setup','agent-work-and-verification','ai-formal-verification','anthropic-courses-prompt-eval-tool-use','claude-code-review-at-agent-scale','harness-loop-graph-engineering','multi-agent-orchestrator-orca-t3code','ontology-for-ai-workflows']);
+  expect(engineering.map(p=>p.slug).sort()).toEqual(['agent-ambition-and-validated-production','agent-design-and-evals','agent-design-first-agent-to-multi-agent','agent-engineering-setup','agent-operating-system-seven-parts','agent-work-and-verification','ai-formal-verification','anthropic-courses-prompt-eval-tool-use','claude-code-review-at-agent-scale','harness-loop-graph-engineering','multi-agent-orchestrator-orca-t3code','multiagent-engineering-problems','ontology-for-ai-workflows']);
   expect(engineering.some(p=>economy.includes(p))).toBe(false);
  });
  it('keeps equally frequent Japanese tags in the same order on server and browser',()=>{
