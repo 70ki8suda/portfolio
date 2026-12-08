@@ -15,7 +15,7 @@ describe('topic and editorial listing filters',()=>{
   // Category and graph membership are separate: one Buddhism article stays on the map because it argues about an economy built on craving.
   expect(buddhism.map(p=>[p.slug,p.graph]).sort()).toEqual([['attention-and-awareness',false],['craving-and-enough',true],['kukai-heart-sutra-ai-simulation-quantum',false],['kukai-inner-light-mitsugon',false]]);
   expect(essays.find(p=>p.slug==='quantum-consciousness-simulation')?.graph).toBe(false);
-  expect(self.map(p=>p.slug).sort()).toEqual(['ai-era-high-agency-personal-brand','dan-koe-articulate-intelligently','dan-koe-fix-your-life-in-one-day','dan-koe-multiple-interests','dan-koe-one-hour-deep-work','getting-rich-as-a-skill-and-environment','learn-at-the-speed-of-correction']);
+  expect(self.map(p=>p.slug).sort()).toEqual(['ai-era-high-agency-personal-brand','amygdala-mindfulness-and-habits','dan-koe-articulate-intelligently','dan-koe-fix-your-life-in-one-day','dan-koe-multiple-interests','dan-koe-one-hour-deep-work','getting-rich-as-a-skill-and-environment','learn-at-the-speed-of-correction']);
   expect(self.every(p=>p.graph===false)).toBe(true);
   expect(strategy.map(p=>p.slug).sort()).toEqual(['game-theory-economic-behavior','randomness-strategy-and-tarot','upside-down-hiring-people-over-process']);
   expect(strategy.every(p=>p.graph===false)).toBe(true);

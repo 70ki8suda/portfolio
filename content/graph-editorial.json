@@ -415,6 +415,13 @@
       "decision": "exclude",
       "reason": "Full text: a startup hiring practice essay (Erik Torenberg, Sarah Ding Wang) on hiring people before roles, backchannels and speed, with its conditions and limits. Organisational strategy for value-creating companies; the AI and power-law remarks motivate the practice rather than argue about society.",
       "decidedBy": "ai"
+    },
+    "amygdala-mindfulness-and-habits": {
+      "sourceHash": "dc442b65a3b57286474ffac61f2433340b0eea15bdf3e4de3e428419af7385ff",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text: sorts the evidence on whether meditation, breathing and sleep change the amygdala into structure (Hölzel vs Kral), reactivity (Desbordes), and anxiety scales (Hoge), with lifestyle evidence, the Sallasutta two-arrows lens, adverse effects and small personal practices. A self-development and health-evidence guide for individual practice, not an argument about institutions or the future of society.",
+      "decidedBy": "ai"
     }
   }
 }
