@@ -422,6 +422,13 @@
       "decision": "exclude",
       "reason": "Full text: sorts the evidence on whether meditation, breathing and sleep change the amygdala into structure (Hölzel vs Kral), reactivity (Desbordes), and anxiety scales (Hoge), with lifestyle evidence, the Sallasutta two-arrows lens, adverse effects and small personal practices. A self-development and health-evidence guide for individual practice, not an argument about institutions or the future of society.",
       "decidedBy": "ai"
+    },
+    "mindfulness-breath-and-daily-practice": {
+      "sourceHash": "d4e06c4571eaa83ab4d57820b9f5c8665da4e69ccd716c18e94436cbda44b5af",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Full text: a first-person essay by an author living with an anxiety disorder, starting from an inner image of a golden Buddha seated at the amygdala, then tracing esoteric visualization (Kukai, Bodhicitta-sastra, Tummo), Yongey Mingyur Rinpoche on living with panic (TED 2022), brain research (Desbordes, Kral, Hoge, Balban) and four personal practices: attention, breath, distance and compassion (Chade-Meng Tan, Huberman). A self-development practice guide, not an argument about institutions or the future of society; graph: false.",
+      "decidedBy": "ai"
     }
   }
 }
