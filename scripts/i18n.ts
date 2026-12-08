@@ -270,7 +270,9 @@ async function check(args: string[]) {
     else if (result.status === 'misaligned') report.posts.misaligned[post.slug] = result.problems ?? [];
     else (result.status === 'stale' ? report.posts.stale : report.posts.missing).push(post.slug);
   }
-  report.posts.orphans = [...translations.keys()].filter(slug => !posts.some(p => p.slug === slug));
+  // A translation whose Japanese source is a draft is held with it (not served), not an orphan.
+  const held = [...translations.keys()].filter(slug => !posts.some(p => p.slug === slug) && files[`content/posts/${slug}.md`] !== undefined);
+  report.posts.orphans = [...translations.keys()].filter(slug => !posts.some(p => p.slug === slug) && !held.includes(slug));
 
   const overlay = await buildOverlay();
   report.alignmentUpToDate = existsSync(ALIGNMENT) && readFileSync(ALIGNMENT, 'utf8') === await buildAlignment();
@@ -315,7 +317,7 @@ async function check(args: string[]) {
   else {
     const list = (label: string, items: string[]) => items.length && console.log(`${label} (${items.length}): ${items.slice(0, 12).join(', ')}${items.length > 12 ? ', …' : ''}`);
     console.log(`posts: ${report.posts.translated.length}/${posts.length} translated`);
-    list('  missing', report.posts.missing); list('  stale', report.posts.stale); list('  orphan translations', report.posts.orphans);
+    list('  missing', report.posts.missing); list('  stale', report.posts.stale); list('  orphan translations', report.posts.orphans); list('  held with draft source', held);
     for (const [slug, p] of Object.entries(report.posts.misaligned)) console.log(`  misaligned ${slug}: ${p.join('; ')}`);
     for (const [f, e] of Object.entries(report.posts.invalid)) console.log(`  invalid ${f}: ${e}`);
     console.log(`paragraph alignment index ${report.alignmentUpToDate ? 'up to date' : 'OUT OF DATE (run npm run i18n:overlay)'}`);

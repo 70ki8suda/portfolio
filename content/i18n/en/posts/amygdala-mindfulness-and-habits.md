@@ -1,6 +1,6 @@
 ---
 translationOf: "amygdala-mindfulness-and-habits"
-sourceHash: "9242f40bac6027e8b15378cc7fc3fcb120caf01ad63794ac439c36a163d2c337"
+sourceHash: "cbe6be2532391a0ae6d7f54b47f0875945ed1673db0e0e22bb1856348d499b14"
 title: "Can You Train the Amygdala? — Reading Meditation, Breathwork, and Sleep Studies Across Structure, Reactivity, and Symptoms"
 description: "How much evidence actually supports claims that meditation or daily habits shrink or train the amygdala? Separating brain structure, emotional reactivity, and anxiety scales, alongside Buddhist distinctions and small everyday practices."
 ---
