@@ -17,7 +17,7 @@ describe('topic and editorial listing filters',()=>{
   expect(essays.find(p=>p.slug==='quantum-consciousness-simulation')?.graph).toBe(false);
   expect(self.map(p=>p.slug).sort()).toEqual(['ai-era-high-agency-personal-brand','dan-koe-articulate-intelligently','dan-koe-fix-your-life-in-one-day','dan-koe-multiple-interests','dan-koe-one-hour-deep-work','getting-rich-as-a-skill-and-environment','learn-at-the-speed-of-correction','mindfulness-breath-and-daily-practice']);
   expect(self.every(p=>p.graph===false)).toBe(true);
-  expect(strategy.map(p=>p.slug).sort()).toEqual(['game-theory-economic-behavior','randomness-strategy-and-tarot','upside-down-hiring-people-over-process']);
+  expect(strategy.map(p=>p.slug).sort()).toEqual(['game-theory-economic-behavior','henderson-discovering-strategy','randomness-strategy-and-tarot','upside-down-hiring-people-over-process']);
   expect(strategy.every(p=>p.graph===false)).toBe(true);
   expect(essays.some(p=>economy.includes(p)||engineering.includes(p)||strategy.includes(p)||self.includes(p)||buddhism.includes(p))).toBe(false);
   expect(engineering.map(p=>p.slug).sort()).toEqual(['agent-ambition-and-validated-production','agent-design-and-evals','agent-design-first-agent-to-multi-agent','agent-engineering-setup','agent-operating-system-seven-parts','agent-work-and-verification','ai-formal-verification','anthropic-courses-prompt-eval-tool-use','claude-code-review-at-agent-scale','harness-loop-graph-engineering','multi-agent-orchestrator-orca-t3code','multiagent-engineering-problems','ontology-for-ai-workflows']);
