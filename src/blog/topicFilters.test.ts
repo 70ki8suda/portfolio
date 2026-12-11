@@ -20,7 +20,7 @@ describe('topic and editorial listing filters',()=>{
   expect(strategy.map(p=>p.slug).sort()).toEqual(['game-theory-economic-behavior','henderson-discovering-strategy','randomness-strategy-and-tarot','upside-down-hiring-people-over-process']);
   expect(strategy.every(p=>p.graph===false)).toBe(true);
   expect(essays.some(p=>economy.includes(p)||engineering.includes(p)||strategy.includes(p)||self.includes(p)||buddhism.includes(p))).toBe(false);
-  expect(engineering.map(p=>p.slug).sort()).toEqual(['agent-ambition-and-validated-production','agent-design-and-evals','agent-design-first-agent-to-multi-agent','agent-engineering-setup','agent-operating-system-seven-parts','agent-work-and-verification','ai-formal-verification','anthropic-courses-prompt-eval-tool-use','claude-code-review-at-agent-scale','harness-loop-graph-engineering','multi-agent-orchestrator-orca-t3code','multiagent-engineering-problems','ontology-for-ai-workflows']);
+  expect(engineering.map(p=>p.slug).sort()).toEqual(['agent-ambition-and-validated-production','agent-design-and-evals','agent-design-first-agent-to-multi-agent','agent-engineering-setup','agent-operating-system-seven-parts','agent-work-and-verification','ai-formal-verification','anthropic-courses-prompt-eval-tool-use','claude-code-review-at-agent-scale','harness-loop-graph-engineering','multi-agent-orchestrator-orca-t3code','multiagent-engineering-problems','ontology-for-ai-workflows','pstack-lean-oracles-verification']);
   expect(engineering.some(p=>economy.includes(p))).toBe(false);
  });
  it('keeps equally frequent Japanese tags in the same order on server and browser',()=>{
