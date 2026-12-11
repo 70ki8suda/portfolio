@@ -1,6 +1,6 @@
 ---
 translationOf: "everyday-life-in-economic-crisis"
-sourceHash: "ff173baffba20d7f1252c5d70c30a3d51adaab008368a4cac9fbfef8447191e9"
+sourceHash: "108157a1ba8034dfa9469f6ae484b7c577e8158cf225e69128bff9a25e970d28"
 title: "When Money Stops Keeping Its Promises, How Does Daily Life Continue? — Seven Economic Crises and Ordinary People"
 description: "Paychecks arrive yet cannot cover living costs; savings sit in the bank yet cannot pay for medical care. Drawing on testimonies and surveys from Argentina, Turkey, Venezuela, Zimbabwe, Weimar Germany, Russia, and Lebanon, this essay examines how economic crises reshape work, food, family, and time horizons—and the conditions that keep them from mapping directly onto Japan."
 ---

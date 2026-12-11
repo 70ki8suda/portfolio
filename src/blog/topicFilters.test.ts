@@ -9,8 +9,9 @@ const posts = listedPosts(allPosts).map(p=>({...p,listGroup:postListGroup(p,(edi
 describe('topic and editorial listing filters',()=>{
  it('partitions the current economy articles and keeps music in essays',()=>{
   const economy=filterByListGroup(posts,'current-economy'),essays=filterByListGroup(posts),engineering=filterByListGroup(posts,'engineering'),strategy=filterByListGroup(posts,'strategy-and-decisions'),self=filterByListGroup(posts,'self-development'),buddhism=filterByListGroup(posts,'buddhism');
-  expect(economy.map(p=>p.slug).sort()).toEqual(['anthropic-financials-and-valuation','dalio-ai-bubble-and-japan-economy','everyday-life-in-economic-crisis','memory-stocks-cycle-and-valuation','software-moats-and-aluminum-foil']);
+  expect(economy.map(p=>p.slug).sort()).toEqual(['anthropic-financials-and-valuation','dalio-ai-bubble-and-japan-economy','memory-stocks-cycle-and-valuation','software-moats-and-aluminum-foil']);
   expect(essays.some(p=>p.slug==='solarpunk-three-tracks')).toBe(true);
+  expect(essays.some(p=>p.slug==='everyday-life-in-economic-crisis')).toBe(true);
   expect(new Set([...essays,...economy,...engineering,...strategy,...self,...buddhism].map(p=>p.slug)).size).toBe(posts.length);
   // Category and graph membership are separate: one Buddhism article stays on the map because it argues about an economy built on craving.
   expect(buddhism.map(p=>[p.slug,p.graph]).sort()).toEqual([['attention-and-awareness',false],['craving-and-enough',true],['kukai-heart-sutra-ai-simulation-quantum',false],['kukai-inner-light-mitsugon',false]]);
