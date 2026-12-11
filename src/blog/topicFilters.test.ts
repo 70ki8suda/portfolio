@@ -9,7 +9,7 @@ const posts = listedPosts(allPosts).map(p=>({...p,listGroup:postListGroup(p,(edi
 describe('topic and editorial listing filters',()=>{
  it('partitions the current economy articles and keeps music in essays',()=>{
   const economy=filterByListGroup(posts,'current-economy'),essays=filterByListGroup(posts),engineering=filterByListGroup(posts,'engineering'),strategy=filterByListGroup(posts,'strategy-and-decisions'),self=filterByListGroup(posts,'self-development'),buddhism=filterByListGroup(posts,'buddhism');
-  expect(economy.map(p=>p.slug).sort()).toEqual(['anthropic-financials-and-valuation','dalio-ai-bubble-and-japan-economy','memory-stocks-cycle-and-valuation','software-moats-and-aluminum-foil']);
+  expect(economy.map(p=>p.slug).sort()).toEqual(['anthropic-financials-and-valuation','dalio-ai-bubble-and-japan-economy','everyday-life-in-economic-crisis','memory-stocks-cycle-and-valuation','software-moats-and-aluminum-foil']);
   expect(essays.some(p=>p.slug==='solarpunk-three-tracks')).toBe(true);
   expect(new Set([...essays,...economy,...engineering,...strategy,...self,...buddhism].map(p=>p.slug)).size).toBe(posts.length);
   // Category and graph membership are separate: one Buddhism article stays on the map because it argues about an economy built on craving.
@@ -49,7 +49,7 @@ describe('topic and editorial listing filters',()=>{
   expect(filterByListGroup(filterByTag(posts,'株式市場'),'current-economy')).toHaveLength(3);
   expect(filterByListGroup(posts,'current-economy').every(p=>p.graph===false)).toBe(true);
   expect(filterByTag(posts,'成長と限界')).toHaveLength(2);
-  expect(filterByTag(posts,'労働と余暇')).toHaveLength(12);
+  expect(filterByTag(posts,'労働と余暇')).toHaveLength(13);
   expect(posts.some(p=>p.slug==='bullshit-jobs-value-pay')).toBe(false);
   expect(allPosts.find(p=>p.slug==='bullshit-jobs-value-pay')?.graph).toBe(true);
   expect(posts.some(p=>p.slug==='essential-work-rents-and-abundance')).toBe(false);

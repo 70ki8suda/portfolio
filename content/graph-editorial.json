@@ -429,6 +429,13 @@
       "decision": "exclude",
       "reason": "Full text: a first-person essay by an author living with an anxiety disorder, starting from an inner image of a golden Buddha seated at the amygdala, then tracing esoteric visualization (Kukai, Bodhicitta-sastra, Tummo), Yongey Mingyur Rinpoche on living with panic (TED 2022), brain research (Desbordes, Kral, Hoge, Balban) and four personal practices: attention, breath, distance and compassion (Chade-Meng Tan, Huberman). A self-development practice guide, not an argument about institutions or the future of society; graph: false.",
       "decidedBy": "ai"
+    },
+    "everyday-life-in-economic-crisis": {
+      "sourceHash": "8b53bfbba2992420d811128a60cefb867b49be3fe78af4d8cc7b1bef7308ed76",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "七か国の経済危機下の生活を証言・歴史資料・職業別調査で比較する経済社会史が主目的。相互扶助と制度への分析や日本への条件付き示唆はあるが、未来社会の制度・分配・共同体の構想を中心に据えた概念探究ではないため、通常の時事経済一覧に掲載し、社会哲学・未来構想の地図からは除外する。",
+      "decidedBy": "ai"
     }
   }
 }
