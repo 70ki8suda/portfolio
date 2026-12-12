@@ -17,8 +17,10 @@ function pavilion(open){
  return geo
 }
 
+// Use the existing valley panorama for the reflected landscape. The room
+// behind a pane is a ray/box intersection in window space, not another mesh.
 function glazing(color,bays,valley){
- const mantle=new T.MeshStandardMaterial({color,metalness:.6,roughness:.23})
+ const mantle=new T.MeshStandardMaterial({color,metalness:.78,roughness:.13})
  mantle.customProgramCacheKey=()=>'tower-'+bays
  mantle.onBeforeCompile=s=>{
   s.uniforms.valleyMap={value:valley}
@@ -28,23 +30,50 @@ function glazing(color,bays,valley){
    level=instanceMatrix[3].y;
   `)
   s.fragmentShader='uniform sampler2D valleyMap; varying vec2 panel; varying float level;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-   float q=panel.x*${bays}.;
-   float r=fract(sin(floor(q)*71.8+floor(level)*26.3)*9513.2);
-   float frame=smoothstep(.44-fwidth(q)*.3,.51,abs(fract(q)-.5));
-   float blind=smoothstep(.93-.6*r,.96-.6*r,panel.y);
-   float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
-   vec3 tint=mix(vec3(.032,.053,.071),vec3(.51,.65,.76),.21+.55*rim+.13*r);
-   vec3 curtain=r>.84?vec3(.42,.25,.13):vec3(.14,.14,.135);
-   vec3 room=mix(tint,curtain,blind*.68);
-   room*=.64+.36*smoothstep(.04,.3,1.-panel.y);
-   float shade=.55+.45*smoothstep(0.,.42,1.-panel.y);
-   vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-   vec2 uvSky=vec2(atan(ray.z,ray.x)*.159155+.5,.49+.29*ray.y);
-   vec3 reflected=texture2D(valleyMap,uvSky).rgb;
-   float facing=1.-smoothstep(.61,.99,panel.y);
-   vec3 facade=room*diffuseColor.rgb*shade+.27*outgoingLight
-              +reflected*(.14+.32*rim)*(.32+.68*facing);
-   outgoingLight=mix(facade,vec3(.19,.21,.22),frame*.7);
+   vec3 eye=normalize(vViewPosition);
+   vec3 up=viewMatrix[1].xyz;
+   vec3 across=cross(up,normal);
+   float facing=clamp(dot(normal,eye),.001,1.);
+   float fresnel=pow(1.-facing,4.);
+   float bay=panel.x*${bays}.;
+   float y=panel.y;
+   float width=max(.001,fwidth(bay));
+   float aa=max(.001,fwidth(y));
+   // Neighbouring panes share the same room. A separate seed controls each blind.
+   vec2 seed=vec2(floor(bay/3.),floor(level));
+   float room=fract(sin(dot(seed,vec2(12.31,42.19)))*937.1);
+   float r=fract(sin(floor(bay)*71.8+floor(level)*26.3)*951.2);
+   vec2 origin=vec2(fract(bay/3.),y);
+   vec2 slope=-vec2(dot(eye,across)*.81,dot(eye,up))/facing;
+   vec2 hit=abs(step(vec2(0.),slope)-origin)/max(abs(slope),vec2(.001));
+   float depth=min(1.,min(hit.x,hit.y));
+   vec2 back=origin+depth*slope;
+   float ceiling=step(hit.y,min(hit.x,1.))*step(0.,slope.y);
+   vec3 interior=mix(vec3(.009,.016,.022),vec3(.038,.029,.021),room);
+   interior*=.42+.58*depth;
+   interior+=vec3(.033,.025,.016)*step(hit.x,min(hit.y,1.));
+   float light=1.-smoothstep(.012,.032+aa,abs(depth-.32));
+   interior+=ceiling*(vec3(.021,.018,.016)+vec3(.85,.51,.22)*light*
+    smoothstep(.62,.84,room)*step(.13,back.x)*step(back.x,.87));
+   float blind=smoothstep(.98-.77*r-aa,.98-.77*r+aa,y)*smoothstep(.51,.71,room);
+   interior=mix(interior,vec3(.23,.16,.105)*(.34+.6*r),blind);
+
+   // The sky follows the same orientation and altitude as the valley dome.
+   // Slight changes of plane between glass panels break up the reflection.
+   vec3 n=normalize(normal+across*(r-.5)*.033+up*(room-.5)*.027);
+   vec3 ray=inverseTransformDirection(reflect(-eye,n),viewMatrix);
+   vec2 sky=vec2((atan(ray.z,-ray.x)+1.63)*.31831,.413+.66*asin(clamp(ray.y,-1.,1.)));
+   vec3 reflection=texture2D(valleyMap,sky).rgb;
+   float reveal=smoothstep(.012,.12,y)*(1.-smoothstep(.79,.96,y));
+   float overhang=1.-smoothstep(.91,.97,y+max(0.,slope.y)*.18);
+   float edge=.5-abs(fract(bay)-.5);
+   float gasket=1.-smoothstep(.008,.034+width*.5,edge);
+   float mullion=(1.-smoothstep(.003,.014+width*.5,edge))*.045/(.045+width);
+   vec3 glass=interior*diffuseColor.rgb*(1.-fresnel)+reflection*
+     mix(vec3(.64,.86,.96),vec3(1.),fresnel)*(.235+.62*fresnel)*(.77+.35*r);
+   glass=glass*(.12+.88*overhang)*(.35+.65*reveal)+outgoingLight*.105;
+   glass=mix(glass,vec3(.012,.018,.021),gasket*.92);
+   outgoingLight=mix(glass,vec3(.46,.42,.34)*(.51+.49*overhang),mullion);
    #include <opaque_fragment>
   `)
  }
