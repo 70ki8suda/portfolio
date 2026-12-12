@@ -26,7 +26,10 @@ const paving = `
  float pool(vec2 p) {
    float hollow=noiseField(p*.73)*.68+noiseField(p*2.81)*.22+noiseField(p*9.)*.10;
    float grainHeight=texture2D(grain,p*.32).r-.666;
-   return smoothstep(.48,.73,hollow+grainHeight*.81);
+   // Shallow depressions retain water on some slabs after the
+   // surrounding stone dries. The edge follows the grain of the stone.
+   float level=hollow+grainHeight*2.2+.144*(hash(floor(slab(p)))-.5);
+   return smoothstep(.515,.635,level);
  }
  float shade(vec2 p) {
    return texture2D(occlusion,(p-vec2(-4.8,31.))/vec2(12.8,-122.)).r;
@@ -51,7 +54,7 @@ export function finishPaving(floor,mirror,roughnessMap,normalMap){
    float seam=joint(p);
    float rim=joint(p+vec2(.006,.004))-joint(p-vec2(.006,.004));
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.51,.44,.37),.47);
-   diffuseColor.rgb*=shade(p)*(.68+.35*stoneTone+.37*grit)*(1.-(.72+grit)*seam+.22*rim)*(1.-.3*wet);
+   diffuseColor.rgb*=shade(p)*(.64+.43*stoneTone+1.33*grit)*(1.-(.72+grit)*seam+.22*rim)*(1.-.35*wet);
    // Two brushed inlays and a row of inset studs stay flush with the wet paving.
    float dx=abs(p.x-3.87);
    float aa=max(.001,fwidth(p.x));
@@ -64,7 +67,7 @@ export function finishPaving(floor,mirror,roughnessMap,normalMap){
    diffuseColor.rgb+=vec3(1.,.51,.19)*smoothstep(4.,8.,p.x)*(.09+.57*shop)*shade(p);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor+.19-.54*wet+.28*seam,.23,.95);
+   roughnessFactor=clamp(roughnessFactor+.23-.64*wet+.28*seam,.23,.95);
   `).replace('#include <normal_fragment_maps>',`
    #include <normal_fragment_maps>
    // Paired slopes on the stone arrises, fading out below pixel scale.
@@ -83,7 +86,7 @@ export function finishPaving(floor,mirror,roughnessMap,normalMap){
   .replace('#include <tonemapping_fragment>',`
    float grazing=pow(1.-clamp(normalize(cameraPosition-ground).y,0.,1.),3.);
    float rain=1.-smoothstep(-1.6,5.3,ground.x);
-   float film=.004+(.235+.18*rain)*pool(ground.xz)+.029*grazing;
+   float film=.004+(.295+.119*rain+.158*grazing)*pool(ground.xz)+.015*grazing;
    gl_FragColor.a=film*(1.-.86*joint(ground.xz))*shade(ground.xz);
    #include <tonemapping_fragment>
   `)

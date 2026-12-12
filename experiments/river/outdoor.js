@@ -102,7 +102,7 @@ function pattern(fabric){
 }
 
 function joinery(grain){
- const wood=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,map:grain})
+ const wood=new T.MeshStandardMaterial({vertexColors:true,roughness:.57,map:grain})
  wood.onBeforeCompile=s=>{
   s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`
    #include <uv_vertex>
@@ -115,7 +115,7 @@ function joinery(grain){
    diffuseColor.rgb*=clamp(.91+6.6*pore+2.7*grainAO,.32,1.43);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(.57-pore*1.55,.45,.68);
+   roughnessFactor=clamp(roughnessFactor-pore*1.55,.45,.68);
   `).replace('#include <opaque_fragment>',`
    // Compress only direct glints on the varnish in the low morning sun.
    outgoingLight-=reflectedLight.directSpecular*.72;
@@ -365,6 +365,16 @@ export function outdoor(put,shapes,decor,polished,grain,centres){
  fabric.bumpMap=fabric.map
  fabric.bumpScale=.0007
  stone.map=pattern(false)
+ stone.roughnessMap=stone.map
+ stone.roughness=.57
+ // Resolve the soft rim of the seat and the nap at grazing incidence.
+ fabric.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+   float rim=1.-abs(dot(normal,normalize(vViewPosition)));
+   outgoingLight+=vec3(.091,.075,.056)*rim*rim;
+   #include <opaque_fragment>
+  `)
+ }
  const materials={wood:joinery(grain),stone,fabric,metal:surface(.76,.29),glaze:porcelain()}
  // Circumferential tool marks in the turned brass and dark metal stems.
  materials.metal.onBeforeCompile=s=>{

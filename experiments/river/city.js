@@ -206,7 +206,11 @@ for(let i=0;i<5;i++)put(chrome,4.6+i*.38,5.94,-30,.19,.19,112,0,'roundPipe')
 const chairPoses=[]
 arcade(put,shapes,{white,chrome})
 const shops=storefronts(shapes,put,{white,wood,chrome,steel,light})
+// Pick out the pale ash of the ice cream and ceramics shops and the
+// honey-coloured oak behind the bakery's counter through the shopfronts.
+const ash=0xd2bd9e,oak=0xad7950,limed=0xd1d4bf
 for(let z=21;z>=-84;z-=7){
+ const trim=z===-21||z===-70?ash:z===-56?oak:wood
  put(white,0,0,z,1,1,1,0,'rib')
  put(steel,6.95,.057,z,.865,.114,.704,0,'round')
  put(chrome,6.95,.141,z,.81,.054,.663,0,'round')
@@ -235,10 +239,10 @@ for(let z=21;z>=-84;z-=7){
  // Alternate open seating, planting and displays between independent shops.
  const bay=Math.abs(z/7)%4
  if(z===-7||z===-56){
-  put(wood,9.02,.49,z,.62,.98,5.54)
+  put(trim,9.02,.49,z,.62,.98,5.54)
   put(0xd6ba93,9.02,1,z,.75,.064,5.68)
   put(light,8.69,.926,z,.04,.026,5.51)
-  for(let n=0;n<42;n++)put(0xa5734e,8.707,.46,z-2.65+n*.129,.031,.87,.083)
+  for(let n=0;n<42;n++)put(trim===oak?ash:0xa5734e,8.707,.46,z-2.65+n*.129,.031,.87,.083)
   for(const t of [-1.45,-.61,2.06]){
    put(steel,8.37,.34,z+t,.07,.68,.07,0,'round')
    put(steel,8.37,.031,z+t,.45,.062,.45,0,'round')
@@ -248,8 +252,8 @@ for(let z=21;z>=-84;z-=7){
   }
  }
  else {
-  put(bay===1?0xab8561:0x866147,10.79,1.69,z,.17,3.38,7)
-  for(let i=0;i<26;i++)put(wood,10.65,1.68,z+i*.265-3.32,.11,3.36,.034)
+  put(trim===ash?limed:bay===1?0xab8561:0x866147,10.79,1.69,z,.17,3.38,7)
+  for(let i=0;i<26;i++)put(trim,10.65,1.68,z+i*.265-3.32,.11,3.36,.034)
   if(bay===2){
    for(let j=0;j<3;j++){
     put(wood,10.31,.99+j*.71,z,.67,.07,5.9)
@@ -264,7 +268,7 @@ for(let z=21;z>=-84;z-=7){
   }else{
    for(let i=0;i<3;i++){
     const t=z+(i-1)*2.12
-    put(wood,9.38,.77,t,1.13,.074,1.13,0,'round')
+    put(trim,9.38,.77,t,1.13,.074,1.13,0,'round')
     put(steel,9.38,.38,t,.095,.76,.095,0,'round')
     put(steel,9.38,.032,t,.54,.06,.54,0,'round')
     put(white,9.36,.9,t,.127,.18,.127,0,'pot')
@@ -278,7 +282,7 @@ for(let z=21;z>=-84;z-=7){
    }
   }
  }
- put(wood,9.4,1.65,z-3.48,3.1,3.3,.06)
+ put(trim,9.4,1.65,z-3.48,3.1,3.3,.06)
  if(bay===1){
   const t=z+3.04
   put(0xae7350,8.32,.32,t,.58,.64,.58,0,'pot')
@@ -370,8 +374,11 @@ for(const {type,color,items,onBank} of groups.values()){
  if(type==='folium'||type.startsWith('bloom')||type==='border'){material.side=T.DoubleSide;material.vertexColors=true;material.roughness=.71}
  if(type==='twig')weather(material,'bark',map)
  if(type==='rock')weather(material,'rock',map)
- if([wood,0xb58151,0x805234,0xab8561,0x866147,0xa5734e].includes(color))millwork(material,veneer)
+ if([wood,ash,oak,0xb58151,0x805234,0xab8561,0x866147,0xa5734e].includes(color))millwork(material,veneer)
  if(type==='solar')photovoltaic(material)
+ if(color===limed||color===oak||color===ash){
+  material.emissive.copy(material.color).multiplyScalar(.22)
+ }
  if(color===wood || color===0x805234 || color===0xab8561 || color===0x866147){
   material.emissive.setHex(0x492207)
   material.emissiveIntensity=onBank ? .53 : .36
