@@ -1,3 +1,4 @@
+import {tables} from './outdoor.js'
 import {signs} from './directory.js'
 import {spring,clearOfSpring} from './spring.js'
 import * as T from 'three'
@@ -95,23 +96,11 @@ export function polish(renderer,scene,metal,hidden){
  }
 }
 
-export const tables=[13.4,4.2,-5.8,-9.3,-21.5,-24.6,-31,-46.7,-50.4,-55,-58,-72]
-
-export function arcade(put,shapes,chairs,{white,steel,wood,chrome}){
+export function arcade(put,shapes,{white,chrome}){
  shapes.fascia=shapes.box
  for(let z=21;z>=-84;z-=7){
   put(chrome,7.83,4.86,z,.08,2.44,.108)
   for(let i=0;i<3;i++)put(white,7.91,3.94+i*.84,z,.16,.047,7)
   put(0x628294,7.96,4.88,z,.06,2.48,6.95,0,'fascia')
- }
- for(const z of tables){
-  const x=5.29
-  put(steel,x,.033,z,.45,.066,.45,0,'round')
-  put(chrome,x,.38,z,.074,.74,.074,0,'round')
-  put(wood,x,.738,z,.91,.038,.91,0,'round')
-  put(0xd5c7b3,x,.766,z,.92,.024,.92,0,'round')
-  for(const side of [-1,1]){
-   chairs.push([x+.05*Math.sin(z+side),z+side*.68,-side*1.57+.26*Math.sin(z*3+side)])
-  }
  }
 }

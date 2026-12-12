@@ -8,6 +8,7 @@ import {skyline} from './skyline.js'
 import {arcade,promenade,clearOfFixtures,polish} from './promenade.js'
 import {breeze} from './breeze.js'
 import {wildlife} from './wildlife.js'
+import {outdoor} from './outdoor.js'
 import {furniture} from './furniture.js'
 import {crownMaterial} from './crowns.js'
 import {clearOfVisitors,staffAndGuests,shopFittings,houseplant} from './cafe.js'
@@ -198,7 +199,7 @@ shapes.solar=new T.PlaneGeometry().rotateX(-Math.PI/2)
 
 for(let i=0;i<5;i++)put(chrome,4.6+i*.38,5.94,-30,.19,.19,112,0,'roundPipe')
 const chairPoses=[]
-arcade(put,shapes,chairPoses,{white,steel,wood,chrome})
+arcade(put,shapes,{white,chrome})
 const shops=storefronts(shapes,put,{white,wood,chrome,steel,light})
 for(let z=21;z>=-84;z-=7){
  put(white,0,0,z,1,1,1,0,'rib')
@@ -316,6 +317,7 @@ decor.zelkova=new T.MeshStandardMaterial({
 })
 const planting=plant(put,rand,shapes)
 meadow(put,shapes,beds,planting.flowers)
+outdoor(put,shapes,decor,polished,map)
 const finishes=furniture(put,shapes,seats,map,chairPoses)
 put(0x6a9299,0,-2,-40,360,1,380)
 onBank=true

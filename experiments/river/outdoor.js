@@ -1,0 +1,232 @@
+import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+
+// Each shop keeps the same service height (.779 m) and clear promenade width.
+const sets={
+ coffee:[-5.8,-9.3,4.2],
+ ice:[-21.5,13.4,-72],
+ vinyl:[-24.6,-31,-46.7,-50.4],
+ bread:[-55,-58]
+}
+export const tables=Object.values(sets).flat().sort((a,b)=>b-a)
+const brass=0xbc9058, ink=0x303839, ivory=0xf2efe4, oak=0xc99460, walnut=0x814931
+const tau=Math.PI*2
+const vec=p=>new T.Vector3(...p)
+const round=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,1,r)
+const turned=(points,n=48)=>new T.LatheGeometry(points.map(([x,y])=>new T.Vector2(x,y)),n)
+const tube=(path,r,steps=20)=>new T.TubeGeometry(new T.CatmullRomCurve3(path.map(vec)),steps,r,8)
+function rod(a,b,r,s=r){
+ const from=vec(a),to=vec(b),axis=to.clone().sub(from)
+ const g=new T.CylinderGeometry(s,r,axis.length(),12)
+ g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.normalize()))
+ return g.translate(...from.lerp(to,.5).toArray())
+}
+
+// Batch by finish. Texture coordinates stay in the stock's local frame, even
+// for a chair turned away from the table. Share each design across its shops.
+function kit(){
+ const parts=new Map()
+ function add(finish,tint,geometry,x=0,y=0,z=0){
+  const g=geometry.index?geometry.toNonIndexed():geometry
+  const {position,uv,normal}=g.attributes
+  const color=new T.Color(tint),rgb=new Float32Array(position.count*3)
+  for(let i=0;i<position.count;i++){
+   const u=position.getX(i),v=position.getY(i),w=position.getZ(i)
+   const shade=.79+.21*normal.getY(i)
+   rgb[3*i]=color.r*shade
+   rgb[3*i+1]=color.g*shade
+   rgb[3*i+2]=color.b*shade
+   if(finish==='wood'||finish==='stone'||finish==='fabric'){
+    uv.setXY(i,u+v*.57+x,w+v*.82+z)
+   }
+  }
+  g.setAttribute('color',new T.BufferAttribute(rgb,3))
+  if(!parts.has(finish))parts.set(finish,[])
+  parts.get(finish).push(g.translate(x,y,z))
+ }
+ function install(ctx,name,poses){
+  for(const [finish,pieces] of parts){
+   const id=name+'-'+finish
+   ctx.shapes[id]=mergeGeometries(pieces)
+   ctx.decor[id]=ctx.materials[finish]
+   for(const [x,z,yaw=0] of poses)ctx.put(0xffffff,x,0,z,1,1,1,0,id,yaw)
+  }
+ }
+ return {add,install}
+}
+
+// Seeded aggregate in the stone and fine interlocking yarn on the cushions.
+// Both are generated once, with mipmaps for the long view down the arcade.
+function pattern(fabric){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=512
+ const c=canvas.getContext('2d')
+ let state=152
+ const rnd=()=> (state=state*16807%2147483647)/2147483647
+ c.fillStyle=fabric?'#b8b8b8':'#ededeb'
+ c.fillRect(0,0,512,512)
+ if(fabric){
+  for(let i=0;i<512;i+=4)for(let j=0;j<512;j+=4){
+   const vertical=(i+j)%8===0
+   c.fillStyle='rgba(255,255,255,'+(.42+.56*rnd())+')'
+   c.fillRect(i,j,vertical?2:4,vertical?4:2)
+  }
+ }else{
+  for(let i=0;i<5500;i++){
+   const x=rnd()*512,y=rnd()*512,r=.35+3.7*rnd()**5
+   c.fillStyle=['#e3d8ca','#fff','#c9cacc','#fff','#ab9e8e','#777f78'][i%6]
+   c.beginPath()
+   for(let k=0;k<5;k++){
+    const a=k*tau/5,d=r*(.44+.62*rnd())
+    c.lineTo(x+d*Math.sin(a),y+d*Math.cos(a))
+   }
+   c.fill()
+  }
+ }
+ const tex=new T.CanvasTexture(canvas)
+ tex.wrapS=tex.wrapT=T.RepeatWrapping
+ tex.repeat.setScalar(fabric?4:1.35)
+ tex.anisotropy=4
+ tex.colorSpace=T.SRGBColorSpace
+ return tex
+}
+
+function joinery(grain){
+ const wood=new T.MeshStandardMaterial({vertexColors:true,roughness:.43})
+ wood.onBeforeCompile=s=>{
+  s.uniforms.fibre={value:grain}
+  s.vertexShader='varying vec2 plank;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   plank=uv;
+  `)
+  s.fragmentShader='varying vec2 plank; uniform sampler2D fibre;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   vec2 p=plank;
+   float knot=texture2D(fibre,p*.57).r-.12;
+   float band=p.x+.008*sin(p.y*6.+p.x*12.)+.017*knot;
+   float vein=texture2D(fibre,vec2(band*6.,p.y*.39)).r;
+   float fine=sin(band*740.)*(1.-smoothstep(.001,.006,fwidth(band)));
+   diffuseColor.rgb*=clamp(.74+1.86*vein+.65*knot+.044*fine,.64,1.43);
+  `)
+ }
+ return wood
+}
+
+function tableside(ctx,style,places){
+ const table=kit(),chair=kit()
+ const gelato=style==='ice',bakery=style==='bread',vinyl=style==='vinyl'
+ const top=table.add,seat=chair.add
+ const trim=gelato?0x98bcb1:brass
+ if(bakery){
+  for(let j=-2;j<=2;j++)top('wood',j%2?oak:0xd4a774,round(.18,.048,.81,.009),j*.185,.755,0)
+  for(const d of [-1,1]){
+   top('metal',ink,round(.81,.044,.05,.009),0,.71,d*.25)
+   for(const l of [-1,1]){
+    top('wood',oak,rod([.36*l,.02,d*.311],[.30*l,.72,d*.25],.024,.039))
+    top('metal',ink,rod([.36*l,.004,d*.311],[.36*l,.041,d*.311],.027))
+   }
+  }
+ }else{
+  const r=gelato?.444:.466
+  if(vinyl){
+   top('stone',0x45575b,round(.931,.047,.814,.022),0,.7555)
+   top('metal',brass,round(.892,.016,.778,.007),0,.724)
+   top('metal',ink,round(.864,.026,.752,.012),0,.708)
+  }else{
+   top(gelato?'stone':'wood',gelato?ivory:walnut,
+    turned([[0,.727],[r-.032,.727],[r-.004,.747],[r,.756],[r,.772],[r-.007,.779],[0,.779]],72))
+   top('metal',trim,turned([[r-.009,.743],[r+.001,.753],[r+.001,.759],[r-.005,.76]],72))
+  }
+  const base=gelato?ivory:ink
+  top(gelato?'glaze':'metal',base,turned([[0,.008],[.255,.008],[.269,.019],[.263,.036],
+   [.183,.058],[.116,.093],[.082,.14],[.06,.208],[.051,.36],[.061,.605],[.078,.666],[.146,.701],[.218,.723],[.218,.732],[0,.732]]))
+  top('metal',trim,new T.CylinderGeometry(.063,.064,.027,40),0,.205)
+  if(vinyl)for(let i=0;i<24;i++){
+   const a=i*tau/24
+   top('metal',brass,rod([.061*Math.cos(a),.21,.061*Math.sin(a)],[.06*Math.cos(a),.657,.06*Math.sin(a)],.003))
+  }
+ }
+ const cover=gelato?0x68a99c:bakery?0xe2c69a:vinyl?0xbf633b:0x657e63
+ const frame=bakery?oak:vinyl?ink:walnut
+ const finish=vinyl?'metal':'wood'
+ // Upholstery rests on a separate frame. The four feet splay away from the sitter.
+ for(const a of [-1,1])for(const d of [-1,1]){
+  const x=.201*a,z=.198*d
+  seat(gelato||vinyl?'metal':'wood',gelato?0x698378:frame,
+    rod([x,.015,z],[a*.145,.431,d*.145],gelato||vinyl?.012:.017,gelato?.019:.026))
+  seat('metal',trim,rod([x,.004,z],[x,.036,z],.017,.018))
+ }
+ if(bakery){
+  seat('wood',oak,round(.46,.048,.463,.023),0,.414)
+  seat('fabric',cover,round(.436,.071,.443,.034),-.008,.466)
+ }else{
+  seat(gelato?'glaze':finish,gelato?ivory:frame,turned([[0,.39],[.19,.39],[.228,.406],[.236,.424],[.234,.441],[0,.441]]))
+  seat('fabric',cover,turned([[0,.434],[.192,.434],[.21,.443],[.215,.463],[.207,.491],[.195,.499],[0,.504]]),-.008)
+  seat('fabric',cover,new T.TorusGeometry(.214,.003,5,40).rotateX(Math.PI/2),-.008,.469)
+ }
+ if(gelato){
+  // A flared porcelain shell wraps the sides, cut down towards the front.
+  const bowl=turned([[.213,0],[.238,.023],[.244,.107],[.264,.28],[.266,.352],[.26,.364],
+    [.247,.368],[.237,.361],[.235,.293],[.216,.1],[.207,.036],[.213,0]],56)
+  const p=bowl.attributes.position
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),rise=T.MathUtils.smoothstep(x,-.219,.223)
+   p.setXYZ(i,x+p.getY(i)*.075,.411+p.getY(i)*(.076+rise),p.getZ(i))
+  }
+  bowl.computeVertexNormals()
+  seat('glaze',ivory,bowl)
+  const pad=new T.Shape()
+  pad.absarc(0,0,.224,-.82,.82,false)
+  pad.absarc(0,0,.192,.82,-.82,true)
+  pad.closePath()
+  const inset=new T.ExtrudeGeometry(pad,{depth:.135,bevelSize:.008,bevelThickness:.009,bevelSegments:3,curveSegments:14})
+  seat('fabric',cover,inset.rotateX(Math.PI/2).rotateZ(-.11),-.061,.697)
+ }else if(bakery){
+  // Curved ash uprights, a tensioned woven back, and a rounded matching rail.
+  for(const d of [-1,1])seat('wood',oak,rod([.183,.423,d*.207],[.251,.86,d*.214],.021))
+  for(let i=-9;i<=9;i++){
+   const z=i*.021,x=.248-.94*z*z
+   seat('wood',i%2?0xc1874a:0xe5bc80,rod([x,.581,z],[x+.033,.824,z],.007))
+  }
+  for(const y of [.585,.828]){
+   const x=y>.7?.28:.25
+   seat('wood',oak,tube([[x-.045,y,-.214],[x,y,0],[x-.045,y,.214]],.023))
+  }
+ }else{
+  const material=vinyl?'fabric':'wood'
+  // Horseshoe backrail and two curved supports.
+  const arc=new T.Shape()
+  arc.absarc(-.033,0,.305,-1.45,1.45,false)
+  arc.absarc(-.033,0,.265,1.45,-1.45,true)
+  arc.closePath()
+  const rail=new T.ExtrudeGeometry(arc,{depth:vinyl?.15:.075,bevelSize:.009,bevelThickness:.01,bevelSegments:3,curveSegments:18})
+  seat(material,vinyl?cover:frame,rail.rotateX(Math.PI/2),0,.814)
+  for(const d of [-1,1]){
+   seat(finish,frame,tube([[.176,.404,d*.17],[.223,.566,d*.184],[.205,.76,d*.176]],.018))
+   seat('metal',brass,rod([.02,.407,d*.206],[.025,.757,d*.273],.011))
+  }
+  if(!vinyl)for(const d of [-1,1])seat('wood',frame,rod([.195,.414,0],[.226,.773,d*.157],.014))
+ }
+ const chairs=[]
+ for(const z of places)for(const side of [-1,1]){
+  const occupied=z===-21.5&&side===-1
+  chairs.push([occupied?5.29:5.29+.05*Math.sin(z+side),z+side*.68,
+   occupied?Math.PI/2-.11:-side*Math.PI/2+.23*Math.sin(z*3+side)])
+ }
+ table.install(ctx,style+'Desk',places.map(z=>[5.29,z]))
+ chair.install(ctx,style+'Seat',chairs)
+}
+
+export function outdoor(put,shapes,decor,polished,grain){
+ const surface=(metalness,roughness)=>new T.MeshStandardMaterial({vertexColors:true,metalness,roughness})
+ const fabric=surface(0,.86),stone=surface(.02,.48)
+ fabric.map=pattern(true)
+ fabric.bumpMap=fabric.map
+ fabric.bumpScale=.0007
+ stone.map=pattern(false)
+ const materials={wood:joinery(grain),stone,fabric,metal:surface(.76,.26),glaze:surface(.33,.22)}
+ polished.push(materials.metal,materials.glaze,stone)
+ const ctx={put,shapes,decor,materials}
+ for(const [style,places] of Object.entries(sets))tableside(ctx,style,places)
+}

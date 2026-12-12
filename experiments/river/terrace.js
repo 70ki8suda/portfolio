@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {tables} from './promenade.js'
+import {tables} from './outdoor.js'
 
 // Reuse the shop material batches and texture atlas. Local dimensions are metres.
 export function terrace({goods,glaze,brass,print,card,box,rod,ball,ring,cup,bowl,plate,lathe,pastry}){
