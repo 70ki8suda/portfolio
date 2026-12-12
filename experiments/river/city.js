@@ -163,7 +163,12 @@ for(const self of reflectors){
 }
 shapes.rib=new T.BufferGeometry()
 shapes.rib.setAttribute('position',new T.Float32BufferAttribute(rib.xyz,3))
-shapes.rib.setAttribute('occlusion',new T.Uint8BufferAttribute(rib.ao,1,true))
+const exporting=import.meta.env.DEV&&location.search==='?export'
+// Blender 4.5 imports custom byte attributes as integers, losing normalized AO.
+// Expand only the baking export, leaving the interactive vertex buffer compact.
+shapes.rib.setAttribute('occlusion',exporting
+ ?new T.BufferAttribute(Float32Array.from(rib.ao,v=>v/255),1)
+ :new T.Uint8BufferAttribute(rib.ao,1,true))
 shapes.rib.setIndex(rib.indices)
 shapes.rib.computeVertexNormals()
 shapes.twig=new T.CylinderGeometry(.31,.5,1,9)
@@ -317,8 +322,8 @@ decor.zelkova=new T.MeshStandardMaterial({
 })
 const planting=plant(put,rand,shapes)
 meadow(put,shapes,beds,planting.flowers)
-outdoor(put,shapes,decor,polished,map)
-const finishes=furniture(put,shapes,seats,map,chairPoses)
+outdoor(put,shapes,decor,polished,map,seats)
+const finishes=furniture(put,shapes,map,chairPoses)
 put(0x6a9299,0,-2,-40,360,1,380)
 onBank=true
 buildEstuary(put,shapes,{white,glass,steel,wood,light,chrome})
@@ -342,7 +347,7 @@ buildBank(put,shapes,rand,{white,steel,glass,wood,chrome})
 Object.assign(decor,skyline(put,shapes,{white,steel,chrome,valley}))
 for(const {type,color,items,onBank} of groups.values()){
  const isTree=type.startsWith('canopy')
- const material=decor[type] ?? (/^(quay|chair|sofa)-/.test(type)?finishes[type.split('-')[1]]:
+ const material=decor[type] ?? (/^(chair|sofa)-/.test(type)?finishes[type.split('-')[1]]:
   isTree?crownMaterial(flora,color,type==='canopyBed'||type==='canopyTrail'):
   ['bread','records','coffee'].includes(type)?new T.MeshBasicMaterial({map:cafe,color:0xe0d6c5,toneMapped:false}):
   type==='window'||type==='solar'?new T.MeshStandardMaterial({color,side:T.DoubleSide,transparent:true,opacity:type==='solar'?.24:.14,metalness:.72,roughness:.1,depthWrite:false}):
@@ -444,7 +449,6 @@ for(const fleet of [train,traffic])fleet.traverse(o=>{
  const m=o.material
  if(m?.isMeshPhysicalMaterial||(m?.isMeshStandardMaterial&&m.transparent))polished.push(m)
 })
-const exporting=import.meta.env.DEV&&location.search==='?export'
 let prepared=false
 export const settled=Promise.all([loaded,ready]).then(async ()=>{
  if(!exporting){

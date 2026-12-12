@@ -32,77 +32,7 @@ function profile(path,thickness,bevel){
  }).translate(0,0,bevel-thickness/2)
 }
 
-function promenade(put,shapes,centres){
- const {add,box,install}=assembly()
- // The continuous shell turns up from the front lip into a reclined back.
- const shell=new T.Shape()
- shell.moveTo(-.371,.422)
- shell.bezierCurveTo(-.29,.449,-.08,.378,.068,.396)
- shell.bezierCurveTo(.25,.423,.22,.684,.372,.954)
- shell.quadraticCurveTo(.397,.997,.439,.958)
- shell.bezierCurveTo(.352,.665,.321,.378,.142,.332)
- shell.bezierCurveTo(.027,.293,-.196,.315,-.372,.368)
- shell.quadraticCurveTo(-.402,.395,-.371,.422)
- add('porcelain',profile(shell,2.94,.012))
- const line=new T.CurvePath()
- const v=(x,y)=>new T.Vector2(x,y)
- line.add(new T.CubicBezierCurve(v(-.37,.463),v(-.29,.494),v(-.08,.414),v(.064,.435)))
- line.add(new T.CubicBezierCurve(v(.064,.435),v(.217,.45),v(.186,.711),v(.337,.962)))
- const count=15
- for(let i=0;i<count;i++){
-  const p=line.getPoint(i/count),q=line.getPoint((i+1)/count)
-  box('teak',p.distanceTo(q)-.005,.042,2.746,.007,
-      (p.x+q.x)/2,(p.y+q.y)/2,0,Math.atan2(q.y-p.y,q.x-p.x))
- }
- // A graphite shadow line sets off the luminous glass insert.
- box('graphite',.041,.04,2.74,.012,-.391,.377,0,-.26)
- box('opal',.013,.012,2.68,.005,-.414,.378,0,-.26)
- for(const side of [-1,1]){
-  const fin=new T.Shape()
-  fin.moveTo(-.246,.038)
-  fin.bezierCurveTo(.063,.084,.267,.17,-.264,.334)
-  fin.lineTo(.209,.361)
-  fin.bezierCurveTo(.335,.272,.268,.112,.212,.038)
-  fin.closePath()
-  const foot=side*1.017
-  add('porcelain',profile(fin,.18,.016),0,0,foot)
-  box('graphite',.53,.03,.234,.013,-.004,.021,foot)
-  box('bronze',.49,.012,.212,.005,-.01,.039,foot)
-  // Loop armrest with a recessed induction ring and a bronze end cap.
-  const arm=new T.Shape()
-  arm.moveTo(-.367,.422)
-  arm.bezierCurveTo(-.285,.462,-.282,.676,-.108,.678)
-  arm.bezierCurveTo(.142,.679,.216,.67,.38,.945)
-  arm.bezierCurveTo(.24,.67,.251,.4,.084,.385)
-  arm.lineTo(-.367,.422)
-  const opening=new T.Path()
-  opening.moveTo(-.218,.47)
-  opening.bezierCurveTo(-.131,.443,.025,.422,.104,.462)
-  opening.quadraticCurveTo(.177,.503,.174,.626)
-  opening.bezierCurveTo(-.006,.601,-.174,.686,-.218,.47)
-  arm.holes.push(opening)
-  const end=side*1.425
-  add('porcelain',profile(arm,.123,.009),0,0,end)
-  box('bronze',.227,.012,.109,.005,-.025,.689,end)
-  add('graphite',new T.CylinderGeometry(.044,.044,.004,40),-.035,.697,end)
-  add('opal',new T.TorusGeometry(.032,.0016,5,36).rotateX(Math.PI/2),-.035,.699,end)
-  box('opal',.009,.014,.29,.004,.429,.856,side*1.147,-.32)
-  for(let i=0;i<3;i++)box('bronze',.009,.068,.005,.002,.218+i*.023,.657+i*.028,end+side*.062,-.32)
- }
- box('bronze',.022,.032,2.79,.01,.411,.862,0,-.32)
- box('graphite',.018,.022,2.78,.008,.418,.86,0,-.32)
- box('porcelain',.109,.047,2.96,.021,.391,.982,0,-.18)
- box('graphite',.074,.009,2.816,.004,.39,1.007,0,-.18)
- for(let i=0;i<32;i++){
-  const z=(i-15.5)*.087
-  box('cell',.065,.004,.083,.001,.391,1.013,z,-.18)
-  box('bronze',.06,.001,.001,.0004,.391,1.015,z,-.18)
- }
- install('quay',shapes,put,centres.map(z=>[5,z]))
-}
-
-export function furniture(put,shapes,centres,stone,chairPoses){
- promenade(put,shapes,centres)
+export function furniture(put,shapes,stone,chairPoses){
  lounge(put,shapes)
  chairs(put,shapes,chairPoses)
  const textile=cloth()
@@ -114,9 +44,6 @@ export function furniture(put,shapes,centres,stone,chairPoses){
   felt:surface(0x4e6b60,.84),
   porcelain:surface(0xe3e3da,.29,.24),
   bronze:surface(0xb7935d,.29,.72),
-  graphite:surface(0x303d3d,.43,.45),
-  opal:new T.MeshBasicMaterial({color:new T.Color(0xffbc65).multiplyScalar(3.8)}),
-  cell:surface(0x355470,.21,.39),
   teak:surface(0x764626,.7)
  }
  finishes.porcelain.roughnessMap=stone

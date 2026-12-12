@@ -1,3 +1,4 @@
+import {porcelain} from './porcelain.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -218,15 +219,98 @@ function tableside(ctx,style,places){
  chair.install(ctx,style+'Seat',chairs)
 }
 
-export function outdoor(put,shapes,decor,polished,grain){
+// Sweep the seat and back around the same shallow arc. Hold the centre level
+// for seated visitors, then lift the tips and turn them towards the river.
+function ribbon(w,h,span,r,x,y,tilt,lift){
+ const a=w/2,b=h/2
+ const path=new T.Shape()
+ path.moveTo(-a+r,-b)
+ path.lineTo(a-r,-b).quadraticCurveTo(a,-b,a,-b+r)
+ path.lineTo(a,b-r).quadraticCurveTo(a,b,a-r,b)
+ path.lineTo(-a+r,b).quadraticCurveTo(-a,b,-a,b-r)
+ path.lineTo(-a,-b+r).quadraticCurveTo(-a,-b,-a+r,-b)
+ const g=new T.ExtrudeGeometry(path,{depth:span*2,steps:40,curveSegments:3,bevelEnabled:false})
+ g.rotateZ(tilt).translate(x,y,-span)
+ const {position:p,normal:n}=g.attributes
+ for(let i=0;i<p.count;i++){
+  const t=p.getZ(i)/1.47
+  p.setX(i,p.getX(i)-.105*t*t)
+  p.setY(i,p.getY(i)+lift*t**6)
+  const nz=n.getZ(i)+(.21*t*n.getX(i)-6*lift*t**5*n.getY(i))/1.47
+  n.setZ(i,nz)
+ }
+ g.normalizeNormals()
+ return g
+}
+function blade(shape,depth,bevel){
+ return new T.ExtrudeGeometry(shape,{depth:depth-2*bevel,curveSegments:10,
+  bevelSegments:3,bevelSize:bevel,bevelThickness:bevel}).translate(0,0,bevel-depth/2)
+}
+
+function riverBench(ctx,centres){
+ const {add,install}=kit()
+ const pearl=0xe1e6df,glass=0x183435,light=0xb5fff4
+ // Recess the plinth, letting the underside taper into a pair of swept feet.
+ const fin=new T.Shape()
+ fin.moveTo(.45,.3).lineTo(1.16,.3)
+ fin.bezierCurveTo(1.02,.27,.79,.19,.88,.1)
+ fin.lineTo(.982,.037).lineTo(.662,.037)
+ fin.bezierCurveTo(.478,.088,.675,.207,.45,.3)
+ for(const d of [-1,1]){
+  add('glaze',pearl,blade(fin,.45,.019).rotateY(-d*Math.PI/2),.015)
+  add('metal',ink,round(.48,.036,.385,.017),.012,.02,d*.814)
+  add('metal',brass,round(.446,.009,.344,.004),.017,.039,d*.817)
+ }
+ add('metal',glass,ribbon(.656,.094,1.385,.042,.008,.313,0,.105))
+ add('glaze',pearl,ribbon(.816,.115,1.45,.052,-.016,.359,0,.102))
+ add('metal',glass,ribbon(.038,.045,1.432,.017,-.413,.364,0,.102))
+ add('opal',light,ribbon(.011,.011,1.418,.005,-.431,.366,0,.102))
+ for(let i=0;i<8;i++){
+  add('wood',[0x9c6137,0xab7140,0xa56839][i%3],ribbon(.088,.042,1.328,.009,i*.093-.347,.43,0,.082))
+ }
+ // A second blade bridges the end caps, leaving daylight above the seat.
+ add('glaze',pearl,ribbon(.109,.322,1.404,.051,.333,.792,-.28,.074))
+ add('metal',glass,ribbon(.061,.27,1.344,.029,.281,.791,-.28,.074))
+ for(let i=-1;i<=1;i++){
+  add('wood',i===0?0xa2653a:0x9b5933,ribbon(.045,.073,1.327,.012,.25+.022*i,.794+.077*i,-.28,.074))
+ }
+ add('metal',glass,ribbon(.019,.071,1.35,.009,.385,.78,-.28,.074))
+ add('opal',light,ribbon(.007,.009,1.31,.003,.398,.786,-.28,.074))
+ const wing=new T.Shape()
+ wing.moveTo(-.497,.46)
+ wing.bezierCurveTo(-.455,.593,-.292,.723,-.11,.724)
+ wing.bezierCurveTo(.192,.717,.153,.994,.294,.994)
+ wing.bezierCurveTo(.378,.994,.303,.658,.294,.5)
+ wing.quadraticCurveTo(.288,.408,.173,.408)
+ wing.lineTo(-.441,.408).quadraticCurveTo(-.514,.408,-.497,.46)
+ const gap=new T.Path()
+ gap.moveTo(-.312,.513)
+ gap.bezierCurveTo(-.317,.63,-.034,.62,.082,.702)
+ gap.quadraticCurveTo(.224,.817,.176,.58)
+ gap.quadraticCurveTo(.154,.51,.072,.51)
+ gap.closePath()
+ wing.holes.push(gap)
+ for(const d of [-1,1]){
+  const z=d*1.397
+  add('glaze',pearl,blade(wing,.155,.017),0,0,z)
+  add('metal',glass,new T.CylinderGeometry(.052,.053,.014,40),-.115,.74,z)
+  add('opal',light,new T.TorusGeometry(.038,.0019,6,40).rotateX(Math.PI/2),-.115,.748,z)
+  add('metal',brass,new T.CylinderGeometry(.008,.008,.002,20),-.115,.748,z)
+ }
+ install(ctx,'riverBench',centres.map(z=>[5,z]))
+}
+
+export function outdoor(put,shapes,decor,polished,grain,centres){
  const surface=(metalness,roughness)=>new T.MeshStandardMaterial({vertexColors:true,metalness,roughness})
  const fabric=surface(0,.86),stone=surface(.02,.48)
  fabric.map=pattern(true)
  fabric.bumpMap=fabric.map
  fabric.bumpScale=.0007
  stone.map=pattern(false)
- const materials={wood:joinery(grain),stone,fabric,metal:surface(.76,.26),glaze:surface(.33,.22)}
+ const materials={wood:joinery(grain),stone,fabric,metal:surface(.76,.26),glaze:porcelain()}
+ materials.opal=new T.MeshBasicMaterial({vertexColors:true})
  polished.push(materials.metal,materials.glaze,stone)
  const ctx={put,shapes,decor,materials}
+ riverBench(ctx,centres)
  for(const [style,places] of Object.entries(sets))tableside(ctx,style,places)
 }
