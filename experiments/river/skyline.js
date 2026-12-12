@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {roomAtlas} from './interiors.js'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {balconyGarden} from './crowns.js'
 
@@ -71,17 +72,18 @@ function ceramic(){
 
 // Use the existing valley panorama for the reflected landscape. The room
 // behind a pane is a ray/box intersection in window space, not another mesh.
-function glazing(color,bays,valley){
+function glazing(color,bays,valley,suites){
  const mantle=new T.MeshStandardMaterial({color,metalness:.62,roughness:.085})
  mantle.customProgramCacheKey=()=>'tower-'+bays
  mantle.onBeforeCompile=s=>{
   s.uniforms.valleyMap={value:valley}
+  s.uniforms.suites={value:suites}
   s.vertexShader='varying vec2 panel; varying float level;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    panel=uv;
    level=instanceMatrix[3].y;
   `)
-  s.fragmentShader='uniform sampler2D valleyMap; varying vec2 panel; varying float level;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader='uniform sampler2D suites,valleyMap; varying vec2 panel; varying float level;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 eye=normalize(vViewPosition);
    vec3 up=viewMatrix[1].xyz;
    vec3 across=cross(up,normal);
@@ -91,32 +93,46 @@ function glazing(color,bays,valley){
    float y=panel.y;
    float width=max(.001,fwidth(bay));
    float aa=max(.001,fwidth(y));
-   // Neighbouring panes share the same room. A separate seed controls each blind.
-   vec2 seed=vec2(floor(bay/3.),floor(level));
+   // Work in bays, keeping a corner room intact across the UV seam.
+   float suitesPerFloor=ceil(${bays}./3.);
+   float address=panel.x*suitesPerFloor;
+   vec2 seed=vec2(floor(address),floor(level));
    float room=fract(sin(dot(seed,vec2(12.31,42.19)))*937.1);
    float r=fract(sin(floor(bay)*71.8+floor(level)*26.3)*951.2);
-   vec2 origin=vec2(fract(bay/3.),y);
-   vec2 slope=-vec2(dot(eye,across)*.52,dot(eye,up)*.83)/facing;
+   float retail=1.-step(6.,level);
+   float kind=mix(2.+floor(room*6.),floor(room*2.),retail);
+   vec2 cell=vec2(mod(kind,4.),3.-floor(kind/4.));
+   vec2 origin=vec2(fract(address),y);
+   vec2 slope=-vec2(dot(eye,across)*.62,dot(eye,up)*.92)/facing;
    vec2 hit=abs(step(vec2(0.),slope)-origin)/max(abs(slope),vec2(.001));
    float depth=min(1.,min(hit.x,hit.y));
    vec2 back=origin+depth*slope;
    float ceiling=step(hit.y,min(hit.x,1.))*step(0.,slope.y);
-   // Daylight reaches the side walls, with a second row of openings at
-   // the back of some rooms. Only these recessed surfaces move in parallax.
    float side=step(hit.x,min(hit.y,1.));
-   float rear=step(1.,depth);
-   float jamb=.5-abs(fract(back.x*3.)-.5);
-   float recess=smoothstep(.11,.19,back.y)*(1.-smoothstep(.76,.84,back.y));
-   float daylight=rear*recess*smoothstep(.015,.085+width,jamb)*smoothstep(.24,.74,room);
-   vec3 interior=mix(vec3(.018,.034,.038),vec3(.103,.085,.066),room);
-   interior*=.6+.4*depth;
-   interior+=vec3(.105,.091,.067)*side*(1.-.68*depth);
-   interior+=vec3(.092,.164,.18)*daylight;
-   float light=1.-smoothstep(.012,.032+aa,abs(depth-.32));
-   interior+=ceiling*(vec3(.075,.065,.052)*(1.-depth)+vec3(1.2,.68,.25)*light*
-    smoothstep(.4,.62,room)*step(.13,back.x)*step(back.x,.87));
-   float blind=smoothstep(.98-.58*r-aa,.98-.58*r+aa,y)*smoothstep(.64,.85,room);
-   interior=mix(interior,vec3(.205,.159,.119)*(.42+.47*r),blind);
+   // Limit the mip footprint to one cell, even at wrap boundaries.
+   float footprint=max(aa,width/3.);
+   float lod=clamp(log2(256.*footprint)-.55,0.,4.);
+   float pad=exp2(lod)/256.;
+   vec2 rearUV=(cell+clamp(back,pad,1.-pad))*.25;
+   vec3 rear=textureLod(suites,rearUV,lod).rgb;
+   float trim=smoothstep(.02,.12,min(back.x,1.-back.x));
+   vec3 interior=mix(vec3(.021,.031,.035),vec3(.112,.089,.071),room);
+   interior+=side*(.06+.1*depth)*vec3(.96,.84,.73);
+   interior=mix(interior,rear*(.58+.42*trim),step(1.,depth));
+   float strips=abs(fract(depth*3.5)-.5);
+   float light=(1.-smoothstep(.044,.08+aa,strips))*step(.12,back.x)*step(back.x,.88);
+   interior+=ceiling*(vec3(.086,.076,.062)*(1.-depth)+vec3(.91,.76,.53)*light*(.31+.65*room));
+   // Desks and counters sit nearer the window; the same sightline must
+   // reach them before it strikes a partition or the ceiling.
+   float setback=.29+.12*room;
+   vec2 nearUV=(cell-vec2(0.,2.)+clamp(origin+slope*setback,pad,1.-pad))*.25;
+   vec4 furniture=textureLod(suites,nearUV,lod);
+   float visible=smoothstep(setback,setback+.045,depth);
+   interior=mix(interior,furniture.rgb*vec3(1.06,.97,.9),furniture.a*visible);
+   float blind=smoothstep(.98-.43*r-aa,.98-.43*r+aa,y)*smoothstep(.69,.86,room)*(1.-retail);
+   interior=mix(interior,vec3(.216,.191,.158)*(.51+.42*r),blind);
+   float clarity=(1.-smoothstep(.092,.25,footprint))*smoothstep(.12,.62,facing);
+   interior=mix(vec3(.077,.119,.137),interior*(.42+.23*room+.24*retail),clarity);
 
    // The sky follows the same orientation and altitude as the valley dome.
    // Slight changes of plane between glass panels break up the reflection.
@@ -133,9 +149,9 @@ function glazing(color,bays,valley){
    float gasket=1.-smoothstep(.008,.034+width*.5,edge);
    float mullion=(1.-smoothstep(.003,.014+width*.5,edge))*.045/(.045+width);
    // The eave shades the sky reflection, not the room behind the glass.
-   vec3 transmission=interior*mix(diffuseColor.rgb,vec3(.74,.92,1.),.43)*(1.-fresnel);
+   vec3 transmission=interior*mix(diffuseColor.rgb,vec3(.84,.936,1.),.64)*(1.-fresnel);
    vec3 reflected=reflection*mix(vec3(.7,.91,.97),vec3(1.),fresnel)
-    *(.12+.73*fresnel)*(.79+.37*r);
+    *(.16+.65*fresnel)*(.79+.37*r);
    vec3 glass=(transmission+reflected*(.12+.88*overhang))*(.26+.74*reveal)+outgoingLight*.065;
    glass=mix(glass,vec3(.012,.018,.021),gasket*.92);
    outgoingLight=mix(glass,vec3(.46,.42,.34)*(.51+.49*overhang),mullion);
@@ -147,6 +163,7 @@ function glazing(color,bays,valley){
 
 export function skyline(put,shapes,{white,steel,chrome,valley}){
  const garden=balconyGarden(put,shapes)
+ const suites=roomAtlas()
  shapes.drum=new T.CylinderGeometry(.5,.5,1,48,1,true)
  shapes.drumReed=shapes.drumGarden=shapes.drum
  shapes.drumCourt=pavilion(true)
@@ -270,6 +287,6 @@ export function skyline(put,shapes,{white,steel,chrome,valley}){
  const trim=ceramic()
  const metal=color=>new T.MeshStandardMaterial({color,metalness:.68,roughness:.27,envMapIntensity:1.18})
  return {drumDeck:trim,drumLoggia:trim,drumFin:metal(0xf3d4a9),drumSpar:metal(0xeff9ff),
-  drum:glazing(0xc9dbe0,48,valley),drumCourt:glazing(0xd0b39d,64,valley),
-  drumGarden:glazing(0x9ab8b3,44,valley),drumReed:glazing(0x83a2ba,40,valley)}
+  drum:glazing(0xc9dbe0,48,valley,suites),drumCourt:glazing(0xd0b39d,64,valley,suites),
+  drumGarden:glazing(0x9ab8b3,44,valley,suites),drumReed:glazing(0x83a2ba,40,valley,suites)}
 }
