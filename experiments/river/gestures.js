@@ -1,4 +1,3 @@
-import {couplePose} from './clasp.js'
 // Local Mint meshes are centred and quantised to [-1,1] along the longest
 // axis. Pivot the heads separately on paired meshes. Feet, seats and books
 // stay in place. The export remains in the original rest pose.
@@ -6,7 +5,6 @@ export function gesture(child,name,time,phase){
  const dog=name.startsWith('shiba')
  const seated=name.includes('sitting')
  const pair=name.includes('couple')
- if(name.startsWith('couple-holding'))return couplePose(child,time)
  const elderly=name.startsWith('elderly-couple')
  const reading=/reading|texting/.test(name)
  const service=/barista|baker/.test(name)

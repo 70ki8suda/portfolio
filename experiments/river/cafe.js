@@ -1,4 +1,3 @@
-import {clasp} from './clasp.js'
 import {portrait} from './portraits.js'
 import {gesture} from './gestures.js'
 import * as T from 'three'
@@ -10,7 +9,6 @@ import {loadModel} from './assets.js'
 // field is the clearance radius including the viewer's shoulder width.
 const visitors=[
  [new URL('./man-texting-on-phone.glb',import.meta.url),1.76,6.11,-10.85,-1.77,.57],
- [new URL('./couple-holding-hands.glb',import.meta.url),1.8,-2.48,-21.3,-1.93,.95],
  [new URL('./elderly-couple.glb',import.meta.url),1.71,5.18,-40.54,-2.98,.91],
  [new URL('./old-man-sitting-on-bench.glb',import.meta.url),1.356,4.631,-16.57,-1.44,.64],
  [new URL('./shiba-inu-dog.glb',import.meta.url),.61,4.092,-17.65,-.72,.54],
@@ -40,10 +38,10 @@ export function staffAndGuests(scene,renderer,time){
   fragmentShader:`varying vec2 p;
    void main(){gl_FragColor=vec4(.04,.026,.012,.72*(1.-smoothstep(.04,.5,length(p))));}`
  })
- function grounding(x,y,z,width,depth,angle=0){
+ function grounding(x,y,z,width,depth){
   const shadow=new T.Mesh(new T.PlaneGeometry(width,depth),contact)
   shadow.position.set(x,y,z)
-  shadow.rotation.set(-Math.PI/2,angle,0,'YXZ')
+  shadow.rotation.x=-Math.PI/2
   scene.add(shadow)
  }
  for(const [z,x] of [[-6.54,9.24],[-5.87,8.8],[-55.06,9.24]])grounding(x,1.034,z,.39,.86)
@@ -52,10 +50,7 @@ export function staffAndGuests(scene,renderer,time){
   for(const x of [8.276,9.964])grounding(x,.011,z,.51,1.09)
  }
  const ready=Promise.all(residents.map(async ([url,height,x,z,yaw,radius])=>{
-  const joined=url.pathname.includes('couple-holding')
-  const [{scene:person},grip]=await Promise.all([
-   loadModel(url),joined?loadModel(new URL('./hands.glb',import.meta.url)):null
-  ])
+  const {scene:person}=await loadModel(url)
   const bounds=new T.Box3().setFromObject(person,true)
   const center=bounds.getCenter(new T.Vector3())
   const scale=height/(bounds.max.y-bounds.min.y)
@@ -81,14 +76,12 @@ export function staffAndGuests(scene,renderer,time){
       +.62*(shift(8.18,8.87)-shift(11,11.93))
    })
   }
-  let host
   person.traverse(child=>{
    if(!child.isMesh)return
    child.castShadow=!server
    child.receiveShadow=true
    gesture(child,pivot.name,time,z*1.79)
    portrait(child,url)
-   if(joined)host=child
    child.material.emissiveMap=child.material.map
    child.material.emissive.setRGB(.096,.075,.055)
    child.material.roughness=.87
@@ -108,13 +101,6 @@ export function staffAndGuests(scene,renderer,time){
    child.geometry.setAttribute('color',new T.Float32BufferAttribute(tint,3))
    child.material.vertexColors=true
   })
-  if(host){
-   const {scene:hands}=grip
-   hands.updateMatrixWorld()
-   const arms=clasp(host,hands)
-   gesture(arms,pivot.name,time,z*1.79)
-   host.add(arms)
-  }
   // Anchor the four paws separately on the high-contrast wet surface.
   if(url.pathname.includes('shiba')){
    for(const d of [-.223,.212])for(const side of [-.063,.063]){
@@ -123,16 +109,7 @@ export function staffAndGuests(scene,renderer,time){
     grounding(a,.012,b,.206,.196)
    }
   }
-  if(joined){
-   // Offset the contact patches with the staggered stance, in model space.
-   for(const side of [-1,1])for(const step of [-1,1]){
-    const angle=yaw-side*.17
-    const u=step*.174, v=.024+step*.113
-    const a=x+.9*(Math.cos(yaw)*side*.337+Math.cos(angle)*u+Math.sin(angle)*v)
-    const b=z+.9*(-Math.sin(yaw)*side*.337-Math.sin(angle)*u+Math.cos(angle)*v)
-    grounding(a,.009,b,.34,.56,angle)
-   }
-  }else if(radius>.8){
+  if(radius>.8){
    for(const side of [-.31,.31]){
     const a=x+Math.cos(yaw)*side,b=z-Math.sin(yaw)*side
     grounding(a,.009,b,1.25,1.15)
