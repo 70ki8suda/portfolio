@@ -117,16 +117,20 @@ const map=tile(new URL('./diff.jpg',import.meta.url).href)
 map.colorSpace=T.SRGBColorSpace
 const normalMap=tile(new URL('./nor_gl.jpg',import.meta.url).href)
 const roughnessMap=tile(new URL('./rough.jpg',import.meta.url).href)
-const floor=new T.Mesh(new T.PlaneGeometry(12.8,122),new T.MeshStandardMaterial({
+// Both finishes meet at y=0. A shared edge keeps the timber out of the
+// paving depth buffer, including the reflected view at grazing angles.
+const pavementCenter=1.6,pavementWidth=12.8
+const shopStart=pavementCenter+pavementWidth/2,shopEnd=11.15
+const floor=new T.Mesh(new T.PlaneGeometry(pavementWidth,122),new T.MeshStandardMaterial({
  map,normalMap,roughnessMap,normalScale:new T.Vector2(.22,.22),roughness:1,color:0xfff9ef
 }))
 floor.rotation.x=-Math.PI/2
-floor.position.set(1.6,0,-30)
+floor.position.set(pavementCenter,0,-30)
 floor.receiveShadow=true
 scene.add(floor)
-const mirror=new Reflector(new T.PlaneGeometry(12.8,122),{textureWidth:960,textureHeight:512,color:0xe3e4ea,clipBias:.002})
+const mirror=new Reflector(new T.PlaneGeometry(pavementWidth,122),{textureWidth:960,textureHeight:512,color:0xe3e4ea,clipBias:.002})
 mirror.rotation.x=-Math.PI/2
-mirror.position.set(1.6,.005,-30)
+mirror.position.set(pavementCenter,.005,-30)
 mirror.material.transparent=true
 finishPaving(floor,mirror,roughnessMap,normalMap)
 scene.add(mirror)
@@ -221,7 +225,7 @@ for(let z=21;z>=-84;z-=7){
   for(let l=0;l<6;l++)put(0x87a8b5,.145+l*.81,6.22,z+k+.5,.78,1,.96,0,'solar')
  }
  put(wood,9.4,3.41,z,3.5,.16,7)
- put(wood,9.4,-.07,z,3.5,.14,7)
+ put(wood,(shopStart+shopEnd)/2,-.07,z,shopEnd-shopStart,.14,7)
  put(0x805234,11,3,z,.25,6,7)
  put(light,9.5,3.29,z,.066,.07,6.95)
  // Alternate open seating, planting and displays between independent shops.
