@@ -5,10 +5,12 @@ import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUt
 
 export const trackX=-31
 export const trackTop=1.51
-const speed=6,periodMetres=286
+export const carCount=6
+// Start with the rear cab inside the north end of the guideway.
+const speed=6,start=92,periodMetres=start+181
 export const shuttlePeriod=periodMetres/speed
 export function shuttleZ(seconds){
- return 105-((seconds*speed+148)%periodMetres)
+ return start-((seconds*speed+start+43)%periodMetres)
 }
 
 // The first cab faces -Z. Measure the actual extremities, including the
@@ -77,17 +79,21 @@ export function shuttle(){
   const g=r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d)
   add(g.translate(x,y,z),color,finish)
  }
- for(const cab of [-1,0,1]){
-  const z=9*(cab+1)
+ for(let i=0;i<carCount;i++){
+  const cab=i===0?-1:i===carCount-1?1:0
+  const z=9*i
   const band=(color,...rows)=>add(skin(cab,z,rows),color,color===null?glass:shell)
   const skirt=[3.17,1.12,6.19,2.15]
   const bottom=[3.965,1.344,6.06,3.09],top=[5.05,1.255,3.94,1.51]
   // The lower shell continues up into the sill, with a single hairline of
   // light let into the return. Nothing is mounted over the glazing.
   band(ink,[3.04,.935,5.76,1.71],skirt)
+  const ledBase=[3.86,1.341,6.29,2.99],ledTop=[3.921,1.343,6.16,3.05]
   band(pearl,skirt,[3.235,1.20,6.41,2.35],[3.36,1.273,6.63,2.53],
    [3.49,1.309,6.70,2.65],[3.61,1.323,6.68,2.74],
-   [3.76,1.335,6.49,2.89],[3.88,1.342,6.25,3.01],bottom)
+   [3.76,1.335,6.49,2.89],ledBase)
+  add(skin(cab,z,[ledBase,ledTop]),0x002fff,light)
+  band(pearl,ledTop,bottom)
   band(null,bottom,[4.19,1.348,5.58,2.78],[4.54,1.339,4.85,2.24],
    [4.85,1.304,4.26,1.8],top)
   band(pearl,top,[5.175,1.185,3.72,1.36],[5.275,1.072,3.53,1.24],
