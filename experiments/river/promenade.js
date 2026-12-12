@@ -96,11 +96,56 @@ export function polish(renderer,scene,metal,hidden){
  }
 }
 
-export function arcade(put,shapes,{white,chrome}){
- shapes.fascia=shapes.box
+// A continuous roof garden. Reuse the crown meshes from the far bank,
+// but keep this planting plan independent of the city's random stream.
+export function arcade(put,shapes,{white,chrome,steel,wood,light}){
+ shapes.fascia=new T.PlaneGeometry().rotateY(-Math.PI/2)
+ let seed=791
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ function tree(x,z,h){
+  const angle=rand()*6.28
+  put(0x67513a,x,3.88+h*.31,z,.12,h*.68,.12,0,'twig')
+  for(let i=0;i<4;i++){
+   const a=angle+i*2.4,len=h*(.18+.04*rand())
+   const dx=len*Math.cos(a),dz=len*Math.sin(a),y=3.88+h*(.29+i*.083)
+   put(0x67513a,x+dx*.5,y+len*.5,z+dz*.5,.062,len*1.414,.062,-.785,'twig',-a)
+   const size=h*(.45+.23*rand())
+   put(i%2?0x92a854:0xb5b257,x+dx,y+len-.4*size,z+dz,size*1.54,size,size*1.4,0,i%2?'canopy0':'canopy2',a)
+  }
+ }
  for(let z=21;z>=-84;z-=7){
-  put(chrome,7.83,4.86,z,.08,2.44,.108)
-  for(let i=0;i<3;i++)put(white,7.91,3.94+i*.84,z,.16,.047,7)
-  put(0x628294,7.96,4.88,z,.06,2.48,6.95,0,'fascia')
+  put(steel,9.46,3.56,z,3.62,.16,7)
+  put(steel,11.16,4.19,z,.05,1.1,7)
+  put(chrome,7.65,3.622,z,.042,.032,7)
+  put(white,8,3.73,z,.44,.18,7)
+  put(0x628294,7.84,4.48,z,1,1.4,7,0,'fascia')
+  put(chrome,7.84,5.188,z,.07,.032,7)
+  for(let j=0;j<4;j++){
+   const joint=z-3.5+j*1.75
+   put(steel,7.868,4.46,joint,.044,1.44,.027)
+   for(const y of [3.98,5.04])put(chrome,7.832,y,joint,.037,.067,.072)
+  }
+  // Stagger the beds to open views toward the river.
+  const side=rand()<.5?1:-1
+  const bed=z+side*1.42
+  put(steel,8.54,3.84,bed,1.03,.42,3.59)
+  put(wood,8.54,4.04,bed,1.06,.082,3.63)
+  for(let j=0;j<6;j++){
+   const x=8.36+rand()*.41
+   put(rand()<.55?0xabba53:0x608043,x,4.078,bed-1.42+j*.56,1.47,.51+rand()*.83,1.28,0,'canopyBed',rand()*6)
+  }
+  tree(8.66,bed+rand()-.5,2.36+rand()*1.01)
+  const far=z-side*(1.2+rand())
+  put(steel,10.43,3.83,far,1.03,.42,2.44)
+  put(0x608043,10.43,4.04,far,1.34,.96,2.84,0,'canopyBed')
+  tree(10.43,far,3.42+rand()*1.58)
+  const seat=z-side*1.8
+  for(const d of [-.77,.77])put(steel,8.53,3.85,seat+d,.44,.42,.09)
+  for(let j=0;j<4;j++)put(wood,8.32+j*.139,4.085,seat,.13,.075,2.04)
+  for(const d of [-.77,.77])put(steel,8.782,4.34,seat+d,.044,.61,.047)
+  for(const y of [4.39,4.57])put(wood,8.782,y,seat,.07,.153,2.04)
+  put(steel,8.29,4.31,z+3.39,.1,1.34,.1)
+  put(light,8.29,5.074,z+3.39,.085,.19,.085)
+  put(steel,8.29,5.184,z+3.39,.116,.041,.116)
  }
 }

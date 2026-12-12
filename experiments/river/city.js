@@ -96,7 +96,9 @@ function put(color,x,y,z,w,h,d,rot=0,type='box',ry=0){
  dummy.scale.set(w,h,d)
  dummy.rotation.set(0,ry,rot,'YXZ')
  dummy.updateMatrix()
- const key=type+'-'+color+(onBank?'-bank':'')
+ // Tree crowns and bark share shaders on both sides of the river.
+ const split=onBank && type!=='twig' && !type.startsWith('canopy')
+ const key=type+'-'+color+(split?'-bank':'')
  if(!groups.has(key))groups.set(key,{type,color,onBank,items:[]})
  groups.get(key).items.push(dummy.matrix.clone())
 }
@@ -205,7 +207,7 @@ shapes.solar=new T.PlaneGeometry().rotateX(-Math.PI/2)
 
 for(let i=0;i<5;i++)put(chrome,4.6+i*.38,5.94,-30,.19,.19,112,0,'roundPipe')
 const chairPoses=[]
-arcade(put,shapes,{white,chrome})
+arcade(put,shapes,{white,chrome,steel,wood,light})
 const {clipStock,...shops}=storefronts(shapes,put,{white,wood,chrome,steel,light,loader})
 // Pick out the pale ash of the ice cream and ceramics shops and the
 // honey-coloured oak behind the bakery's counter through the shopfronts.
@@ -213,8 +215,8 @@ const ash=0xd2bd9e,oak=0xad7950,limed=0xd1d4bf
 for(let z=21;z>=-84;z-=7){
  const trim=paleInterior(z)?ash:z===-56?oak:wood
  put(white,0,0,z,1,1,1,0,'rib')
- put(steel,6.95,.057,z,.865,.114,.704,0,'round')
- put(chrome,6.95,.141,z,.81,.054,.663,0,'round')
+ put(steel,6.95,.04,z,.97,.08,.703,0,'round')
+ put(chrome,6.95,.102,z,.938,.044,.682,0,'round')
  for(let i=0;i<5;i++)put(steel,4.6+i*.38,5.94,z,.226,.226,.16,0,'roundPipe')
  for(let i=0;i<6;i++)put(steel,-.26+i*.81,6.1,z,.144,.213,.22)
  for(let i=0;i<36;i++){
@@ -222,7 +224,7 @@ for(let z=21;z>=-84;z-=7){
   const x=6.95*u*u*u+20.85*u*u*t+19.35*u*t*t-.32*t*t*t
   const y=16.95*u*u*t+18.18*u*t*t+6.06*t*t*t
   const dx=-3*u*t-20.31*t*t,dy=16.95*u*u+2.46*u*t
-  if(t>.34 && t<.98){
+  if(t>.405 && t<.98){
    // Follow the taper of the Blender sweep on its near face, clear of the steel.
    const radius=.115+.28*u+.14*Math.exp(-(((t-.4)/.2)**2))
    put(light,x,y,z+.82*radius,.048,Math.hypot(dx,dy)/36+.016,.028,Math.atan2(-dx,dy))
@@ -235,7 +237,7 @@ for(let z=21;z>=-84;z-=7){
  }
  put(wood,9.4,3.41,z,3.5,.16,7)
  put(wood,(shopStart+shopEnd)/2,-.07,z,shopEnd-shopStart,.14,7)
- put(0x805234,11,3,z,.25,6,7)
+ put(0x805234,11,1.8,z,.25,3.6,7)
  put(light,9.5,3.29,z,.066,.07,6.95)
  // Alternate open seating, planting and displays between independent shops.
  const bay=Math.abs(z/7)%4
@@ -306,8 +308,8 @@ for(const y of [.29,.58,1.06])put(chrome,-4.6,y,-30,y===1.06?.09:.026,y===1.06?.
 const airTime={value:0}
 const decor=Object.assign(promenade(shapes,put,airTime,loader,map),shops)
 const updateBoards=directories(shapes,put,decor)
-// Spandrel glass picks up the diffuse river skyline above the live shop windows.
-decor.fascia=new T.MeshStandardMaterial({color:0x83a4ae,metalness:.91,roughness:.23})
+// One outward-facing sheet per bay keeps the garden visible through the reflections.
+decor.fascia=new T.MeshStandardMaterial({color:0x8cb6bd,metalness:.52,roughness:.09,transparent:true,opacity:.21,depthWrite:false})
 decor.rib=arcadeEnamel(map)
 const polished=[decor.shopGlaze,decor.rib,decor.pool,decor.stream,decor.brass,decor.shell,decor.foot,decor.fascia],hidden=[...reflectors]
 // Japanese zelkova, Poly Haven CC0 https://polyhaven.com/a/japanese_zelkova_bark

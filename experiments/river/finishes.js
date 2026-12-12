@@ -84,15 +84,16 @@ export function displayBay(map){
 // Satin enamel on a single casting. Project the grain in metres across all
 // branches, without a UV seam or a change of scale at the fork.
 export function arcadeEnamel(grain){
- const coat=new T.MeshStandardMaterial({color:0xf6f6f2,roughness:.32,metalness:.39})
+ const coat=new T.MeshStandardMaterial({color:0xf4f8fb,roughness:.26,metalness:.32})
  coat.onBeforeCompile=s=>{
   s.uniforms.grain={value:grain}
-  const varyings='varying vec3 pier,axisWeight; varying float shelter;\n'
+  const varyings='varying vec3 pier,axisWeight; varying float shelter,localZ;\n'
   s.vertexShader=varyings+'attribute float occlusion;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    pier=position+instanceMatrix[3].xyz;
    axisWeight=normal*normal;
    shelter=occlusion;
+   localZ=position.z;
   `)
   s.fragmentShader=varyings+'uniform sampler2D grain;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
@@ -105,12 +106,26 @@ export function arcadeEnamel(grain){
    diffuseColor.rgb*=.91+tooth*.84-base*vec3(.17,.18,.2)*(1.+runoff);
    float aa=max(fwidth(pier.y),.0001);
    float joint=(1.-smoothstep(.002,.005+aa*.5,abs(pier.y-.235)))*.01/(.01+aa);
+   // Inlay follows the inner skin of each arch, including both returns.
+   float t=(pier.y-2.22)/1.91;
+   float span=pow(max(.0,1.-t*t),.395);
+   float margin=(.392+.056*t)*span-abs(pier.x-6.95);
+   float lining=smoothstep(.015,.043,margin)*smoothstep(.70,.83,pier.y);
+   float recess=abs(localZ)/(.247+.062*t*t*t*t);
+   float metal=lining*(1.-smoothstep(.74,.79,recess));
+   float width=max(fwidth(recess),.002);
+   float guide=metal*smoothstep(.79,1.03,pier.y)*(1.-smoothstep(3.5,3.72,pier.y))*(1.-smoothstep(.019,.031+width*.5,abs(recess-.52)))*.06/(.06+width);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.38,.31),metal);
    diffuseColor.rgb*=1.-.91*joint;
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor+.87*tooth+.09*base,.21,.56);
+   roughnessFactor=mix(clamp(roughnessFactor+.5*tooth+.09*base,.2,.44),.19,metal);
+  `).replace('#include <metalnessmap_fragment>',`
+   #include <metalnessmap_fragment>
+   metalnessFactor=mix(metalnessFactor,.91,metal);
   `).replace('#include <opaque_fragment>',`
    outgoingLight*=shelter*(1.-.32*base);
+   outgoingLight+=guide*vec3(3.6,2.21,.96);
    #include <opaque_fragment>
   `)
  }
