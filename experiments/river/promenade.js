@@ -98,30 +98,8 @@ export function polish(renderer,scene,metal,hidden){
 export const tables=[13.4,4.2,-5.8,-9.3,-21.5,-24.6,-31,-46.7,-50.4,-55,-58,-72]
 
 export function arcade(put,shapes,chairs,{white,steel,wood,chrome}){
- // Rib pairs spring from the same pier and meet the next pair at mid-span.
- const braces=[]
- for(const side of [-1,1]){
-  const path=new T.CubicBezierCurve3(
-   new T.Vector3(6.91,1.16,0),new T.Vector3(6.72,4.9,.21*side),
-   new T.Vector3(5.21,6,2.27*side),new T.Vector3(2.45,6.04,3.5*side))
-  const arc=new T.TubeGeometry(path,28,1,12,false)
-  const pos=arc.attributes.position
-  const p=new T.Vector3()
-  for(let i=0;i<=28;i++){
-   const t=i/28,axis=path.getPointAt(t)
-   const width=.083+.155*(1-t)**2
-   for(let j=0;j<=12;j++){
-    const k=i*13+j
-    p.fromBufferAttribute(pos,k).sub(axis).multiplyScalar(width).add(axis)
-    pos.setXYZ(k,p.x,p.y,p.z)
-   }
-  }
-  braces.push(arc)
- }
- shapes.vault=mergeGeometries(braces)
  shapes.fascia=shapes.box
  for(let z=21;z>=-84;z-=7){
-  put(white,0,0,z,1,1,1,0,'vault')
   put(chrome,7.83,4.86,z,.08,2.44,.108)
   for(let i=0;i<3;i++)put(white,7.91,3.94+i*.84,z,.16,.047,7)
   put(0x628294,7.96,4.88,z,.06,2.48,6.95,0,'fascia')

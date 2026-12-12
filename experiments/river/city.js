@@ -13,7 +13,7 @@ import {crownMaterial} from './crowns.js'
 import {clearOfVisitors,staffAndGuests,shopFittings,houseplant} from './cafe.js'
 import {buildEstuary} from './estuary.js'
 import {buildBank} from './bank.js'
-import {estuaryLight,weather,photovoltaic,waterSurface} from './finishes.js'
+import {arcadeEnamel,estuaryLight,weather,photovoltaic,waterSurface} from './finishes.js'
 import {meadow} from './meadow.js'
 import {beds,edge,plant,seats} from './planting.js'
 import {finishPaving,sunrise} from './morning.js'
@@ -162,6 +162,7 @@ for(const self of reflectors){
 }
 shapes.rib=new T.BufferGeometry()
 shapes.rib.setAttribute('position',new T.Float32BufferAttribute(rib.xyz,3))
+shapes.rib.setAttribute('occlusion',new T.Uint8BufferAttribute(rib.ao,1,true))
 shapes.rib.setIndex(rib.indices)
 shapes.rib.computeVertexNormals()
 shapes.twig=new T.CylinderGeometry(.31,.5,1,9)
@@ -300,7 +301,8 @@ const decor=Object.assign(promenade(shapes,put,airTime,loader,map),shops)
 const updateBoards=directories(shapes,put,decor)
 // Spandrel glass picks up the diffuse river skyline above the live shop windows.
 decor.fascia=new T.MeshStandardMaterial({color:0x83a4ae,metalness:.91,roughness:.23})
-const polished=[decor.pool,decor.stream,decor.brass,decor.shell,decor.foot,decor.fascia],hidden=[...reflectors]
+decor.rib=arcadeEnamel(map)
+const polished=[decor.rib,decor.pool,decor.stream,decor.brass,decor.shell,decor.foot,decor.fascia],hidden=[...reflectors]
 // Japanese zelkova, Poly Haven CC0 https://polyhaven.com/a/japanese_zelkova_bark
 const bark=loader.load(new URL('./zelkova.webp',import.meta.url).href)
 const relief=loader.load(new URL('./zelkova-normal.webp',import.meta.url).href)

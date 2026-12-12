@@ -27,6 +27,42 @@ export function weather(material, kind, stone) {
  material.roughness=.83
 }
 
+// Satin enamel on a single casting. Project the grain in metres across all
+// branches, without a UV seam or a change of scale at the fork.
+export function arcadeEnamel(grain){
+ const coat=new T.MeshStandardMaterial({color:0xf6f6f2,roughness:.32,metalness:.39})
+ coat.onBeforeCompile=s=>{
+  s.uniforms.grain={value:grain}
+  const varyings='varying vec3 pier,axisWeight; varying float shelter;\n'
+  s.vertexShader=varyings+'attribute float occlusion;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   pier=position+instanceMatrix[3].xyz;
+   axisWeight=normal*normal;
+   shelter=occlusion;
+  `)
+  s.fragmentShader=varyings+'uniform sampler2D grain;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   vec3 uvw=pier*.73;
+   float fleck=dot(axisWeight,vec3(texture2D(grain,uvw.yz).r,
+     texture2D(grain,uvw.xz).r,texture2D(grain,uvw.xy).r));
+   float tooth=clamp(fleck-.12,-.09,.17);
+   float runoff=texture2D(grain,vec2(pier.x+pier.z*.6,pier.y*.13)).r;
+   float base=1.-smoothstep(.16,.62+runoff,pier.y);
+   diffuseColor.rgb*=1.+tooth*.68-base*vec3(.14,.16,.18)*(1.+runoff);
+   float aa=max(fwidth(pier.y),.0001);
+   float joint=(1.-smoothstep(.002,.005+aa*.5,abs(pier.y-.235)))*.01/(.01+aa);
+   diffuseColor.rgb*=1.-.91*joint;
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=clamp(roughnessFactor+.87*tooth+.09*base,.21,.56);
+  `).replace('#include <opaque_fragment>',`
+   outgoingLight*=shelter*(1.-.32*base);
+   #include <opaque_fragment>
+  `)
+ }
+ return coat
+}
+
 // Semitransparent photovoltaic tiles have a finer grid than the supporting steel.
 // Fade the grid before it can shimmer as the viewer moves.
 export function photovoltaic(material){
