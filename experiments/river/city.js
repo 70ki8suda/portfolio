@@ -41,7 +41,8 @@ const canvas=renderer.domElement
 document.body.append(canvas)
 // Start crisp. Step down promptly, but only step back up after several
 // smooth windows so short changes in the view don't keep resizing the canvas.
-const mobileScales=[1,.86,.75,.67]
+// The extra high-DPI tier adds 15% per axis. Keep the previous fallback sizes.
+const mobileScales=[1.15,1,.86,.75,.67]
 let qualityStep=0,sampleStart=0,frames=0,smoothWindows=0
 function adaptResolution(t){
  if(!sampleStart||document.hidden||t-last>750){
@@ -65,9 +66,10 @@ function resize(){
  // Bound the back buffer even on high-DPR phones and tablets.
  sampleStart=0
  const {clientWidth:width,clientHeight:height}=document.documentElement
- const ratio=mobile
-  ?Math.min(devicePixelRatio,1.35,Math.sqrt(640000/(width*height)))*mobileScales[qualityStep]
+ const baseRatio=mobile
+  ?Math.min(devicePixelRatio,1.35,Math.sqrt(640000/(width*height)))
   :Math.min(devicePixelRatio,1.5)
+ const ratio=mobile?Math.min(devicePixelRatio,baseRatio*mobileScales[qualityStep]):baseRatio
  canvas.style.width=width+'px'
  canvas.style.height=height+'px'
  renderer.setDrawingBufferSize(width,height,ratio)
