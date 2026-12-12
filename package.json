@@ -8,6 +8,7 @@
   },
   "scripts": {
     "river:build": "node scripts/river/build.mjs",
+    "river:review": "node scripts/river/review.mjs",
     "predev": "npm run river:build",
     "prebuild": "npm run river:build",
     "dev": "vite dev --host 127.0.0.1",
