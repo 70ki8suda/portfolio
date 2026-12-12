@@ -4,7 +4,6 @@ import {directories} from './directory.js'
 import {walker} from './walk.js'
 import {storefronts,clearOfShops} from './storefront.js'
 import {couriers} from './couriers.js'
-import {crossing} from './crossing.js'
 import {skyline} from './skyline.js'
 import {arcade,promenade,clearOfFixtures,polish} from './promenade.js'
 import {breeze} from './breeze.js'
@@ -317,8 +316,6 @@ const planting=plant(put,rand,shapes)
 meadow(put,shapes,beds,planting.flowers)
 const finishes=furniture(put,shapes,seats,map,chairPoses)
 put(0x6a9299,0,-2,-40,360,1,380)
-Object.assign(decor,crossing(put,shapes))
-polished.push(decor.railShell,decor.railGlass,decor.keel)
 onBank=true
 buildEstuary(put,shapes,{white,glass,steel,wood,light,chrome})
 put(white,trackX,trackTop-.108,-30,1.96,.216,314)

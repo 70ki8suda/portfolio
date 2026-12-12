@@ -72,7 +72,7 @@ function ceramic(){
 // Use the existing valley panorama for the reflected landscape. The room
 // behind a pane is a ray/box intersection in window space, not another mesh.
 function glazing(color,bays,valley){
- const mantle=new T.MeshStandardMaterial({color,metalness:.78,roughness:.13})
+ const mantle=new T.MeshStandardMaterial({color,metalness:.62,roughness:.085})
  mantle.customProgramCacheKey=()=>'tower-'+bays
  mantle.onBeforeCompile=s=>{
   s.uniforms.valleyMap={value:valley}
@@ -96,19 +96,27 @@ function glazing(color,bays,valley){
    float room=fract(sin(dot(seed,vec2(12.31,42.19)))*937.1);
    float r=fract(sin(floor(bay)*71.8+floor(level)*26.3)*951.2);
    vec2 origin=vec2(fract(bay/3.),y);
-   vec2 slope=-vec2(dot(eye,across)*.81,dot(eye,up))/facing;
+   vec2 slope=-vec2(dot(eye,across)*.52,dot(eye,up)*.83)/facing;
    vec2 hit=abs(step(vec2(0.),slope)-origin)/max(abs(slope),vec2(.001));
    float depth=min(1.,min(hit.x,hit.y));
    vec2 back=origin+depth*slope;
    float ceiling=step(hit.y,min(hit.x,1.))*step(0.,slope.y);
-   vec3 interior=mix(vec3(.009,.016,.022),vec3(.038,.029,.021),room);
-   interior*=.42+.58*depth;
-   interior+=vec3(.033,.025,.016)*step(hit.x,min(hit.y,1.));
+   // Daylight reaches the side walls, with a second row of openings at
+   // the back of some rooms. Only these recessed surfaces move in parallax.
+   float side=step(hit.x,min(hit.y,1.));
+   float rear=step(1.,depth);
+   float jamb=.5-abs(fract(back.x*3.)-.5);
+   float recess=smoothstep(.11,.19,back.y)*(1.-smoothstep(.76,.84,back.y));
+   float daylight=rear*recess*smoothstep(.015,.085+width,jamb)*smoothstep(.24,.74,room);
+   vec3 interior=mix(vec3(.018,.034,.038),vec3(.103,.085,.066),room);
+   interior*=.6+.4*depth;
+   interior+=vec3(.105,.091,.067)*side*(1.-.68*depth);
+   interior+=vec3(.092,.164,.18)*daylight;
    float light=1.-smoothstep(.012,.032+aa,abs(depth-.32));
-   interior+=ceiling*(vec3(.021,.018,.016)+vec3(1.2,.68,.25)*light*
+   interior+=ceiling*(vec3(.075,.065,.052)*(1.-depth)+vec3(1.2,.68,.25)*light*
     smoothstep(.4,.62,room)*step(.13,back.x)*step(back.x,.87));
-   float blind=smoothstep(.98-.77*r-aa,.98-.77*r+aa,y)*smoothstep(.59,.8,room);
-   interior=mix(interior,vec3(.23,.16,.105)*(.34+.6*r),blind);
+   float blind=smoothstep(.98-.58*r-aa,.98-.58*r+aa,y)*smoothstep(.64,.85,room);
+   interior=mix(interior,vec3(.205,.159,.119)*(.42+.47*r),blind);
 
    // The sky follows the same orientation and altitude as the valley dome.
    // Slight changes of plane between glass panels break up the reflection.
@@ -124,9 +132,11 @@ function glazing(color,bays,valley){
    float edge=.5-abs(fract(bay)-.5);
    float gasket=1.-smoothstep(.008,.034+width*.5,edge);
    float mullion=(1.-smoothstep(.003,.014+width*.5,edge))*.045/(.045+width);
-   vec3 glass=interior*diffuseColor.rgb*(1.-fresnel)+reflection*
-     mix(vec3(.64,.86,.96),vec3(1.),fresnel)*(.19+.62*fresnel)*(.71+.49*r);
-   glass=glass*(.12+.88*overhang)*(.35+.65*reveal)+outgoingLight*.105;
+   // The eave shades the sky reflection, not the room behind the glass.
+   vec3 transmission=interior*mix(diffuseColor.rgb,vec3(.74,.92,1.),.43)*(1.-fresnel);
+   vec3 reflected=reflection*mix(vec3(.7,.91,.97),vec3(1.),fresnel)
+    *(.12+.73*fresnel)*(.79+.37*r);
+   vec3 glass=(transmission+reflected*(.12+.88*overhang))*(.26+.74*reveal)+outgoingLight*.065;
    glass=mix(glass,vec3(.012,.018,.021),gasket*.92);
    outgoingLight=mix(glass,vec3(.46,.42,.34)*(.51+.49*overhang),mullion);
    #include <opaque_fragment>

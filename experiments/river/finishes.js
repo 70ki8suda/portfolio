@@ -108,12 +108,17 @@ export function estuaryLight(material,windows,sun){
     float blind=fract(sin(dot(panel,vec3(3.15,.7,1.9))+id*51.21)*765.71);
     float y=moduleUV.y;
     float aperture=smoothstep(.04,.12,y)*(1.-smoothstep(.76,.98,y));
-    float pane=smoothstep(.018,.055+min(.12,fwidth(bay.x)),abs(fract(bay.x)-.5));
+    float pane=smoothstep(.005,.026+min(.12,fwidth(bay.x)),.5-abs(fract(bay.x)-.5));
+    vec3 up=viewMatrix[1].xyz;
+    vec2 sight=vec2(dot(eye,cross(up,normal)),dot(eye,up))/max(.05,dot(eye,normal));
+    vec2 rear=vec2(fract(bay.x),y)-sight*.54;
+    float reveal=smoothstep(.38,.52,max(abs(rear.x-.5),abs(rear.y-.5)));
     vec3 sky=vec3(.32,.49,.63)*(.18+.18*blind+.48*rim);
-    vec3 room=blind>.81?vec3(.82,.44,.16):vec3(.07,.083,.076);
+    vec3 room=blind>.81?vec3(.64,.35,.16):vec3(.055,.087,.092);
+    room+=vec3(.065,.065,.047)*reveal;
     float curtain=smoothstep(.38+.49*blind,.45+.49*blind,y);
-    vec3 inside=mix(room,vec3(.23,.19,.13),curtain*.77);
-    outgoingLight=outgoingLight*.35+aperture*pane*mix(inside,sky,.39+rim*.4)*.61;
+    vec3 inside=mix(room,vec3(.23,.19,.13),curtain*.49);
+    outgoingLight=outgoingLight*.2+aperture*pane*mix(inside,sky,.19+rim*.68)*.79;
    `:''}
    outgoingLight+=vec3(.51,.34,.16)*rim*backlight*.42;
    outgoingLight=mix(outgoingLight,vec3(.46,.58,.69),distanceMix*.043);
