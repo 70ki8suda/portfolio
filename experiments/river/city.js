@@ -133,7 +133,13 @@ floor.receiveShadow=true
 scene.add(floor)
 const mirror=new Reflector(new T.PlaneGeometry(pavementWidth,122),{textureWidth:960,textureHeight:512,color:0xe3e4ea,clipBias:.002})
 mirror.rotation.x=-Math.PI/2
-mirror.position.set(pavementCenter,.005,-30)
+// The reflection is a film on the paving, below mats and contact shadows.
+// Keep both transparent layers out of the depth buffer and in stable order.
+mirror.position.set(pavementCenter,.001,-30)
+mirror.material.depthWrite=false
+mirror.material.polygonOffset=true
+mirror.material.polygonOffsetUnits=-1
+mirror.renderOrder=-1
 mirror.material.transparent=true
 finishPaving(floor,mirror,roughnessMap,normalMap)
 scene.add(mirror)
@@ -149,6 +155,8 @@ frontage.position.set(7.894,1.75,-31.5)
 frontage.rotation.y=-Math.PI/2
 frontage.material.transparent=true
 frontage.material.depthWrite=false
+// Always tint the glazing before the reflection and its printed decals.
+frontage.renderOrder=1
 frontage.material.vertexShader='varying vec3 eyeRay;\n'+frontage.material.vertexShader.replace('void main() {',`
  void main(){
   eyeRay=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
@@ -273,7 +281,8 @@ for(let z=21;z>=-84;z-=7){
   put(white,3.18,6.21,z+k,7,.08,.045)
   for(let l=0;l<6;l++)put(0x87a8b5,.145+l*.81,6.22,z+k+.5,.78,1,.96,0,'solar')
  }
- put(wood,9.4,3.41,z,3.5,.16,7)
+ // End the timber at the steel deck soffit (3.48 m), with no shared strip.
+ put(wood,9.4,3.405,z,3.5,.15,7)
  put(wood,(shopStart+shopEnd)/2,-.07,z,shopEnd-shopStart,.14,7)
  put(0x805234,11,1.8,z,.25,3.6,7)
  put(light,9.5,3.29,z,.066,.07,6.95)
@@ -327,8 +336,9 @@ for(let z=21;z>=-84;z-=7){
  }
  for(let k=0;k<4;k++){
   const t=z-3.5+k*1.75
-  put(chrome,7.91,.123,t+.875,.085,.246,1.75)
+  put(chrome,7.91,.123,t+.875,.085,.246,1.75-.065)
   put(steel,7.9,1.7,t,.088,3.4,.065)
+  if(z===21&&k===3)put(steel,7.9,1.7,t+1.75,.088,3.4,.065)
   put(0xb7d1ce,7.91,1.69,t+.875,1.75,3.38,1,0,'window',-Math.PI/2)
   if(bay===2 && k%2===0)continue
   put(steel,8.7,2.9,t,.014,.94,.014)
@@ -460,6 +470,7 @@ for(const {type,color,items,onBank} of groups.values()){
  }
  if(isTree||type.startsWith('herb')||type.startsWith('bloom')||type==='blade'||type.startsWith('spray')||type.startsWith('sprig'))breeze(material,type,airTime)
  const mesh=new T.InstancedMesh(shapes[type],material,items.length)
+ if(type==='shopPrint')mesh.renderOrder=2
  items.forEach((m,i)=>mesh.setMatrixAt(i,m))
  if(type==='pool'||type==='stream')hidden.push(mesh)
  mesh.receiveShadow=type!=='fascia'

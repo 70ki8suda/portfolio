@@ -450,8 +450,11 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   }
   put(trim,10.47,base+h+.045,center,.46,.09,w+.22)
   glow(box,10.31,base+h-.008,center,.04,.012,w-.08)
-  goods(box,paint,10.49,base/2,center,.36,base,w+.16)
-  put(trim,10.445,base-.036,center,.53,.072,w+.26)
+  // The cupboard stops at the underside of the sill. Otherwise both
+  // top faces compete through the window as the viewer walks past.
+  const sill=.072, cabinet=base-sill
+  goods(box,paint,10.49,cabinet/2,center,.36,cabinet,w+.16)
+  put(trim,10.445,base-sill/2,center,.53,sill,w+.26)
   for(let j=1;j<6;j++){
    const t=center+w*(j/6-.5)
    goods(box,0x201b17,10.303,base*.47,t,.018,base*.81,.015)
@@ -511,11 +514,13 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   const d=z+side*2.625,leaf=d-side*.25,hinge=leaf+side*.5,latch=leaf-side*.5
   // Painted frame and hinged leaf stand just proud of the shared glass plane.
   for(const t of [d-.83,d+.83])goods(box,paint,7.845,1.68,t,.085,3.22,.07)
-  goods(box,paint,7.845,2.49,d,.085,.075,1.66)
+  goods(box,paint,7.845,2.49,d,.085,.075,1.59)
   goods(box,paint,7.845,1.26,hinge+side*.045,.075,2.42,.035)
-  for(const t of [hinge,latch])goods(box,paint,7.825,1.25,t,.052,2.35,.078)
-  goods(box,paint,7.825,2.39,leaf,.052,.085,1.04)
-  goods(box,paint,7.825,.18,leaf,.052,.3,1.04)
+  // Fit the stiles between the rails to keep a single front face.
+  const bottom=.18+.3/2,top=2.39-.085/2
+  for(const t of [hinge,latch])goods(box,paint,7.825,(bottom+top)/2,t,.052,top-bottom,.078)
+  goods(box,paint,7.825,2.39,leaf,.052,.085,1.078)
+  goods(box,paint,7.825,.18,leaf,.052,.3,1.078)
   goods(box,paint,7.84,.16,d+side*.58,.052,.27,.5)
   brass(box,7.796,.16,leaf,.006,.15,.91)
   brass(box,7.76,.013,leaf,.13,.018,1.05)

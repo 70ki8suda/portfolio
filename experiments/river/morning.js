@@ -59,10 +59,12 @@ export function finishPaving(floor,mirror,roughnessMap,normalMap){
    float dx=abs(p.x-3.87);
    float aa=max(.001,fwidth(p.x));
    float metal=1.-smoothstep(.009,.012+aa,abs(dx-.046));
-   float studs=1.-smoothstep(.013,.018+aa,length(vec2(abs(p.x+1.29)-.041,mod(p.y,.101)-.05)));
+   // Foreshortening along the path can hide several studs in one pixel.
+   float footprint=max(aa,fwidth(p.y));
+   float studs=1.-smoothstep(.013,.018+footprint,length(vec2(abs(p.x+1.29)-.041,mod(p.y,.101)-.05)));
    float detail=1.-smoothstep(.01,.052,aa);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.72,.52),metal*detail);
-   diffuseColor.rgb*=1.-.73*studs*detail;
+   diffuseColor.rgb*=1.-.73*studs*(1.-smoothstep(.01,.052,footprint));
    float shop=exp(-.64*abs(p.y+7.))+exp(-.64*abs(p.y+56.));
    diffuseColor.rgb+=vec3(1.,.51,.19)*smoothstep(4.,8.,p.x)*(.09+.57*shop)*shade(p);
   `).replace('#include <roughnessmap_fragment>',`
