@@ -547,8 +547,13 @@ export function storefronts(shapes,put,{wood,steel,loader}){
    }else{
     for(let j=0;j<3;j++){
      const q=t-.55+j*.55
-     glaze(rod,0x829796,9.37,.95,q,.43,.048,.43)
-     brass(rod,9.37,.984,q,.074,.035,.074)
+     // Insulated tubs with a rolled rim and a freshly churned surface.
+     glaze(rod,0x516569,9.37,.968,q,.39,.08,.39)
+     brass(rod,9.37,1.009,q,.405,.015,.405)
+     const ice=[0x9cad77,0xf2e7cf,0xb07a50][j]
+     for(let k=-1;k<=1;k++)goods(scoop,ice,9.37,1.021,q+.092*k,.32-Math.abs(k)*.066,.09,.15,k*.21)
+     goods(box,0x382d29,9.12,.981,q,.018,.098,.14)
+     brass(box,9.107,.995,q,.01,.009,.081)
     }
    }
   }

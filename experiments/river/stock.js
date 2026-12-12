@@ -104,7 +104,7 @@ export function stockRoom(index,center,width,base){
  }
  // Back panels carry a pool of indirect light and shelf contact shadows.
  function backing(y,b,color,lit=1){
-  const rows=[[y,.29],[y+6,.82],[y+15,1.12],[y+(b-y)*.43,1],[b-12,.74],[b,.37]]
+  const rows=b-y<36?[[y,.29],[b,.37]]:[[y,.29],[y+6,.82],[y+15,1.12],[y+(b-y)*.43,1],[b-12,.74],[b,.37]]
   const finish=index===6?bronze:[0,3,7,11].includes(index)?timber:plaster
   if(index===6){
    for(let v=y+27;v<b-12;v+=12)rows.push([v,1])
@@ -137,8 +137,16 @@ export function stockRoom(index,center,width,base){
  // A shallow spun pan or charger, axis normal to the cabinet.
  function platter(x,y,r,d,source,rim=brass){
   const [u,v,w,h]=source
-  const hub=vertex(x,y,d-3,u,v,1)
   const lean=(index===5||index===11) ? .18 : 0
+  if(lean){
+   const floor=y+r+1
+   for(const leg of [x-13,x+13]){
+    block(leg-2,floor-3,leg+2,floor,d+11,d-14,walnut)
+    block(leg-1,floor-9,leg+1,floor-2,d+10,d+7,brass)
+    block(leg-2,y+3,leg+2,floor-2,d-6,d-10,walnut)
+   }
+  }
+  const hub=vertex(x,y,d-3,u,v,1)
   const n=20
   for(let i=0;i<n;i++){
    const a=i*Math.PI*2/n,c=Math.cos(a),s=Math.sin(a)
@@ -267,22 +275,42 @@ export function stockRoom(index,center,width,base){
   const u=i%6,v=(k*3+i)%6
   return [(u+.12)/6,(v+.12)/6,(u+.88)/6,(v+.88)/6]
  }
- function spines(x,y,r,b){
-  for(let l=x,i=0;l<r;i++){
-   const h=Math.min(r,l+[16,27,11,22,12,32][i%6])
-   block(l,y,h,b,depth-6-(i*7%13),1,[l,y,h,b],dark)
-   l=h
-  }
+ // A kettle needs a real arch and spout, with the wall visible between them.
+ function kettle(x,b,d,source,color=0x3e3430){
+  turn(x-18,b-20,x+18,b,d,pot,source)
+  turn(x-10,b-22,x+10,b-20,d,disc,color)
+  turn(x-3,b-25,x+3,b-22,d,jar,brass)
+  tube([[x-14,b-16,d],[x-14,b-33,d],[x,b-38,d],[x+14,b-33,d],[x+14,b-16,d]],1.18,color)
+  tube([[x-15,b-8,d],[x-20,b-11,d],[x-23,b-17,d],[x-28,b-20,d]],2.3,color)
  }
  switch(index){
-  case 0: { // Bookcases and two face-out art books
-   wall(0x402f25,100,193)
-   block(7,17,147,100,27)
-   spines(147,16,474,100)
-   block(474,8,571,100,40)
-   spines(9,115,206,193);spines(374,113,568,193)
-   block(209,119,281,193,50,42);block(297,118,371,193,46,39)
-   spines(9,202,566,278);shelf(278)
+  case 0: { // Four runs of books, with a taller bay for art and plants.
+   wall(0x402f25,74,125,178,229,279)
+   function volumes(x,end,b,seed){
+    const bands=[[12,196,122,189],[430,557,121,191],[88,270,211,276],[345,559,211,275],[155,443,29,99]]
+    for(let k=seed;x<end;k++){
+     const [l,r,t,last]=bands[k%bands.length]
+     const w=Math.min(end-x,12+k*7%24),h=31+(k*7)%10,front=39+k*3%9
+     const u=l+13*k%(r-l-71)
+     block(x,b-h,x+w,b,front,front-24,[u,t,u+w*1.9,last],dark)
+     x+=w
+    }
+   }
+   block(7,17,124,74,27,5,[9,18,146,100])
+   volumes(125,480,74,1)
+   block(481,6,571,74,40,2,[477,9,569,99])
+   for(const y of [125,178,229,279]){
+    const cuts=y===178?[224,349]:[139,288,427]
+    let l=7
+    for(const r of [...cuts,568]){
+     if(y===178&&l===228){
+      block(238,139,276,178,44,42,[215,120,276,187],dark)
+      block(294,139,332,178,44,42,[301,120,366,187],dark)
+     }else volumes(l,r,y,l+y)
+     if(r<568)block(r,y-43,r+4,y,51,2,walnut)
+     l=r+4
+    }
+   }
    break
   }
   case 1: { // Gelateria. Grouted tiles behind the freezer.
@@ -293,7 +321,12 @@ export function stockRoom(index,center,width,base){
    }
    turn(35,62,86,107,23,pot,[61,63,103,103]);spray(54,24,68,29,[[63,51],[85,41],[52,31]],9,10)
    for(const [x,y,r] of [[132,50,167],[172,31,207],[211,37,241],[245,53,275],[278,50,306],[310,51,350],[354,75,380],[384,36,437],[441,28,497],[501,31,557]])
-    turn(x,y,r,107,29)
+    if(x<384)turn(x,y,r,107,29)
+    else{
+     const cx=(x+r)/2
+     turn(cx-15,67,cx+15,107,31,jar,[x,y,r,107])
+     turn(cx-12,65,cx+12,68,31,disc,iron)
+    }
    block(6,113,571,115,24,4,0xffdc88,brass,2.1)
    block(54,139,175,276,56,3,[54,139,175,276],0x877e70)
    block(70,150,146,212,62,55,[70,150,146,212],iron)
@@ -308,21 +341,38 @@ export function stockRoom(index,center,width,base){
    shelf(276,0,576,iron)
    break
   }
-  case 2: { // Bottles and stemware
-   wall(0x936035,122)
-   block(11,14,77,122,27)
-   for(const x of [80,105,131,159,191,219,243])turn(x,34,x+25,122,27+x%13,bottle)
-   for(let i=0;i<10;i++){
-    const x=273+28*i
-    const d=27+i%2*12
-    turn(x+2,19,x+24,22,d,disc,0xba966c)
-    turn(x+12,22,x+14,60,d,disc,0xf2d5ad)
-    turn(x,55,x+26,93+i%3*3,d,[[0,.26],[.24,.83],[.56,1],[1,.81]],[x+3,62,x+23,90])
-    block(x-1,10,x+28,19,43,5,brass)
+  case 2: { // A 30 cm bottle and a 22 cm stemmed glass.
+   wall(0x805033,69,130,195,257)
+   const labels=[42,70,96,123,155,178,200,227,256,282,309,334,358,383,409,443]
+   function bottles(start,count,y,seed){
+    for(let k=0;k<count;k++){
+     const i=k+seed,x=start+16*k,u=labels[i%labels.length]
+     const h=42+i*3%5,d=31+i*11%13
+     turn(x,y-h,x+11.8,y,d,bottle,[u-10,147,u+10,244])
+    }
    }
-   for(const x of [31,55,81,107,133,162,190,218,245,270,296,322,347,372,400,428,454])
-    turn(x,144,x+24,251,22+x%24,bottle,[x+4,149,x+21,247])
-   turn(489,203,558,251,33,pot);shelf(251)
+   // Two wooden crates and a small decanter at the ends break the runs.
+   for(const [x,y] of [[17,69],[484,195]]){
+    block(x,y-33,x+70,y,48,4,walnut)
+    for(const h of [y-30,y-6])block(x,h,x+70,h+2,49,47,brass)
+    block(x+26,y-20,x+44,y-14,49,47,dark)
+   }
+   bottles(106,28,69,3)
+   bottles(28,14,130,1)
+   block(277,77,554,81,43,7,brass)
+   for(let i=0;i<13;i++){
+    const x=286+21*i,d=30+i%2*6
+    turn(x-4,81,x+4,82,d,disc,0xba966c)
+    turn(x-.65,82,x+.65,98,d,disc,0xd5c8ae)
+    const u=288+28*(i%10)
+    turn(x-6,96,x+6,113,d,[[0,.26],[.24,.83],[.56,1],[1,.81]],[u-10,59,u+10,89])
+   }
+   bottles(20,28,195,12)
+   bottles(21,12,257,6)
+   bottles(246,13,257,8)
+   for(const x of [216,224,232])block(x,203,x+2,257,45,3,walnut)
+   turn(483,219,530,257,32,pot,[488,204,550,249])
+   for(const y of [195,257])block(466,y-55,469,y,depth-2,1,walnut)
    break
   }
   case 3: { // Hi-fi cabinetry
@@ -374,13 +424,20 @@ export function stockRoom(index,center,width,base){
   case 4: { // Tea caddies and iron kettles
    wall(0xb59769)
    shelf(70,179);shelf(148,179)
-   turn(29,215,112,248,32,bowl);spray(73,81,216,31,[[111,90],[119,90],[59,148]],41,14)
-   for(const [x,y,r] of [[192,15,233],[239,31,270],[275,32,321],[329,35,377],[382,47,412]])
-    turn(x,y,r,70,27)
-   block(416,19,465,70,42);block(472,8,510,70,36)
-   for(const x of [217,247,279,312])turn(x,105,x+24,148,34,[[0,1],[.34,.7],[.53,.35],[1,.48]])
-   turn(359,106,418,148,27,bowl);turn(432,106,489,148,37,bowl)
-   for(const x of [162,250,339])turn(x,207,x+76,248,32,pot)
+   turn(40,223,97,248,32,bowl,[29,215,112,248]);spray(73,81,224,31,[[111,90],[119,90],[59,148]],41,14)
+   const tins=[[195,16,233,68],[239,31,270,68],[275,32,321,68],[329,35,377,68],[382,47,412,68]]
+   for(let k=0;k<10;k++){
+    const x=196+24*k,d=29+(k%3)*6
+    turn(x,43,x+18,70,d,disc,tins[k%5])
+    turn(x-.4,41,x+18.4,44,d,disc,0x846237)
+   }
+   for(let k=0;k<3;k++)block(449+k*39,30,483+k*39,70,37,11,[418,20,463,67],walnut)
+   for(const x of [217,247,279,312])turn(x,126,x+14,148,34,[[0,1],[.34,.7],[.53,.35],[1,.48]],[x,105,x+24,148])
+   for(let j=0;j<5;j++)turn(350+39*j,129,379+39*j,148,28+j%2*11,bowl,j%2?[432,106,489,148]:[359,106,418,148])
+   for(const [i,x] of [193,286,376].entries()){
+    block(x-35,244,x+32,248,55,8,dark)
+    kettle(x,244,31,[[169,203,227,243],[261,212,320,243],[352,205,392,244]][i],i===2?0xc5aa7b:0x39312d)
+   }
    block(489,161,558,248,53,7);shelf(248)
    break
   }
@@ -393,7 +450,10 @@ export function stockRoom(index,center,width,base){
    turn(316,81,359,101,33,bowl)
    for(const x of [45,116,190,270,324,398,454,513])turn(x,132,x+48,168,26+x%11,bowl)
    platter(81,220,37,20,[81,222,33,34],0xb1916c)
-   for(const [x,y,r] of [[137,226,202],[221,215,283],[304,206,346],[374,224,432],[459,216,544]])turn(x,y,r,258,31,bowl)
+   for(const [x,y,r] of [[137,226,202],[221,215,283],[304,206,346],[374,224,432],[459,216,544]]){
+    const cx=(x+r)/2,w=Math.min(52,r-x)
+    turn(cx-w/2,258-(258-y)*w/(r-x),cx+w/2,258,31,bowl,[x,y,r,258])
+   }
    break
   }
   case 6: { // Noodle kitchen
@@ -480,13 +540,17 @@ export function stockRoom(index,center,width,base){
    wall(0xc29261)
    block(10,4,566,48,52)
    shelf(113,184,546);shelf(167,63,546);shelf(253)
-   for(const [x,y,r] of [[199,81,240],[252,83,297],[314,87,345],[359,86,384],[397,75,500]])turn(x,y,r,113,29,bowl)
+   for(const [x,y,r] of [[199,81,240],[252,83,297],[314,87,345],[359,86,384]])turn(x,y,r,113,29,bowl)
+   for(const x of [408,471])turn(x,86,x+48,113,30,bowl,[397,75,500,113])
    turn(81,86,126,167,26,vase)
    for(const x of [143,186,233,285,320,365])turn(x,136,x+33,167,34,bowl)
-   turn(455,135,538,167,24,bowl)
-   turn(47,195,167,253,30,disc)
+   turn(472,145,520,167,30,bowl,[455,135,538,167])
+   turn(78,219,132,253,31,disc,[58,201,152,251])
+   turn(77,216,133,220,31,disc,0xc08951)
+   block(95,213,115,216,34,28,walnut)
+   for(const x of [44,146])turn(x,236,x+22,253,33,bowl,[201,214,240,253])
    for(const x of [201,254,306,343])turn(x,214,x+39,253,26+x%13,bowl)
-   turn(406,212,477,253,31,pot);turn(494,211,527,253,28,disc)
+   kettle(444,253,31,[416,221,466,251]);turn(494,211,527,253,28,disc)
    break
   }
   case 9: { // Copper canopy, tiled splashback
@@ -505,7 +569,8 @@ export function stockRoom(index,center,width,base){
    }
    turn(13,211,57,264,30,jar);turn(74,224,104,264,39,jar)
    block(110,246,332,264,56,4,undefined,iron)
-   turn(174,210,223,246,27,disc);turn(244,227,296,246,33,disc)
+   stockpot(191,242,19,26,32,[178,217,219,235],0xb86740)
+   stockpot(274,242,16,16,35,[250,228,280,239],0xb86740)
    for(const x of [341,401,458])turn(x,213,x+51,264,29,disc)
    turn(513,201,554,264,31,disc);shelf(264,0,576,iron)
    break
@@ -576,7 +641,8 @@ export function stockRoom(index,center,width,base){
    sieve(283,111,35,7,.15,.16)
    sieve(368,103,34,9,-.65,.11)
    sieve(462,96,37,8,.81,.13)
-   turn(5,201,58,257,19,vase);turn(45,219,148,257,38,bowl)
+   turn(13,210,54,257,26,vase,[5,201,58,257])
+   turn(70,232,125,257,31,bowl,[45,219,148,257])
    for(let i=0;i<22;i++){
     const y=173+i*3.8
     block(157,y,233,y+3.45,14+Math.sin(i)*.35,9,0xbd8950)
@@ -627,9 +693,9 @@ export function stockRoom(index,center,width,base){
    turn(243,39,305,154,32,bottle);turn(307,67,355,154,23,bottle)
    turn(374,88,416,129,32,vase);block(369,129,427,154,49)
    platter(471,116,37,24,[471,115,32,32]);turn(518,87,563,154,32,vase)
-   turn(44,207,140,254,31,bowl);block(29,254,143,270,55,4,undefined,0x766258)
+   turn(57,223,113,254,31,bowl,[44,207,140,254]);block(29,254,143,270,55,4,undefined,0x766258)
    turn(150,218,201,270,29,bowl);turn(215,203,265,270,31,pot)
-   turn(282,226,350,270,26,bowl);turn(369,204,425,251,31,pot)
+   turn(293,237,343,270,29,bowl,[282,226,350,270]);turn(369,204,425,251,31,pot)
    for(const x of [449,502])turn(x,231,x+42,251,33,bowl)
    block(361,251,561,270,53,4,undefined,0x766258);shelf(270)
    break
@@ -641,9 +707,13 @@ export function stockRoom(index,center,width,base){
    for(const x of [145,226,325,375,456])block(x,119,x+(x===325?44:78),168,34+x%19,2,undefined,0xb99169)
    shelf(168,110)
    turn(4,162,49,262,26,vase)
-   for(const x of [56,145,211,316,403,487]){
-    block(x,245,x+78,262,56,3)
-    for(let i=0;i<3;i++)turn(x+1+i*25,222,x+25+i*25,245,31+i*5,pot)
+   for(const [i,u] of [56,145,211,316,403,487].entries()){
+    const x=58+i*86
+    block(x,245,x+78,262,56,3,[u,245,u+78,262])
+    for(let i=0;i<5;i++){
+     const sample=u+1+(i%3)*25,l=x+5+i*14
+     turn(l,234,l+12,245,33+i%2*8,pot,[sample,222,sample+24,245])
+    }
    }
    shelf(262)
    break
@@ -651,9 +721,15 @@ export function stockRoom(index,center,width,base){
   case 13: { // Chinese tea and bonsai
    wall(0xd6b387)
    shelf(99,107,561);shelf(180);shelf(259)
-   for(const x of [112,149,194,245,290,343,389,439,486,526])turn(x,35,x+35,99,27+x%14,disc)
-   turn(13,150,89,180,29,bowl);spray(54,89,152,30,[[45,87],[62,83],[43,90]],4,10)
-   for(const x of [125,205,264,315,376,429,483])turn(x,150,x+43,180,31,pot)
+   const tins=[112,149,194,245,290,343,389,439,486,526]
+   for(let i=0;i<15;i++){
+    const x=122+i*27+Math.floor(i/5)*11,u=tins[i%10],d=26+i*7%17
+    turn(x,64,x+20,99,d,disc,[u,35,u+35,99])
+    turn(x-.4,62,x+20.4,65,d,disc,0xb79155)
+   }
+   turn(26,158,82,180,30,bowl,[13,150,89,180]);spray(54,89,152,30,[[45,87],[62,83],[43,90]],4,10)
+   for(const x of [125,205,264,315])turn(x,159,x+30,180,31,pot,[x,150,x+43,180])
+   for(const x of [393,461,529])kettle(x,180,31,[x-10,155,x+15,177],0x884532)
    for(const x of [25,57,89,122,159,189,218,250,288,329,363,394,428,474])turn(x,232,x+28,259,22+x%23,bowl)
    turn(528,185,568,259,30,jar)
    break
