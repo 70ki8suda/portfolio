@@ -128,12 +128,13 @@ export function stockRoom(index,center,width,base){
  function platter(x,y,r,d,source,rim=brass){
   const [u,v,w,h]=source
   const hub=vertex(x,y,d-3,u,v,1)
+  const lean=(index===5||index===11) ? .18 : 0
   const n=20
   for(let i=0;i<n;i++){
    const a=i*Math.PI*2/n,c=Math.cos(a),s=Math.sin(a)
-   vertex(x+r*c,y-r*s,d,u+w*c,v-h*s,.85+.29*s)
-   vertex(x+(r+1)*c,y-(r+1)*s,d+1,0,0,1+.38*s,rim)
-   vertex(x+(r+1)*c,y-(r+1)*s,d-4,0,0,.44,rim)
+   vertex(x+r*c,y-r*s,d-r*s*lean,u+w*c,v-h*s,.85+.29*s)
+   vertex(x+(r+1)*c,y-(r+1)*s,d-r*s*lean+.3,0,0,1+.38*s,rim)
+   vertex(x+(r+1)*c,y-(r+1)*s,d-r*s*lean-4,0,0,.44,rim)
   }
   for(let i=0;i<n;i++){
    const a=hub+1+i*3,b=hub+1+(i+1)%n*3
@@ -143,9 +144,30 @@ export function stockRoom(index,center,width,base){
  }
  // Irregular heads and individual leaves. Keep the textures inside
  // small clusters, never stretching stems across a single silhouette.
+ function pan(x,y,r,finish){
+  // Pressed copper, a recessed foot and rolled lip. Light the side
+  // towards the shop window, and keep the wall-side rim in shade.
+  const n=20
+  const surface=(a,q,z,k)=>{
+   const c=Math.cos(a),s=Math.sin(a)
+   return vertex(x+r*q*c,y-r*q*s,z,.52+.41*q*c,.54-.38*q*s,k*(1+.31*s-.22*c),finish,bronze)
+  }
+  const hub=surface(0,0,31,.83)
+  let previous
+  for(const [q,z,k] of [[.67,31,1.06],[.72,30,.55],[.82,31,1.21],[.91,28,.72],[1,16,.56],[1.03,15,1.6],[1.03,13,.68]]){
+   const start=positions.length/3
+   for(let i=0;i<n;i++)surface(i*2*Math.PI/n,q,z,k)
+   for(let i=0;i<n;i++){
+    const j=(i+1)%n
+    if(previous===undefined)indices.push(hub,start+i,start+j)
+    else quad(previous+i,start+i,start+j,previous+j)
+   }
+   previous=start
+  }
+ }
  function spray(x,y,b,d,palette,seed,count){
   function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
-  const green=0x43542a
+  const green=0x506039
   for(let i=0;i<count;i++){
    const phi=random()*6.283
    const px=x+(random()-.5)*65,py=y+random()*44
@@ -160,21 +182,24 @@ export function stockRoom(index,center,width,base){
    for(const side of [-1,1]){
     const a=vertex(x+dx*.63,b+(py-b)*.63,d+(pz-d)*.63,0,0,.51,green)
     vertex(px+side*10,py+14,pz+3,0,0,.92,green)
-    vertex(px+side*20,py-3,pz-5,0,0,1.6,green)
+    vertex(px+side*15,py+3,pz-5,0,0,1.6,green)
     vertex(px+side*7,py+8,pz+1,0,0,1.14,green)
     quad(a,a+1,a+2,a+3);quad(a,a+3,a+2,a+1)
    }
    const [u,v]=palette[i%palette.length]
-   const r=4+random()*5
+   const r=4+random()*4
    turn(px-r,py-r,px+r,py+r,pz,pot,[u-9,v-9,u+9,v+9])
    if(index===7){
-    const petal=[0xf7dfaa,0xe98679,0xb42b52,0xe0a6a1,0xe4dda4][Math.min(4,Math.floor(x/69))]
+    const petal=[0xf7dfaa,0xd98d82,0xac5860,0xe0a6a1,0xe4dda4][Math.min(4,Math.floor(x/69))]
     for(let k=0;k<6;k++){
-     const a=k*Math.PI/3
+     const a=k*Math.PI/3+phi
      const point=(q,h,z,key)=>vertex(px+Math.cos(a)*q-Math.sin(a)*h,py+Math.sin(a)*q+Math.cos(a)*h,pz+z,0,0,key,petal)
-     const v0=point(0,0,r*.72,.49)
-     point(r*.84,r*.45,r,.85);point(r*1.4,0,r*.65,1.35);point(r*.84,-r*.45,r,1)
-     quad(v0,v0+1,v0+2,v0+3)
+     const v0=point(.15*r,0,r*.82,.38)
+     const tip=r*(.89+.36*random())
+     point(r*.65,r*.4,r*1.05,.74);point(tip*.92,r*.29,r*.89,1.16)
+     point(tip,0,r*.91,1.26);point(tip*.91,-r*.32,r*.85,1)
+     point(r*.65,-r*.38,r,.58)
+     quad(v0,v0+1,v0+2,v0+3);quad(v0,v0+3,v0+4,v0+5)
     }
    }
   }
@@ -299,7 +324,7 @@ export function stockRoom(index,center,width,base){
    }
    for(const x of [350,413,474,517]){
     block(x+15,25,x+19,101,26,21,brass)
-    platter(x+17,117,20,27,x<474?[384,112,23,24]:[521,121,13,13],x<474?brass:iron)
+    pan(x+17,117,20,x<474?0xbf7147:0x9e9a91)
    }
    turn(65,198,169,261,32,disc);turn(202,177,307,261,29,jar)
    turn(320,213,359,261,38,disc);turn(389,186,483,261,32,jar)
@@ -348,9 +373,10 @@ export function stockRoom(index,center,width,base){
    block(25,7,552,72,57,3,undefined,0x915638)
    block(19,70,557,77,61,4,0xbc805c)
    block(54,91,533,94,26,20,brass)
-   for(const [x,y,r,u] of [[96,149,15,105],[146,161,21,140],[202,152,17,185],[263,164,23,237],[327,157,18,342],[389,154,18,391],[451,143,14,105],[493,141,12,140]]){
+   for(const [x,y,r] of [[96,149,15],[146,161,21],[202,152,17],[263,164,23],[327,157,18],[389,154,18],[451,143,14],[493,141,12]]){
     block(x-1.8,90,x+1.8,y-r+5,24,20,brass)
-    platter(x,y,r,25,[u, u===342?165:u===237?161:155,12,12])
+    block(x-3.1,y-r-5,x+3.1,y-r+3,24,16,iron)
+    pan(x,y,r,x===327?0x403b35:x%2?0xbf7643:0xb46437)
    }
    turn(13,211,57,264,30,jar);turn(74,224,104,264,39,jar)
    block(110,246,332,264,56,4,undefined,iron)
@@ -376,15 +402,15 @@ export function stockRoom(index,center,width,base){
   case 11: { // Glazed stoneware
    wall(0x674026,154)
    for(const [x,y,r] of [[49,86,100],[116,96,162],[168,109,220]])turn(x,y,r,136,28,bowl)
-   block(33,136,231,154,55,4)
+   block(33,136,231,154,55,4,undefined,0x766258)
    turn(243,39,305,154,32,bottle);turn(307,67,355,154,23,bottle)
    turn(374,88,416,129,32,vase);block(369,129,427,154,49)
    platter(471,116,37,24,[471,115,32,32]);turn(518,87,563,154,32,vase)
-   turn(44,207,140,254,31,bowl);block(29,254,143,270,55)
+   turn(44,207,140,254,31,bowl);block(29,254,143,270,55,4,undefined,0x766258)
    turn(150,218,201,270,29,bowl);turn(215,203,265,270,31,pot)
    turn(282,226,350,270,26,bowl);turn(369,204,425,251,31,pot)
    for(const x of [449,502])turn(x,231,x+42,251,33,bowl)
-   block(361,251,561,270,53);shelf(270)
+   block(361,251,561,270,53,4,undefined,0x766258);shelf(270)
    break
   }
   case 12: { // Paper boxes and trays of confectionery
