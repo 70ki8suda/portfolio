@@ -92,7 +92,7 @@ export function shuttle(){
   band(pearl,skirt,[3.235,1.20,6.41,2.35],[3.36,1.273,6.63,2.53],
    [3.49,1.309,6.70,2.65],[3.61,1.323,6.68,2.74],
    [3.76,1.335,6.49,2.89],ledBase)
-  add(skin(cab,z,[ledBase,ledTop]),0x002fff,light)
+  add(skin(cab,z,[ledBase,ledTop]),0x0052ec,light)
   band(pearl,ledTop,bottom)
   band(null,bottom,[4.19,1.348,5.58,2.78],[4.54,1.339,4.85,2.24],
    [4.85,1.304,4.26,1.8],top)
