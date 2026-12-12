@@ -26,7 +26,7 @@ const paving = `
  float pool(vec2 p) {
    float hollow=noiseField(p*.73)*.68+noiseField(p*2.81)*.22+noiseField(p*9.)*.10;
    float grainHeight=texture2D(grain,p*.32).r-.666;
-   return smoothstep(.42,.73,hollow+grainHeight*.95);
+   return smoothstep(.48,.73,hollow+grainHeight*.81);
  }
  float shade(vec2 p) {
    return texture2D(occlusion,(p-vec2(-4.8,31.))/vec2(12.8,-122.)).r;
@@ -64,7 +64,15 @@ export function finishPaving(floor,mirror,roughnessMap,normalMap){
    diffuseColor.rgb+=vec3(1.,.51,.19)*smoothstep(4.,8.,p.x)*(.09+.57*shop)*shade(p);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor+.14-.48*wet+.28*seam,.2,.95);
+   roughnessFactor=clamp(roughnessFactor+.19-.54*wet+.28*seam,.23,.95);
+  `).replace('#include <normal_fragment_maps>',`
+   #include <normal_fragment_maps>
+   // Paired slopes on the stone arrises, fading out below pixel scale.
+   vec2 dist=(fract(slab(p)+.5)-.5)*vec2(.87,1.32);
+   vec2 slope=sign(dist)*smoothstep(vec2(.001),vec2(.004),abs(dist))
+     *(1.-smoothstep(vec2(.004),vec2(.011),abs(dist)))
+     *(1.-smoothstep(vec2(.004),vec2(.019),fwidth(p)));
+   normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.28);
   `)
  }
  Object.assign(mirror.material.uniforms,uniforms)
@@ -75,7 +83,7 @@ export function finishPaving(floor,mirror,roughnessMap,normalMap){
   .replace('#include <tonemapping_fragment>',`
    float grazing=pow(1.-clamp(normalize(cameraPosition-ground).y,0.,1.),3.);
    float rain=1.-smoothstep(-1.6,5.3,ground.x);
-   float film=.009+(.207+.175*rain)*pool(ground.xz)+.057*grazing;
+   float film=.004+(.235+.18*rain)*pool(ground.xz)+.029*grazing;
    gl_FragColor.a=film*(1.-.86*joint(ground.xz))*shade(ground.xz);
    #include <tonemapping_fragment>
   `)

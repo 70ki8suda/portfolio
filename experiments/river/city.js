@@ -14,7 +14,7 @@ import {crownMaterial} from './crowns.js'
 import {clearOfVisitors,staffAndGuests,shopFittings,houseplant} from './cafe.js'
 import {buildEstuary} from './estuary.js'
 import {buildBank} from './bank.js'
-import {arcadeEnamel,estuaryLight,weather,photovoltaic,waterSurface} from './finishes.js'
+import {arcadeEnamel,displayBay,millwork,estuaryLight,weather,photovoltaic,waterSurface} from './finishes.js'
 import {meadow} from './meadow.js'
 import {beds,edge,plant,seats} from './planting.js'
 import {finishPaving,sunrise} from './morning.js'
@@ -352,7 +352,7 @@ for(const {type,color,items,onBank} of groups.values()){
  const isTree=type.startsWith('canopy')
  const material=decor[type] ?? (/^(chair|sofa)-/.test(type)?finishes[type.split('-')[1]]:
   isTree?crownMaterial(flora,color,type==='canopyBed'||type==='canopyTrail'):
-  ['bread','records','coffee'].includes(type)?new T.MeshBasicMaterial({map:cafe,color:0xe0d6c5,toneMapped:false}):
+  ['bread','records','coffee'].includes(type)?displayBay(cafe):
   type==='window'||type==='solar'?new T.MeshStandardMaterial({color,side:T.DoubleSide,transparent:true,opacity:type==='solar'?.24:.14,metalness:.72,roughness:.1,depthWrite:false}):
   color===light?new T.MeshBasicMaterial({color:new T.Color(color).multiplyScalar(2.4)}):
   type.startsWith('spray')
@@ -370,11 +370,11 @@ for(const {type,color,items,onBank} of groups.values()){
  if(type==='folium'||type.startsWith('bloom')||type==='border'){material.side=T.DoubleSide;material.vertexColors=true;material.roughness=.71}
  if(type==='twig')weather(material,'bark',map)
  if(type==='rock')weather(material,'rock',map)
- if(color===wood||color===0xb58151)weather(material,'wood',map)
+ if([wood,0xb58151,0x805234,0xab8561,0x866147,0xa5734e].includes(color))millwork(material,veneer)
  if(type==='solar')photovoltaic(material)
  if(color===wood || color===0x805234 || color===0xab8561 || color===0x866147){
   material.emissive.setHex(0x492207)
-  material.emissiveIntensity=onBank ? .53 : .87
+  material.emissiveIntensity=onBank ? .53 : .36
  }
  if(onBank && !type.startsWith('drum') && !isTree && !type.startsWith('spray') && color!==light && color!==wood && type!=='rock' && type!=='twig'){
   estuaryLight(material,color===glass && type==='box',sun)

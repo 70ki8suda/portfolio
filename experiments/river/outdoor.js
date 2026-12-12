@@ -45,7 +45,7 @@ function kit(){
    if(finish==='wood'){
     const along=upright?v:w
     const cross=upright?u+w*.72:u+v*.82
-    uv.setXY(i,along+z,cross+x+y*.77)
+    uv.setXY(i,along+z,cross+x+y*.77+(parts.get(finish)?.length??0)*.137)
    }else if(finish==='stone'||finish==='fabric'){
     uv.setXY(i,u+v*.57+x,w+v*.82+z)
    }
@@ -111,10 +111,15 @@ function joinery(grain){
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
    // The veneer is a linear grain mask over each species' own base colour.
    float pore=texture2D(map,vMapUv).r-.449;
-   diffuseColor.rgb*=clamp(.91+5.9*pore,.36,1.39);
+   float grainAO=texture2D(map,vMapUv*vec2(.42,.74)).r-.449;
+   diffuseColor.rgb*=clamp(.91+6.6*pore+2.7*grainAO,.32,1.43);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor-pore*1.55,.29,.58);
+   roughnessFactor=clamp(.57-pore*1.55,.45,.68);
+  `).replace('#include <opaque_fragment>',`
+   // Compress only direct glints on the varnish in the low morning sun.
+   outgoingLight-=reflectedLight.directSpecular*.72;
+   #include <opaque_fragment>
   `)
  }
  return wood
@@ -257,14 +262,14 @@ function tableside(ctx,style,places){
    occupied?Math.PI/2-.11:-side*Math.PI/2+.23*Math.sin(z*3+side)])
  }
  for(const pose of chairs){
-  for(const a of [-1,1])for(const d of [-1,1])ctx.contact(pose,.201*a,.198*d,.202,.202,.76)
+  for(const a of [-1,1])for(const d of [-1,1])ctx.contact(pose,.201*a,.198*d,.217,.217,.64)
   ctx.contact(pose,0,0,.91,.87,.21)
  }
  const desks=places.map(z=>[5.29,z])
  for(const pose of desks){
   if(bakery){
-   for(const a of [-1,1])for(const d of [-1,1])ctx.contact(pose,.36*a,.311*d,.234,.234,.72)
-  }else ctx.contact(pose,0,0,.91,.91,.59)
+   for(const a of [-1,1])for(const d of [-1,1])ctx.contact(pose,.36*a,.311*d,.237,.237,.61)
+  }else ctx.contact(pose,0,0,1.04,1.04,.71)
  }
  table.install(ctx,style+'Desk',desks)
  chair.install(ctx,style+'Seat',chairs)
@@ -323,7 +328,7 @@ function riverBench(ctx,centres){
  add('glaze',pearl,ribbon(.109,.322,1.404,.051,.333,.792,-.28,.074))
  add('metal',glass,ribbon(.061,.27,1.344,.029,.281,.791,-.28,.074))
  for(let i=-1;i<=1;i++){
-  add('wood',i===0?0xa2653a:0x9b5933,ribbon(.045,.073,1.327,.012,.25+.022*i,.794+.077*i,-.28,.074))
+  add('wood',[0x76472b,0x8b522e,0x804927][i+1],ribbon(.045,.071,1.327,.012,.25+.022*i,.794+.077*i,-.28,.074))
  }
  add('metal',glass,ribbon(.019,.071,1.35,.009,.385,.78,-.28,.074))
  add('opal',light,ribbon(.007,.009,1.31,.003,.398,.786,-.28,.074))
@@ -360,7 +365,20 @@ export function outdoor(put,shapes,decor,polished,grain,centres){
  fabric.bumpMap=fabric.map
  fabric.bumpScale=.0007
  stone.map=pattern(false)
- const materials={wood:joinery(grain),stone,fabric,metal:surface(.76,.26),glaze:porcelain()}
+ const materials={wood:joinery(grain),stone,fabric,metal:surface(.76,.29),glaze:porcelain()}
+ // Circumferential tool marks in the turned brass and dark metal stems.
+ materials.metal.onBeforeCompile=s=>{
+  s.vertexShader='varying float heightM;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   heightM=position.y;
+  `)
+  s.fragmentShader='varying float heightM;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   float fine=sin(heightM*1950.)*(1.-smoothstep(.0006,.0028,fwidth(heightM)));
+   roughnessFactor+=.066*fine+.037*sin(heightM*191.);
+   diffuseColor.rgb*=.94+.05*fine;
+  `)
+ }
  materials.opal=new T.MeshBasicMaterial({vertexColors:true})
  polished.push(materials.metal,materials.glaze,stone)
  const ctx={put,shapes,decor,materials}

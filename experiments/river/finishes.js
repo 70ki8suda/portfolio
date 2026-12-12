@@ -10,8 +10,6 @@ export function weather(material, kind, stone) {
    localPoint=position+instanceMatrix[3].xyz*.23;
   `)
   const grain={
-   wood:`vec2 uv=vec2((localPoint.x+localPoint.y)*1.8,localPoint.z*.15);
-         vec3 tint=vec3(1.07,.97,.83);`,
    rock:`vec2 uv=vec2(localPoint.x+localPoint.y*.66,localPoint.z-localPoint.y*.48);
          vec3 tint=vec3(1.26,1.26,1.17);`,
    bark:`vec2 uv=vec2((localPoint.x+localPoint.z)*1.3,localPoint.y*.19);
@@ -25,6 +23,62 @@ export function weather(material, kind, stone) {
   `)
  }
  material.roughness=.83
+}
+
+// Store joinery uses metre-scale UVs. Vertical wall panelling, horizontal
+// shelves and end grain must follow the actual stock, even in a shared batch.
+export function millwork(material,veneer){
+ material.roughness=.58
+ material.onBeforeCompile=s=>{
+  s.uniforms.veneer={value:veneer}
+  s.vertexShader='varying vec3 room; varying vec2 lumber;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   vec3 local=(instanceMatrix*vec4(position,0.)).xyz;
+   room=instanceMatrix[3].xyz+local;
+   vec3 span=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+   lumber=span.y>min(span.z,span.x)&&span.y>.32
+     ?vec2(local.y,local.x+local.z):vec2(local.z,local.x+local.y);
+   lumber+=fract(instanceMatrix[3].yz*vec2(.831,.257));
+  `)
+  s.fragmentShader='uniform sampler2D veneer; varying vec3 room; varying vec2 lumber;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   float pore=texture2D(veneer,lumber).r-.449;
+   float board=floor(lumber.y*5.);
+   float tone=fract(52.982*fract(board*.06711));
+   diffuseColor.rgb*=clamp(.86+.24*tone+6.5*pore,.43,1.46);
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=clamp(roughnessFactor-1.55*pore,.39,.73);
+  `).replace('#include <opaque_fragment>',`
+   // Recesses behind the glazing are lit by the pendants along the counter.
+   float row=mod(room.z+3.5,7.);
+   float spot=1.-smoothstep(.03,.96,abs(mod(row,1.75)-.875));
+   float bounce=(.63+.43*spot)*(.75+.25*smoothstep(.0,.91,room.y));
+   outgoingLight*=mix(1.,bounce,smoothstep(7.93,8.42,room.x));
+   #include <opaque_fragment>
+  `)
+ }
+}
+
+// Recessed display bays have side returns and a deep lintel above the shelves.
+export function displayBay(map){
+ const m=new T.MeshBasicMaterial({map})
+ m.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   float side=smoothstep(0.,.11,min(bayUV.x,1.-bayUV.x));
+   float head=smoothstep(.0,.12,.915-bayUV.y);
+   float spot=1.-smoothstep(.07,.56,abs(bayUV.x-.5));
+   diffuseColor.rgb*=vec3(.93,.846,.74)*(.51+.36*side*head+.23*spot);
+  `)
+  // These panels sample three separate ranges of the same atlas.
+  s.vertexShader='varying vec2 bayUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   bayUV=position.xy+.5;
+  `)
+  s.fragmentShader='varying vec2 bayUV;\n'+s.fragmentShader
+ }
+ return m
 }
 
 // Satin enamel on a single casting. Project the grain in metres across all
@@ -48,7 +102,7 @@ export function arcadeEnamel(grain){
    float tooth=clamp(fleck-.12,-.09,.17);
    float runoff=texture2D(grain,vec2(pier.x+pier.z*.6,pier.y*.13)).r;
    float base=1.-smoothstep(.16,.62+runoff,pier.y);
-   diffuseColor.rgb*= .91+tooth*.84-base*vec3(.17,.18,.2)*(1.+runoff);
+   diffuseColor.rgb*=.91+tooth*.84-base*vec3(.17,.18,.2)*(1.+runoff);
    float aa=max(fwidth(pier.y),.0001);
    float joint=(1.-smoothstep(.002,.005+aa*.5,abs(pier.y-.235)))*.01/(.01+aa);
    diffuseColor.rgb*=1.-.91*joint;
