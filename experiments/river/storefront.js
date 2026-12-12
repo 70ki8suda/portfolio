@@ -5,22 +5,22 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 // One tenant per seven-metre bay. The trade follows the furniture city.js already
 // puts behind the glass. `door` is the end pane holding the entrance.
 const tenants=[
- {z:21,name:'花と茶',latin:'HANA TO CHA',line:'中国茶・茶菓子',trade:'tea',hours:'11 – 18',rest:'火',door:1,paint:0x39453a,sign:'round'},
- {z:14,name:'土の音',latin:'TSUCHINOTO',line:'日々の器',trade:'pottery',hours:'11 – 19',rest:'水',door:1,paint:0x5a4a3e,sign:'plate'},
- {z:7,name:'雨音',latin:'AMAOTO',line:'甘味と抹茶',trade:'sweets',hours:'10 – 18',rest:'木',door:-1,paint:0x54402f,sign:'tall',noren:'#6f7f62'},
- {z:0,name:'みなも食堂',latin:'MINAMO KITCHEN',line:'朝ごはん・定食',trade:'dining',hours:'7 – 21',rest:'月',door:1,paint:0x2f4b52,sign:'plate',menu:['焼魚定食  1,100','だし巻き   850','朝のお粥   780','季節の小鉢  420']},
+ {z:21,stock:13,name:'花と茶',latin:'HANA TO CHA',line:'中国茶・茶菓子',trade:'tea',hours:'11 – 18',rest:'火',door:1,paint:0x39453a,sign:'round'},
+ {z:14,stock:11,name:'土の音',latin:'TSUCHINOTO',line:'日々の器',trade:'pottery',hours:'11 – 19',rest:'水',door:1,paint:0x5a4a3e,sign:'plate'},
+ {z:7,stock:12,name:'雨音',latin:'AMAOTO',line:'甘味と抹茶',trade:'sweets',hours:'10 – 18',rest:'木',door:-1,paint:0x54402f,sign:'tall',noren:'#6f7f62'},
+ {z:0,stock:8,name:'みなも食堂',latin:'MINAMO KITCHEN',line:'朝ごはん・定食',trade:'dining',hours:'7 – 21',rest:'月',door:1,paint:0x2f4b52,sign:'plate',menu:['焼魚定食  1,100','だし巻き   850','朝のお粥   780','季節の小鉢  420']},
  {z:-7,name:'水際珈琲',latin:'MIGIWA COFFEE',line:'自家焙煎',trade:'coffee',hours:'7 – 19',rest:'無休',door:-1,paint:0x2b3835,sign:'round',menu:['本日の珈琲  520','水出し    600','カフェラテ  620','豆 100g   980']},
- {z:-14,name:'頁舎',latin:'PAGE HOUSE',line:'本と読書室',trade:'books',hours:'10 – 20',rest:'火',door:-1,paint:0x2c4150,sign:'tall'},
- {z:-21,name:'しずく',latin:'SHIZUKU GELATO',line:'氷菓',trade:'gelato',hours:'11 – 20',rest:'無休',door:1,paint:0x8c5a4b,sign:'round',awning:0x9db3ac,menu:['ミルクと塩  480','焙じ茶    520','柚子     500','ピスタチオ  580']},
- {z:-28,name:'灯',latin:'TOMOSHIBI',line:'葡萄酒と小皿',trade:'wine',hours:'15 – 23',rest:'日',door:1,paint:0x4b2a2b,sign:'tall'},
- {z:-35,name:'茶寮 翠',latin:'SUI TEA ROOM',line:'煎茶・抹茶・焙じ茶',trade:'tea',hours:'10 – 18',rest:'水',door:-1,paint:0x47392c,sign:'plate',noren:'#36533f'},
- {z:-42,name:'草木舎',latin:'SOMOKUSHA',line:'切花と鉢植え',trade:'flowers',hours:'9 – 18',rest:'木',door:1,paint:0x3c5141,sign:'round'},
- {z:-49,name:'余韻',latin:'YOIN RECORDS',line:'音盤と珈琲',trade:'records',hours:'12 – 22',rest:'月',door:-1,paint:0x33343a,sign:'plate'},
+ {z:-14,stock:0,name:'頁舎',latin:'PAGE HOUSE',line:'本と読書室',trade:'books',hours:'10 – 20',rest:'火',door:-1,paint:0x2c4150,sign:'tall'},
+ {z:-21,stock:1,name:'しずく',latin:'SHIZUKU GELATO',line:'氷菓',trade:'gelato',hours:'11 – 20',rest:'無休',door:1,paint:0x8c5a4b,sign:'round',awning:0x9db3ac,menu:['ミルクと塩  480','焙じ茶    520','柚子     500','ピスタチオ  580']},
+ {z:-28,stock:2,name:'灯',latin:'TOMOSHIBI',line:'葡萄酒と小皿',trade:'wine',hours:'15 – 23',rest:'日',door:1,paint:0x4b2a2b,sign:'tall'},
+ {z:-35,stock:4,name:'茶寮 翠',latin:'SUI TEA ROOM',line:'煎茶・抹茶・焙じ茶',trade:'tea',hours:'10 – 18',rest:'水',door:-1,paint:0x47392c,sign:'plate',noren:'#36533f'},
+ {z:-42,stock:7,name:'草木舎',latin:'SOMOKUSHA',line:'切花と鉢植え',trade:'flowers',hours:'9 – 18',rest:'木',door:1,paint:0x3c5141,sign:'round'},
+ {z:-49,stock:3,name:'余韻',latin:'YOIN RECORDS',line:'音盤と珈琲',trade:'records',hours:'12 – 22',rest:'月',door:-1,paint:0x33343a,sign:'plate'},
  {z:-56,name:'麦と窯',latin:'MUGI TO KAMA',line:'薪窯のパン',trade:'bakery',hours:'7 – 売切',rest:'月',door:-1,paint:0x6d4a2f,sign:'plate',awning:0xa65f3d,menu:['田舎パン   680','クロワッサン 320','あんバター  380','食パン    540']},
- {z:-63,name:'川瀬',latin:'KAWASE SOBA',line:'手打ち蕎麦',trade:'noodles',hours:'11 – 15',rest:'水',door:-1,paint:0x3f3026,sign:'tall',noren:'#283c56',lantern:true},
- {z:-70,name:'水月',latin:'SUIGETSU',line:'陶と硝子',trade:'pottery',hours:'11 – 18',rest:'火',door:1,paint:0x46545a,sign:'round'},
- {z:-77,name:'汀',latin:'MIGIWA RAMEN',line:'湯麺',trade:'noodles',hours:'11 – 22',rest:'無休',door:1,paint:0x58302a,sign:'tall',noren:'#8c3d2c',lantern:true},
- {z:-84,name:'朝凪',latin:'ASANAGI',line:'洋食',trade:'dining',hours:'8 – 20',rest:'木',door:1,paint:0x344a54,sign:'plate'}
+ {z:-63,stock:10,name:'川瀬',latin:'KAWASE SOBA',line:'手打ち蕎麦',trade:'noodles',hours:'11 – 15',rest:'水',door:-1,paint:0x3f3026,sign:'tall',noren:'#283c56',lantern:true},
+ {z:-70,stock:5,name:'水月',latin:'SUIGETSU',line:'陶と硝子',trade:'pottery',hours:'11 – 18',rest:'火',door:1,paint:0x46545a,sign:'round'},
+ {z:-77,stock:6,name:'汀',latin:'MIGIWA RAMEN',line:'湯麺',trade:'noodles',hours:'11 – 22',rest:'無休',door:1,paint:0x58302a,sign:'tall',noren:'#8c3d2c',lantern:true},
+ {z:-84,stock:9,name:'朝凪',latin:'ASANAGI',line:'洋食',trade:'dining',hours:'8 – 20',rest:'木',door:1,paint:0x344a54,sign:'plate'}
 ]
 export const paleInterior=z=>z===-21||z===-70
 const serif='"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif'
@@ -164,7 +164,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
  const pose=new T.Object3D(),tint=new T.Color()
  const box=new T.BoxGeometry(),rod=new T.CylinderGeometry(.5,.5,1,12),ball=new T.SphereGeometry(.5,14,10)
  // Petals and stems are only centimetres across.
- const bead=new T.SphereGeometry(.5,6,4),stem=new T.CylinderGeometry(.5,.5,1,5)
+ const bead=new T.SphereGeometry(.5,6,4),chip=new T.OctahedronGeometry(.5),stem=new T.CylinderGeometry(.5,.5,1,5)
  const ring=new T.TorusGeometry(.5,.07,6,20),cone=new T.ConeGeometry(.5,1,12)
  const lathe=points=>new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),20)
  const bowl=lathe([[0,0],[.23,0],[.24,.07],[.4,.23],[.5,.5],[.47,.5],[.36,.25],[0,.12]])
@@ -199,6 +199,8 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   pose.scale.set(w,h,d)
   pose.rotation.set(rx,ry,rz,'YXZ')
   pose.updateMatrix()
+  // No high-resolution spheres for rivets, fruit and small knobs.
+  if(shape===ball&&Math.max(w,h,d)<.061)shape=bead
   const g=shape.index?shape.toNonIndexed():shape.clone()
   g.applyMatrix4(pose.matrix)
   const n=g.attributes.position.count,values=new Float32Array(n*3)
@@ -271,7 +273,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
  function contact(x,y,z,w,d){
   shadows.push(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,y+.001,z))
  }
- const scoop=new T.SphereGeometry(.5,12,9)
+ const scoop=new T.SphereGeometry(.5,10,7)
  const surface=scoop.attributes.position
  for(let i=0;i<surface.count;i++){
   const x=surface.getX(i),y=surface.getY(i),z=surface.getZ(i)
@@ -363,7 +365,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
     contact(8.14,y+.181,t,.11,.11)
     goods(scoop,flavour[(k+n)%6],8.14,y+.25,t,.109,.1,.108,k)
     for(let j=0;j<3;j++)goods(bead,flavour[(k+n)%6],8.111,y+.223+.004*Math.sin(k+j),t+(j-1)*.021,.04,.025,.034)
-    for(let j=0;j<5;j++)goods(bead,k%2?0x75502c:0xc28b4b,8.094,y+.262+.013*Math.sin(k+j*4),t+(j-2)*.012,.009,.007,.008)
+    for(let j=0;j<5;j++)goods(chip,k%2?0x75502c:0xc28b4b,8.094,y+.262+.013*Math.sin(k+j*4),t+(j-2)*.012,.009,.007,.008)
 
     if(k%2)goods(scoop,flavour[(k+n+2)%6],8.14,y+.33,t+.007,.087)
    }
@@ -430,9 +432,8 @@ export function storefronts(shapes,put,{wood,steel,loader}){
  const stock=loader.load(new URL('./niches.webp',import.meta.url).href)
  stock.colorSpace=T.SRGBColorSpace
  stock.anisotropy=4
- const layout={books:0,gelato:1,wine:2,records:3,tea:4,sweets:4,pottery:5,noodles:6,dining:6,flowers:7}
- function niche({trade,z,door,paint}){
-  const index=layout[trade]
+ // Seven rows of two. Coordinates inset by a few texels for mip filtering.
+ function niche({trade,z,door,paint,stock:index}){
   const pale=paleInterior(z)
   const center=z-.26*door
   const w=trade==='books'?4.52:trade==='tea'?3.64:4.08
@@ -442,7 +443,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   const uv=panel.attributes.uv
   for(let j=0;j<uv.count;j++){
    const u=uv.getX(j),v=uv.getY(j)
-   uv.setXY(j,(index%2+.012+u*.976)/2,(3-Math.floor(index/2)+.022+v*.956)/4)
+   uv.setXY(j,(index%2+.012+u*.976)/2,(6-Math.floor(index/2)+.022+v*.956)/7)
   }
   for(const side of [-1,1]){
    const t=center+side*(w/2+.045)
@@ -458,8 +459,12 @@ export function storefronts(shapes,put,{wood,steel,loader}){
    goods(box,0x201b17,10.303,base*.47,t,.018,base*.81,.015)
    brass(box,10.292,base*.79,t-.08,.034,.018,.102)
   }
-  const rows=[[.324,.627],[.598],[.536],[.377,.678],[.406,.724],[],[],[]][index]
-  for(const row of rows)put(trim,10.54,base+h*row,center,.29,.036,w)
+  const rows={0:[.32,.62],1:[.599],2:[.54],3:[.68],4:[.43,.725],
+   8:[.402],11:[.412],12:[.4,.69],13:[.375,.64]}[index]??[]
+  for(const row of rows){
+   const insetLeft=index===4?.28*w:0
+   put(trim,10.54,base+h*row,center+insetLeft/2,.29,.036,w-insetLeft)
+  }
   if(trade==='records'||trade==='gelato'){
    const t=z+.1
    goods(box,paint,9.4,.44,t,.64,.87,1.79)
@@ -486,7 +491,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
  inset.onBeforeCompile=s=>{
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
-   vec2 local=fract(vMapUv*vec2(2.,4.));
+   vec2 local=fract(vMapUv*vec2(2.,7.));
    vec2 edge=smoothstep(vec2(0.),vec2(.092,.15),min(local,1.-local));
    diffuseColor.rgb*=vec3(.94,.89,.81)*(.41+.66*edge.x*edge.y);
   `)
@@ -534,12 +539,12 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   print(card,i,'hours',7.884,1.3,d+side*.56,.36,.274)
   if(trade==='coffee'||trade==='bakery')print(card,i,'window',7.884,1.98,z+side*.875,1.02,.657)
   else{
-   const labelZ=z+side*1.29
-   for(const dz of [-.155,.155]){
-    brass(box,7.89,2.76,labelZ+dz,.005,1.02,.005)
-    brass(ball,7.875,2.236,labelZ+dz,.021)
+   const labelZ=z+side*1.49
+   for(const dz of [-.101,.101]){
+    brass(box,7.89,2.828,labelZ+dz,.005,.86,.005)
+    brass(bead,7.875,2.407,labelZ+dz,.016)
    }
-   print(card,i,'window',7.884,2.08,labelZ,.59,.38)
+   print(card,i,'window',7.884,2.31,labelZ,.368,.237)
    niche(shop)
   }
   print(card,i,'fascia',7.674,3.508,z-side*1.1,1.98,.309)
