@@ -356,7 +356,8 @@ buildBank(put,shapes,rand,{white,steel,glass,wood,chrome})
 Object.assign(decor,skyline(put,shapes,{white,steel,chrome,valley}))
 for(const {type,color,items,onBank} of groups.values()){
  const isTree=type.startsWith('canopy')
- const material=decor[type] ?? (/^(chair|sofa)-/.test(type)?finishes[type.split('-')[1]]:
+ const bankWindow=onBank && type==='box' && color===glass
+ const material=bankWindow?decor.bankGlass:decor[type] ?? (/^(chair|sofa)-/.test(type)?finishes[type.split('-')[1]]:
   isTree?crownMaterial(flora,color,type==='canopyBed'||type==='canopyTrail'):
   ['bread','records','coffee'].includes(type)?displayBay(cafe):
   type==='window'||type==='solar'?new T.MeshStandardMaterial({color,side:T.DoubleSide,transparent:true,opacity:type==='solar'?.24:.14,metalness:.72,roughness:.1,depthWrite:false}):
@@ -385,8 +386,8 @@ for(const {type,color,items,onBank} of groups.values()){
   material.emissive.setHex(0x492207)
   material.emissiveIntensity=onBank ? .53 : .36
  }
- if(onBank && !type.startsWith('drum') && !isTree && !type.startsWith('spray') && color!==light && color!==wood && type!=='rock' && type!=='twig'){
-  estuaryLight(material,color===glass && type==='box',sun)
+ if(onBank && !bankWindow && !type.startsWith('drum') && !isTree && !type.startsWith('spray') && color!==light && color!==wood && type!=='rock' && type!=='twig'){
+  estuaryLight(material,sun)
  }
  if(type.startsWith('spray')){
   const beam=sun.target.position.clone().sub(sun.position).normalize()

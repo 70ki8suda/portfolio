@@ -64,6 +64,9 @@ export function buildEstuary(put,shapes,{white,glass,steel,wood,light,chrome}){
   // A continuous core carries the taller stack where balconies step out over the river.
   if(side>0){
    put(0x928574,cx+13.33,mid,z-2.6,3.32,3,4.53)
+   // Timber fins carry the balcony rhythm across the exposed service core.
+   if(k===0)for(let n=0;n<22;n++)
+    put(wood,cx+15.05,mid,z-4.76+n*.205,.16,2.76,.076)
    put(wood,cx+14.48,mid,z-4.9,.39,2.98,.66)
   }
   put(shadow,x,floor+2.76,z,w+.85,.148,depth+.85)
@@ -82,7 +85,8 @@ export function buildEstuary(put,shapes,{white,glass,steel,wood,light,chrome}){
    if(i===6)continue
    if((i+2*k)%5<3)garden(right+1.13,floor+.39,z+(t+1/12)*depth,Math.PI/2)
    if((i+3*k)%5<2)garden(x+(t+1/12)*w,floor+.39,front+1.09)
-   if((k*7+i)%5===1)put(0xb9956e,right+.06,mid,z+t*depth+.72,.09,2.47,1.32)
+   if((k*7+i)%5===1)for(let n=0;n<7;n++)
+    put(wood,right+.085,mid,z+(t+(n+1)/48)*depth,.13,2.61,.071,0,'box',.38)
   }
   if(k%3===0)put(light,right+.51,floor+2.78,z,.044,.06,depth*.7)
  }

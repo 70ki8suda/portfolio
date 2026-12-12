@@ -72,31 +72,39 @@ function ceramic(){
 
 // Use the existing valley panorama for the reflected landscape. The room
 // behind a pane is a ray/box intersection in window space, not another mesh.
+// Box faces have independent UVs and variable spans. The ring has six
+// structural bays per wing. Other facades use the measured frontage.
 function glazing(color,bays,valley,suites){
  const mantle=new T.MeshStandardMaterial({color,metalness:.62,roughness:.085})
  mantle.customProgramCacheKey=()=>'tower-'+bays
  mantle.onBeforeCompile=s=>{
   s.uniforms.valleyMap={value:valley}
   s.uniforms.suites={value:suites}
-  s.vertexShader='varying vec2 panel; varying float level;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+  s.vertexShader='varying vec2 panel; varying float level,span,phase;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    panel=uv;
    level=instanceMatrix[3].y;
+   ${bays?`span=${bays}.;phase=0.;`:`
+    float frontage=length(abs(normal.x)>.5?instanceMatrix[2].xyz:instanceMatrix[0].xyz);
+    vec2 locationXZ=instanceMatrix[3].xz;
+    span=abs(locationXZ.y+49.73)<.02?6.:max(3.,floor(frontage/1.62+.5));
+    phase=dot(floor(locationXZ),vec2(.43,1.51))+normal.x*2.+normal.z;
+   `}
   `)
-  s.fragmentShader='uniform sampler2D suites,valleyMap; varying vec2 panel; varying float level;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader='uniform sampler2D suites,valleyMap; varying vec2 panel; varying float level,span,phase;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 eye=normalize(vViewPosition);
    vec3 up=viewMatrix[1].xyz;
    vec3 across=cross(up,normal);
    float facing=clamp(dot(normal,eye),.001,1.);
    float fresnel=pow(1.-facing,4.);
-   float bay=panel.x*${bays}.;
+   float bay=panel.x*span;
    float y=panel.y;
    float width=max(.001,fwidth(bay));
    float aa=max(.001,fwidth(y));
    // Work in bays, keeping a corner room intact across the UV seam.
-   float suitesPerFloor=ceil(${bays}./3.);
+   float suitesPerFloor=ceil(span/3.);
    float address=panel.x*suitesPerFloor;
-   vec2 seed=vec2(floor(address),floor(level));
+   vec2 seed=vec2(floor(address)+phase,floor(level));
    float room=fract(sin(dot(seed,vec2(12.31,42.19)))*937.1);
    float r=fract(sin(floor(bay)*71.8+floor(level)*26.3)*951.2);
    float tenancy=fract(room*13.37+floor(level)*.27);
@@ -289,7 +297,7 @@ export function skyline(put,shapes,{white,steel,chrome,valley}){
  }
  const trim=ceramic()
  const metal=color=>new T.MeshStandardMaterial({color,metalness:.68,roughness:.27,envMapIntensity:1.18})
- return {drumDeck:trim,drumLoggia:trim,drumFin:metal(0xf3d4a9),drumSpar:metal(0xeff9ff),
+ return {bankGlass:glazing(0x9bb8bb,0,valley,suites),drumDeck:trim,drumLoggia:trim,drumFin:metal(0xf3d4a9),drumSpar:metal(0xeff9ff),
   drum:glazing(0xc9dbe0,48,valley,suites),drumCourt:glazing(0xd0b39d,64,valley,suites),
   drumGarden:glazing(0x9ab8b3,44,valley,suites),drumReed:glazing(0x83a2ba,40,valley,suites)}
 }

@@ -173,17 +173,12 @@ export function waterSurface(river,normalMap,sun){
 
 // A shallow layer of humid air over the water. Use radial distance rather
 // than camera Z to keep the exposure stable as the viewer pans.
-export function estuaryLight(material,windows,sun){
+export function estuaryLight(material,sun){
  const toLight=sun.position.clone().sub(sun.target.position).normalize()
- material.customProgramCacheKey=()=>windows?'bank-glazing':'bank-stone'
+ material.customProgramCacheKey=()=>'bank-stone'
  material.onBeforeCompile=s=>{
   s.uniforms.sunVector={value:toLight}
-  s.vertexShader='varying vec3 panel; varying vec2 moduleUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
-   #include <begin_vertex>
-   panel=instanceMatrix[3].xyz;
-   moduleUV=uv;
-  `)
-  s.fragmentShader='varying vec3 panel; varying vec2 moduleUV; uniform vec3 sunVector;\n'+s.fragmentShader
+  s.fragmentShader='uniform vec3 sunVector;\n'+s.fragmentShader
   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 eye=normalize(vViewPosition);
    vec3 sunlight=mat3(viewMatrix)*sunVector;
@@ -191,25 +186,6 @@ export function estuaryLight(material,windows,sun){
    float depth=length(vViewPosition);
    float distanceMix=smoothstep(21.,90.,depth);
    float rim=pow(clamp(1.-abs(dot(eye,normal)),0.,1.),3.);
-   ${windows?`
-    // Recessed, one-storey window bays. A few blinds catch the morning light.
-    vec2 bay=moduleUV*vec2(7.,1.);
-    float id=floor(bay.x);
-    float blind=fract(sin(dot(panel,vec3(3.15,.7,1.9))+id*51.21)*765.71);
-    float y=moduleUV.y;
-    float aperture=smoothstep(.04,.12,y)*(1.-smoothstep(.76,.98,y));
-    float pane=smoothstep(.005,.026+min(.12,fwidth(bay.x)),.5-abs(fract(bay.x)-.5));
-    vec3 up=viewMatrix[1].xyz;
-    vec2 sight=vec2(dot(eye,cross(up,normal)),dot(eye,up))/max(.05,dot(eye,normal));
-    vec2 rear=vec2(fract(bay.x),y)-sight*.54;
-    float reveal=smoothstep(.38,.52,max(abs(rear.x-.5),abs(rear.y-.5)));
-    vec3 sky=vec3(.32,.49,.63)*(.18+.18*blind+.48*rim);
-    vec3 room=blind>.81?vec3(.64,.35,.16):vec3(.055,.087,.092);
-    room+=vec3(.065,.065,.047)*reveal;
-    float curtain=smoothstep(.38+.49*blind,.45+.49*blind,y);
-    vec3 inside=mix(room,vec3(.23,.19,.13),curtain*.49);
-    outgoingLight=outgoingLight*.2+aperture*pane*mix(inside,sky,.19+rim*.68)*.79;
-   `:''}
    outgoingLight+=vec3(.51,.34,.16)*rim*backlight*.42;
    outgoingLight=mix(outgoingLight,vec3(.46,.58,.69),distanceMix*.043);
    outgoingLight+=backlight*vec3(.032,.021,.009)*distanceMix;
