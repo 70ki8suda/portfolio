@@ -338,7 +338,7 @@ for(let z=124;z>-187;z-=18){
  for(const dir of [-1,1])put(white,trackX+.34*dir,trackTop-.67,z,.27,1.05,.51,-dir*.74)
 }
 buildBank(put,shapes,rand,{white,steel,glass,wood,chrome})
-decor.drum=skyline(put,shapes,{white,steel,chrome})
+Object.assign(decor,skyline(put,shapes,{white,steel,chrome,valley}))
 for(const {type,color,items,onBank} of groups.values()){
  const isTree=type.startsWith('canopy')
  const material=decor[type] ?? (/^(quay|chair|sofa)-/.test(type)?finishes[type.split('-')[1]]:
@@ -367,7 +367,7 @@ for(const {type,color,items,onBank} of groups.values()){
   material.emissive.setHex(0x492207)
   material.emissiveIntensity=onBank ? .53 : .87
  }
- if(onBank && type!=='drum' && !isTree && !type.startsWith('spray') && color!==light && color!==wood && type!=='rock' && type!=='twig'){
+ if(onBank && !type.startsWith('drum') && !isTree && !type.startsWith('spray') && color!==light && color!==wood && type!=='rock' && type!=='twig'){
   estuaryLight(material,color===glass && type==='box',sun)
  }
  if(type.startsWith('spray')){

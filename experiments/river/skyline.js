@@ -1,20 +1,34 @@
 import * as T from 'three'
 import {balconyGarden} from './crowns.js'
 
-// The crown of each tower narrows in steps. Each ring of glazing is one floor,
-// so balconies remain solid in silhouette and parallax works from the bank.
-export function skyline(put,shapes,{white,steel,chrome}){
- const garden=balconyGarden(put,shapes)
- shapes.drum=new T.CylinderGeometry(.5,.5,1,48,1,true)
- const mantle=new T.MeshStandardMaterial({color:0x718591,metalness:.6,roughness:.23})
+// Rounded square floor plates. Use the same outline for the glass, the
+// overhangs and the vertical shades so they meet even at the corners.
+const outline=(x,z)=>(x**4+z**4)**(-.25)
+function pavilion(open){
+ const geo=new T.CylinderGeometry(.5,.5,1,64,1,open)
+ const v=geo.attributes.position
+ for(let i=0;i<v.count;i++){
+  const x=v.getX(i),z=v.getZ(i)
+  if(!x&&!z)continue
+  const r=.5*outline(x,z)
+  v.setXYZ(i,x*r,v.getY(i),z*r)
+ }
+ geo.computeVertexNormals()
+ return geo
+}
+
+function glazing(color,bays,valley){
+ const mantle=new T.MeshStandardMaterial({color,metalness:.6,roughness:.23})
+ mantle.customProgramCacheKey=()=>'tower-'+bays
  mantle.onBeforeCompile=s=>{
+  s.uniforms.valleyMap={value:valley}
   s.vertexShader='varying vec2 panel; varying float level;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    panel=uv;
    level=instanceMatrix[3].y;
   `)
-  s.fragmentShader='varying vec2 panel; varying float level;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-   float q=panel.x*48.;
+  s.fragmentShader='uniform sampler2D valleyMap; varying vec2 panel; varying float level;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   float q=panel.x*${bays}.;
    float r=fract(sin(floor(q)*71.8+floor(level)*26.3)*9513.2);
    float frame=smoothstep(.44-fwidth(q)*.3,.51,abs(fract(q)-.5));
    float blind=smoothstep(.93-.6*r,.96-.6*r,panel.y);
@@ -23,15 +37,112 @@ export function skyline(put,shapes,{white,steel,chrome}){
    vec3 curtain=r>.84?vec3(.42,.25,.13):vec3(.14,.14,.135);
    vec3 room=mix(tint,curtain,blind*.68);
    room*=.64+.36*smoothstep(.04,.3,1.-panel.y);
-   outgoingLight=mix(room+.44*outgoingLight,vec3(.27,.27,.24),frame*.72);
+   float shade=.55+.45*smoothstep(0.,.42,1.-panel.y);
+   vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+   vec2 uvSky=vec2(atan(ray.z,ray.x)*.159155+.5,.49+.29*ray.y);
+   vec3 reflected=texture2D(valleyMap,uvSky).rgb;
+   float facing=1.-smoothstep(.61,.99,panel.y);
+   vec3 facade=room*diffuseColor.rgb*shade+.27*outgoingLight
+              +reflected*(.14+.32*rim)*(.32+.68*facing);
+   outgoingLight=mix(facade,vec3(.19,.21,.22),frame*.7);
    #include <opaque_fragment>
   `)
  }
- const stone=0xe1dcd0
- const towers=[[-87,-8,10,18],[-137,-78,8,14],[-151,-124,9,24],[-132,-150,10,19],
-  [-74,-118,9,18],[-43,-111,8,13],[-23,-144,10,25],[1,-156,8,16],[23,-30,10,15]]
- for(const [x,z,r,n] of towers){
-  const h=3.33
+ return mantle
+}
+
+export function skyline(put,shapes,{white,steel,chrome,valley}){
+ const garden=balconyGarden(put,shapes)
+ shapes.drum=new T.CylinderGeometry(.5,.5,1,48,1,true)
+ shapes.drumReed=shapes.drumGarden=shapes.drum
+ shapes.drumCourt=pavilion(true)
+ shapes.court=pavilion(false)
+ const stone=0xe1dcd0,bronze=0xc3996c,h=3.33
+ const towers=[
+  [-87,-8,10,18,'ring'],[-137,-78,8,14,'court'],[-151,-124,9,24,'reed'],
+  [-132,-150,10,19,'ring'],[-74,-118,9,18,'court'],[-43,-111,8,13,'garden'],
+  [-23,-144,10,25,'reed'],[1,-156,8,16,'garden'],[23,-30,10,15,'ring']
+ ]
+ for(const [x,z,r,n,kind] of towers){
+  const roof=n*h-.9
+  if(kind==='court'){
+   // A sheltered loggia every five floors, under a pale projecting roof.
+   // The vertical champagne fins stop at the recessed garden levels.
+   for(let i=0;i<=n;i++){
+    const y=i*h-.9,tier=Math.floor(i/5),deck=i%5===0
+    const w=r-.78*tier,d=w*.85,cx=x-.38*tier
+    const plate=i===n?1.17:deck?1.84:.4
+    put(white,cx,y,z,2*(w+plate),deck?.58:.27,2*(d+plate),0,'court')
+    put(steel,cx,y-.22,z,2*(w+plate-.18),.23,2*(d+plate-.18),0,'court')
+    if(i===n)break
+    const recess=deck?.86:0
+    put(0xffffff,cx,y+h/2,z,2*(w-recess),h,2*(d-recess),0,'drumCourt')
+    if(deck){
+     for(let j=0;j<11;j++){
+      const a=1.08-.18*j,u=Math.sin(a),v=Math.cos(a),scale=outline(u,v)
+      garden(cx+(w+1.42)*u*scale,y+.56,z+(d+1.42)*v*scale,Math.atan2(u**3,v**3))
+     }
+    }else if(i%5===1){
+     const height=h*Math.min(4,n-i)
+     for(let j=0;j<32;j++){
+      const a=j*Math.PI/16,u=Math.sin(a),v=Math.cos(a),scale=outline(u,v)
+      put(j%4===0?white:bronze,cx+u*scale*(w+.24),y+height/2,z+v*scale*(d+.24),
+       j%4===0?.34:.16,height,.61,0,'box',Math.atan2(u**3,v**3))
+     }
+    }
+   }
+   put(chrome,x-1,roof+.61,z,r*1.35,.82,r*1.09,0,'court')
+   continue
+  }
+  if(kind==='reed'){
+   // Slender elliptical shaft. Full-height ribs rise past the top floor
+   // to meet the swept rim of the open roof terrace.
+   const w=r*.8,d=r*1.08
+   for(let i=0;i<=n;i++){
+    const y=i*h-.9
+    if(i<n)put(0xffffff,x,y+h/2,z,2*w,h,2*d,0,'drumReed')
+    const band=i%8===0||i===n
+    put(band?white:steel,x,y,z,2*w+(band?1.3:.23),band?.57:.145,2*d+(band?1.3:.23),0,'round')
+   }
+   const top=a=>new T.Vector3(x+(w+.39)*Math.sin(a),roof+3.6+2.25*Math.sin(a),z+(d+.39)*Math.cos(a))
+   for(let j=0;j<40;j++){
+    const a=j*Math.PI/20,p=top(a),q=top(a+Math.PI/20)
+    const length=p.distanceTo(q),dir=q.clone().sub(p),c=p.clone().lerp(q,.5)
+    put(white,c.x,c.y,c.z,length+.07,.52,.61,Math.asin(dir.y/length),'box',Math.atan2(-dir.z,dir.x))
+    put(j%2?chrome:white,p.x,(p.y-.9)/2,p.z,j%2?.12:.34,p.y+.9,.64,0,'box',a)
+   }
+   put(steel,x,roof+1.3,z,w*1.3,2.6,d*1.3,0,'round')
+   put(white,x,roof+2.7,z,w*1.42,.23,d*1.42,0,'round')
+   continue
+  }
+  if(kind==='garden'){
+   // A series of planted terraces. Each successive wing steps back
+   // towards the mountain, keeping the wider river balconies in sun.
+   for(let i=0;i<=n;i++){
+    const tier=Math.floor(i/3),y=i*h-.9
+    const cx=x-.71*tier,cz=z-.52*tier,w=1.08*r-.69*tier
+    const deck=i%3===0||i===n,lip=deck?(i%2?2.8:2.2):.46
+    if(i<n)put(0xffffff,cx,y+h/2,cz,2*w,h,2*w,0,'drumGarden')
+    put(white,cx,y,cz,2*(w+lip),deck?.62:.24,2*(w+lip),0,'round')
+    put(deck?bronze:steel,cx,y-(deck?.38:.18),cz,2*(w+lip-.16),.18,2*(w+lip-.16),0,'round')
+    if(!deck)continue
+    for(let j=0;j<23;j++){
+     const angle=-1.35+j*.16+.48*Math.sin(i)
+     if(Math.cos(3*angle+tier)>.85)continue
+     const reach=w+lip-.3,u=Math.sin(angle),v=Math.cos(angle)
+     garden(cx+reach*u,y+.57,cz+reach*v,angle)
+     if(j%4===1&&i>0){
+      const height=i===n?3.1:1.44+.51*Math.sin(7*angle)
+      const px=cx+(reach-1)*u,pz=cz+(reach-1)*v
+      put(0x71553c,px,y+.32+height*.28,pz,.12,height*.56,.12,0,'round')
+      put(0x608043,px,y+.32+height*.35,pz,2.8,height,2.6,0,'canopyBed',angle)
+     }
+    }
+   }
+   put(steel,x-3,roof+1.34,z-2,r*.96,2.68,r*.96,0,'round')
+   put(white,x-3,roof+2.76,z-2,r*1.47,.23,r*1.47,0,'round')
+   continue
+  }
   for(let i=0;i<n;i++){
    const a=i/n
    const radius=r*(1-.14*a-.12*Math.max(0,(a-.7)/.3))
@@ -41,7 +152,7 @@ export function skyline(put,shapes,{white,steel,chrome}){
    put(stone,x,y,z,ledge*2,.29,ledge*2,0,'round')
    put(steel,x,y-.18,z,ledge*2-.19,.12,ledge*2-.19,0,'round')
    if(i%4===0)put(white,x,y+.36,z,2*ledge,.5,2*ledge,0,'round')
-   if(i%3===1 && (x===-87||x===-43||x===23)){
+   if(i%3===1 && (x===-87||x===23)){
     for(let j=0;j<9;j++){
      const b=j*.31+i*.49
      garden(x+ledge*Math.sin(b),y+.39,z+ledge*Math.cos(b),b)
@@ -51,5 +162,6 @@ export function skyline(put,shapes,{white,steel,chrome}){
   put(white,x,n*h-.88,z,r*1.62,.46,r*1.62,0,'round')
   put(chrome,x,n*h-.49,z,r*1.28,.39,r*1.28,0,'round')
  }
- return mantle
+ return {drum:glazing(0xc9dbe0,48,valley),drumCourt:glazing(0xd0b39d,64,valley),
+  drumGarden:glazing(0x9ab8b3,44,valley),drumReed:glazing(0x83a2ba,40,valley)}
 }
