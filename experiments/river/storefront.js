@@ -22,6 +22,7 @@ const tenants=[
  {z:-77,name:'汀',latin:'MIGIWA RAMEN',line:'湯麺',trade:'noodles',hours:'11 – 22',rest:'無休',door:1,paint:0x58302a,sign:'tall',noren:'#8c3d2c',lantern:true},
  {z:-84,name:'朝凪',latin:'ASANAGI',line:'洋食',trade:'dining',hours:'8 – 20',rest:'木',door:1,paint:0x344a54,sign:'plate'}
 ]
+export const paleInterior=z=>z===-21||z===-70
 const serif='"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif'
 // The only freestanding objects on the shop side of the arcade.
 const herbPots=[7.2,-3.41,-11.99,-19.72,-27.32,-38.65,-52.03,-60.4,-71.3]
@@ -108,16 +109,20 @@ function sheet(){
   text('営業中',268,474,27,{color:'#49301e',weight:600})
   text('OPEN',438,472,18,{face:sans,color:'#49301e',align:'right',track:1})
 
-  // A small vinyl-cut logo, not a poster covering the interior.
-  text(shop.name,256,610,Math.min(92,430/[...shop.name].length),{align:'center',weight:500,track:4})
-  text(shop.latin,256,656,24,{face:sans,align:'center',track:5,fit:430})
-  c.fillStyle=cream;c.fillRect(232,684,48,2)
-  text(shop.line,256,724,26,{align:'center',track:2})
-  text(shop.hours,256,768,21,{face:sans,align:'center',track:2})
-  text('営業時間',10,862,19)
-  text(shop.hours,10,900,31,{face:sans,fit:228})
-  text(shop.rest==='無休'?'年中無休':'定休日　'+shop.rest+'曜',10,940,20)
-  text('水庭区 '+(i+1)+'番館',10,978,17)
+  // The pale veneer behind the gelato and pottery windows needs dark vinyl.
+  const paleRoom=paleInterior(shop.z)
+  const vinyl=paleRoom?'#123932':cream
+  const label={color:vinyl,align:'center',weight:paleRoom?600:500}
+  text(shop.name,256,610,Math.min(92,430/[...shop.name].length),{...label,track:4})
+  text(shop.latin,256,656,24,{...label,face:sans,track:5,fit:430})
+  c.fillStyle=vinyl;c.fillRect(232,684,48,2)
+  text(shop.line,256,724,26,{...label,track:2})
+  text(shop.hours,256,768,paleRoom?27:21,{...label,face:sans,track:2})
+  if(paleRoom)fill('hours','rgba(246,241,222,.86)')
+  text('営業時間',10,862,19,{color:vinyl})
+  text(shop.hours,10,900,31,{color:vinyl,face:sans,fit:228})
+  text(shop.rest==='無休'?'年中無休':'定休日　'+shop.rest+'曜',10,940,20,{color:vinyl})
+  text('水庭区 '+(i+1)+'番館',10,978,17,{color:vinyl})
 
   // Book jackets, record sleeves and boxed goods share a set of quiet graphics.
   const palettes=[['#ead6b0','#b95f3d','#31505c'],['#243f4a','#dfb166','#e9dfcb'],['#b86c50','#f1dfbc','#3d4d42'],['#dedbc9','#5c7668','#c78545']]

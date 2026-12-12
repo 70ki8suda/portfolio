@@ -2,7 +2,7 @@ import {tabby,clearOfTabby} from './tabby.js'
 import {strollers} from './stroll.js'
 import {directories} from './directory.js'
 import {walker} from './walk.js'
-import {storefronts,clearOfShops} from './storefront.js'
+import {storefronts,clearOfShops,paleInterior} from './storefront.js'
 import {couriers} from './couriers.js'
 import {skyline} from './skyline.js'
 import {arcade,promenade,clearOfFixtures,polish} from './promenade.js'
@@ -210,7 +210,7 @@ const shops=storefronts(shapes,put,{white,wood,chrome,steel,light})
 // honey-coloured oak behind the bakery's counter through the shopfronts.
 const ash=0xd2bd9e,oak=0xad7950,limed=0xd1d4bf
 for(let z=21;z>=-84;z-=7){
- const trim=z===-21||z===-70?ash:z===-56?oak:wood
+ const trim=paleInterior(z)?ash:z===-56?oak:wood
  put(white,0,0,z,1,1,1,0,'rib')
  put(steel,6.95,.057,z,.865,.114,.704,0,'round')
  put(chrome,6.95,.141,z,.81,.054,.663,0,'round')
