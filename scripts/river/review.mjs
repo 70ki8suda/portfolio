@@ -78,8 +78,11 @@ try {
     const [width, height] = view.size || [960, 540]
     await page.setViewportSize({ width, height })
     await page.waitForFunction(
-      (w) => document.querySelector('canvas').width === w,
-      width,
+      ([w, h]) => {
+        const canvas = document.querySelector('canvas')
+        return canvas.width === w && canvas.height === h
+      },
+      [width, height],
     )
     const { url, calls, triangles } = await page.evaluate(
       (v) => window.riverShot(v),
