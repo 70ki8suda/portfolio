@@ -18,32 +18,52 @@ const timer = setInterval(clock, 500)
 const slow = setTimeout(() => { get('retry').style.display = 'inline-block' }, 30000)
 
 function stage(number, text) {
-  get('step').textContent = '0' + number + ' / 03'
+  get('step').textContent = '0' + number + ' / 05'
   get('status').textContent = text
   clock()
 }
 
+const phases = {
+  textures: [3, en ? 'Preparing surfaces' : '街の質感を整えています'],
+  light: [4, en ? 'Preparing lighting' : '光と影を整えています'],
+  reflections: [4, en ? 'Drawing reflections' : '水面の映り込みを描いています'],
+  view: [5, en ? 'Drawing the first view' : '最初の景色を描いています'],
+}
+
+function progress(done, total) {
+  // Counts refer to this phase only. Never infer GPU time from file speed.
+  if (!total) {
+    count.textContent = ''
+    track.removeAttribute('aria-valuenow')
+    track.style.removeProperty('--amount')
+    return
+  }
+  const percent = Math.floor(100 * done / total)
+  track.setAttribute('aria-valuenow', percent)
+  track.style.setProperty('--amount', percent + '%')
+  count.textContent = done + ' / ' + total
+}
+
 async function enter() {
-  const { assets, settled } = await import('./city.js')
+  const { assets, settled, startup } = await import('./city.js')
   const start = performance.now()
   stage(2, en ? 'Loading scenery' : '街並みを読み込んでいます')
   assets.onProgress = (_, done, total) => {
-    track.setAttribute('aria-valuenow', Math.floor(100 * done / total))
-    track.style.setProperty('--amount', (100 * done / total) + '%')
-    count.textContent = done + ' / ' + total
+    progress(done, total)
     lastUpdate = performance.now()
     const elapsed = (lastUpdate - start) / 1000
     const left = Math.ceil(elapsed * (total - done) / done)
     // The estimate covers files only. GPU setup depends on the device.
     if (done >= 4 && elapsed >= 1.5 && done < total) {
-      estimate.textContent = en ? 'About ' + left + 's remaining' : '読み込み完了まで約' + left + '秒'
+      estimate.textContent = en ? 'Files · about ' + left + 's left' : 'ファイル取得まで約' + left + '秒'
     }
-    if (done === total) {
-      stage(3, en ? 'Rendering light and reflections' : '光と水面を描いています')
-      count.textContent = estimate.textContent = ''
-      track.removeAttribute('aria-valuenow')
-      track.style.removeProperty('--amount')
-    }
+    if (done === total) estimate.textContent = ''
+  }
+  startup.report = (task, done, total) => {
+    const [number, title] = phases[task]
+    if (get('status').textContent !== title) stage(number, title)
+    estimate.textContent = ''
+    progress(done, total)
   }
   try {
     await settled
@@ -54,6 +74,7 @@ async function enter() {
     setTimeout(() => get('arrival').remove(), 600)
   } finally {
     assets.onProgress = undefined
+    startup.report = () => {}
   }
 }
 

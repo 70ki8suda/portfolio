@@ -635,7 +635,7 @@ async function prepareLight(){
 let prepared=false
 export const settled=Promise.all([loaded,ready]).then(async ()=>{
  if(!exporting){
-  startup.report('textures',0,1)
+  startup.report('textures')
   await paint()
   await prepareLight()
   startup.report('view')
