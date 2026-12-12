@@ -135,6 +135,11 @@ export function FutureGallery() {
           </figure>
         ))}
       </div>
+      <a className="river-entry" href={locale === 'en' ? '/en/mizuniwa/' : '/mizuniwa/'}>
+        <img alt="" loading="lazy" decoding="async" width="1680" height="490" src="/images/future/river-gardens.webp" />
+        <span><small lang="en">RIVER GARDENS　/　3D</small>{t.walk}</span>
+        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="19" /><path d="M12 20h16m-7-7 7 7-7 7" /></svg>
+      </a>
       {opened && <Enlarged key={opened.item.file} {...opened} onClosed={closed} />}
     </section>
   );

@@ -18,3 +18,8 @@ __pycache__/
 
 # Private operator notes and local backups; never place these under public/.
 .local-private/
+
+# Generated from experiments/river by the site build.
+/public/mizuniwa/
+/public/en/mizuniwa/
+.dream-loop/

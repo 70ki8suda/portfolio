@@ -17,3 +17,43 @@
 /* Closing: the dimmed page and the controls fade while the picture travels back to its place. */
 @media (prefers-reduced-motion:no-preference){.gallery-box[data-closing]::backdrop,.gallery-box[data-closing] figcaption,.gallery-box[data-closing] .gallery-close,.gallery-box[data-closing] .gallery-zoom{animation:gallery-undim .38s cubic-bezier(.4,0,.2,1) forwards}}
 @keyframes gallery-undim{to{opacity:0}}
+
+.river-entry {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+  min-height: clamp(200px, 23vw, 430px);
+  padding: clamp(20px, 3vw, 48px);
+  color: #fff;
+  font: clamp(22px, 2.4vw, 38px)/1.25 "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  letter-spacing: .04em;
+  text-decoration: none;
+}
+.river-entry img, .river-entry::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.river-entry::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(transparent 22%, rgba(11, 25, 30, .78));
+}
+.river-entry small {
+  display: block;
+  font: 12px/2 "DM Mono", monospace;
+  letter-spacing: .14em;
+}
+.river-entry svg { flex: none; }
+.river-entry:focus-visible { outline: 2px solid #366b87; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .river-entry svg { transition: transform .3s ease; }
+  .river-entry:hover svg { transform: translateX(6px); }
+}

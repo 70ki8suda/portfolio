@@ -7,6 +7,9 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "river:build": "node scripts/river/build.mjs",
+    "predev": "npm run river:build",
+    "prebuild": "npm run river:build",
     "dev": "vite dev --host 127.0.0.1",
     "typecheck": "tsc -b",
     "build": "tsx scripts/update-graph.ts --build",

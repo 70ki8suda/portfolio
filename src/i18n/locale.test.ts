@@ -114,7 +114,7 @@ describe('locale redirect', () => {
 import { staticPage } from './staticPages';
 describe('static pages', () => {
   it('recognises both languages and nothing else', () => {
-    for (const p of ['/life-cards/', '/life-cards', '/en/life-cards/', '/en/life-cards/index.html', '/analytics-preferences/']) expect(staticPage(p), p).toBe(true);
+    for (const p of ['/mizuniwa/', '/en/mizuniwa/', '/life-cards/', '/life-cards', '/en/life-cards/', '/en/life-cards/index.html', '/analytics-preferences/']) expect(staticPage(p), p).toBe(true);
     for (const p of ['/', '/en', '/knowdes', '/life-cards/x', '/en/knowdes/life-cards', '/dream-cards/', '/en/dream-cards/']) expect(staticPage(p), p).toBe(false);
   });
 });

@@ -441,8 +441,9 @@ for(const fleet of [train,traffic])fleet.traverse(o=>{
  const m=o.material
  if(m?.isMeshPhysicalMaterial||(m?.isMeshStandardMaterial&&m.transparent))polished.push(m)
 })
-Promise.all([loaded,ready]).then(()=>{
- if(location.search!=='?export'){
+const exporting=import.meta.env.DEV&&location.search==='?export'
+export const settled=Promise.all([loaded,ready]).then(()=>{
+ if(!exporting){
   polish(renderer,scene,polished,hidden)
   renderer.shadowMap.needsUpdate=true
  }
@@ -474,7 +475,7 @@ function renderAt(elapsed){
  followSky(camera)
  renderer.render(scene,camera)
 }
-if(location.search==='?export'){
+if(exporting){
  await Promise.all([loaded,ready])
  const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js')
  const model=new T.Scene()

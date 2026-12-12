@@ -12,6 +12,7 @@
   "assets": {
     "binding": "ASSETS",
     "run_worker_first": [
+      "/mizuniwa", "/mizuniwa/", "/mizuniwa/index.html",
       "/life-cards", "/life-cards/*", "/dream-cards", "/dream-cards/*", "/images/dream/*", "/analytics-preferences", "/analytics-preferences/*",
       "/en", "/en/*"
     ]

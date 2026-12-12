@@ -2,6 +2,7 @@ import { defineMessages } from '../i18n/messages';
 
 export const galleryMessages = defineMessages({
   ja: {
+    walk: '水庭区を歩く',
     headingArt: '済生利民',
     headingSub: '— Blueprints for a Shared Future',
     items: {
@@ -21,6 +22,7 @@ export const galleryMessages = defineMessages({
     zoomLabel: '拡大',
   },
   en: {
+    walk: 'Walk through River Gardens',
     headingArt: '済生利民',
     headingSub: '— Blueprints for a Shared Future',
     items: {
