@@ -450,6 +450,20 @@
       "decision": "exclude",
       "reason": "本文の主目的はAI開発での検証負担に対し、pstackの手順、TanStack Oraclesのモデル比較、Leanの証明が担う範囲と継続運用を解説すること。検索応答の順序逆転とCedarの事例を扱うエンジニアリング記事であり、将来の社会制度・ポスト資本主義・共同体の構想を論じるものではないため、一覧のengineeringカテゴリーに掲載し社会哲学のグラフから除外する。",
       "decidedBy": "ai"
+    },
+    "anneal-rust-unsafe-lean": {
+      "sourceHash": "0a7d926c9e3e05b3ec0857706d699a877bd215bfe60888934796e6205c965c92",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Rustの割り算と画像の行幅、公式のzero関数を例に、Annealの検証対象、Leanによる証明と仮定の点検を扱う開発実務の記事。社会制度や将来の暮らしを考察するものではない。",
+      "decidedBy": "ai"
+    },
+    "michael-wall-second-pair-of-ears": {
+      "sourceHash": "66471ddaaf4dc555f43496f8c0f039f53c90cda7a4ded1ec3b584a56bcb01bd3",
+      "category": "other",
+      "decision": "exclude",
+      "reason": "Michael Wallによる録音の点検、運指推定、映像を経た作曲を通して、音楽家の練習と制作における音声解析の使い方を論じる。未来社会の制度や労働配分には踏み込まない。",
+      "decidedBy": "ai"
     }
   }
 }
