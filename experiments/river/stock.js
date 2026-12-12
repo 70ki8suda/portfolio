@@ -99,18 +99,23 @@ export function stockRoom(index,center,width,base){
   for(let i=0;i<n;i++){
    const next=(i+1)%n
    for(let a=start;a<end;a+=n)quad(a+i,a+n+i,a+n+next,a+next)
-   if(i>0&&i<n-1)indices.push(start,start+next,start+i,end,end+i,end+next)
+   if(i>0&&i<n-1)indices.push(start,start+i,start+next,end,end+next,end+i)
   }
  }
  // Back panels carry a pool of indirect light and shelf contact shadows.
  function backing(y,b,color,lit=1){
   const rows=[[y,.29],[y+6,.82],[y+15,1.12],[y+(b-y)*.43,1],[b-12,.74],[b,.37]]
+  const finish=index===6?bronze:[0,3,7,11].includes(index)?timber:plaster
+  if(index===6){
+   for(let v=y+27;v<b-12;v+=12)rows.push([v,1])
+   rows.sort((a,b)=>a[0]-b[0])
+  }
   const start=positions.length/3
   for(const [v,key] of rows){
    for(let i=0;i<=48;i++){
     const spread=(v-y)/(b-y)
     const spot=.56+.79*Math.abs(Math.sin(i*Math.PI/12))**(9-7*spread)
-    const id=vertex(12*i,v,0,i/48,v/288,key*spot*lit,color,index===0||index===3||index===7||index===11?timber:plaster)
+    const id=vertex(12*i,v,0,i/48,v/288,key*spot*lit,color,finish)
     receivers.push([id,12*i,v,0])
    }
   }
@@ -147,8 +152,54 @@ export function stockRoom(index,center,width,base){
    quad(a,a+1,b+1,b);quad(a+1,a+2,b+2,b+1)
   }
  }
- // Irregular heads and individual leaves. Keep the textures inside
- // small clusters, never stretching stems across a single silhouette.
+ // Bent tubing in cabinet coordinates. Inverting elevation here keeps the
+ // tube winding consistent with the cabinet's outward-facing triangles.
+ function tube(path,r,color=iron){
+  const curve=new T.CatmullRomCurve3(path.map(([x,y,d])=>new T.Vector3(x,-y,d)))
+  const g=new T.TubeGeometry(curve,path.length*2,r,6)
+  const {position:p,normal:n}=g.attributes,first=positions.length/3
+  for(let i=0;i<p.count;i++){
+   const light=.38+1.15*Math.max(0,n.getY(i)*.8+n.getZ(i)*.55-n.getX(i)*.21)
+   vertex(p.getX(i),-p.getY(i),p.getZ(i),.5,.45,light,color,bronze)
+  }
+  for(const i of g.index.array)indices.push(first+i)
+  g.dispose()
+ }
+ // A turned metal part. Each stop gives elevation, radius and edge light.
+ function metal(x,d,profile,tint){
+  const segments=24
+  let prev
+  for(const [y,r,gain] of profile){
+   const start=positions.length/3
+   for(let i=0;i<segments;i++){
+    const a=i*2*Math.PI/segments,c=Math.cos(a),s=Math.sin(a)
+    const shine=.47+.29*c+.86*Math.max(0,Math.cos(a+.58))**32+.5*Math.max(0,Math.cos(a-1.13))**24
+    vertex(x+r*s,y,d+r*c,.5+s*.35,y/320,gain*shine,tint,bronze)
+   }
+   if(prev!==undefined)for(let i=0;i<segments;i++){
+    const j=(i+1)%segments
+    quad(prev+i,start+i,start+j,prev+j)
+   }
+   prev=start
+  }
+ }
+ function stockpot(x,b,r,h,d,source,tint){
+  const y=b-h
+  // Use just the hammered side of the vessel. The old picture included
+  // the stove, countertop and shadow, which wrapped around the sides.
+  turn(x-r,y,x+r,b,d,[[0,.98],[.04,1],[.92,1],[.98,.97],[1,.91]],source)
+  metal(x,d,[[y-4,0,1.2],[y-3,r*.64,1.22],[y-1,r,.74],
+   [y-1,r+1,1.66],[y,r+1,.5],[y+.5,r,1.3]],tint)
+  tube([[x-5,y-3,d],[x-4,y-7,d],[x+4,y-7,d],[x+5,y-3,d]],1.12,0x4b3931)
+  for(const s of [-1,1]){
+   const edge=x+s*(r-1)
+   tube([[edge,y+5,d-5],[edge+s*8,y+3,d-5],[edge+s*10,y+3,d],
+    [edge+s*8,y+3,d+5],[edge,y+5,d+5]],1.25,tint)
+  }
+  // Black hob and separate supports under the base.
+  turn(x-r,b+2,x+r,b+4,d,disc,0x292523)
+  for(const s of [-1,1])block(x+s*r*.65-2,b,x+s*r*.65+2,b+4,d+r*.9,d-r*.9,iron,iron)
+ }
  function pan(x,y,r,finish){
   // Pressed copper, a recessed foot and rolled lip. Light the side
   // towards the shop window, and keep the wall-side rim in shade.
@@ -157,6 +208,7 @@ export function stockRoom(index,center,width,base){
    const c=Math.cos(a),s=Math.sin(a)
    return vertex(x+r*q*c,y-r*q*s,z,.52+.41*q*c,.54-.38*q*s,k*(1+.31*s-.22*c),finish,bronze)
   }
+  contacts.push([x-r*.86,x+r*.86,y-r*.86,y+r*.86,11,31])
   const hub=surface(0,0,31,.83)
   let previous
   for(const [q,z,k] of [[.67,31,1.06],[.72,30,.55],[.82,31,1.21],[.91,28,.72],[1,16,.56],[1.03,15,1.6],[1.03,13,.68]]){
@@ -345,22 +397,64 @@ export function stockRoom(index,center,width,base){
    break
   }
   case 6: { // Noodle kitchen
-   wall(0x8b8173)
+   // Brushed backsplash with narrow shadow joints behind the cookware.
+   wall(0x948d80)
+   for(let x=96;x<576;x+=96)block(x,25,x+.62,261,.4,.1,0x605548)
    block(4,4,571,25,50,3,undefined,iron)
    shelf(98,0,342,iron)
-   for(const x of [15,81,153,221,278])turn(x,44,x+53,98,30,bowl)
-   for(const x of [10,51,93]){
-    block(x+16,104,x+19,141,38,35,iron)
-    turn(x,141,x+32,182,36,jar)
+   for(const [x,y,r] of [[20,44,76],[85,49,136],[144,42,197],[201,53,245],[247,45,298]]){
+    const cx=(x+r)/2
+    turn(cx-17,98-(98-y)*.64,cx+17,98,32,bowl,[x,y,r,98])
    }
-   for(const x of [350,413,474,517]){
-    block(x+15,25,x+19,101,26,21,brass)
-    pan(x+17,117,20,x<474?0xbf7147:0x9e9a91)
+   for(const x of [11,329,554])block(x,25,x+4,101,18,2,iron)
+   block(335,37,557,40,26,4,iron)
+   for(const x of [13,162,327]){
+    block(x,104,x+4,129,10,2,iron)
+    tube([[x+2,126,9],[x+2,125,13],[x+2,104,41]],1.22,iron)
    }
-   turn(65,198,169,261,32,disc);turn(202,177,307,261,29,jar)
-   turn(320,213,359,261,38,disc);turn(389,186,483,261,32,jar)
-   block(501,214,569,261,46,3,undefined,iron)
+   for(const x of [32,72,112]){
+    tube([[x,103,32],[x,110,32],[x+4,115,32],[x+4,150,32]],1.28,walnut)
+    turn(x-8,149,x+16,179,32,[[0,1],[.9,.79],[1,.56]],[58,153,77,180])
+    metal(x+4,32,[[149,12,1.7],[151,12,.74]],0xb8b3a7)
+   }
+   for(const [x,r] of [[371,20],[427,17],[478,13],[527,15]]){
+    tube([[x,37,25],[x,43,29],[x,51,24],[x,111-r,22]],1.8,brass)
+    block(x-3,99-r,x+3,111-r,26,16,brass)
+    pan(x,107,r,x<474?0xbf7147:0x9e9a91)
+   }
+
+   // The 438 mm ledge leaves room behind the stockpots, even at the lid.
    shelf(261,0,576,iron)
+   block(158,246,464,261,depth,3,iron,iron)
+   block(159,246,463,248,depth+.38,depth-.3,0xbab7a6)
+   block(158,239,464,246,8,3,iron,iron)
+   for(let i=0;i<12;i++)block(273+6*i,251,276+6*i,256,depth+.3,depth-.1,0x252321)
+   for(const x of [193,240,396,437])block(x-5,249,x+5,258,depth+3,depth,0x292523,iron)
+   stockpot(231,242,25,51,33,[211,183,302,243],0xbebbb4)
+   stockpot(395,242,22,31,35,[396,201,468,239],0xb56a3c)
+   // Hinged wall spout and the chopstick cylinder on the counter.
+   tube([[186,197,0],[186,197,10],[186,170,13],[189,166,15],[222,166,23],[225,170,25],[225,175,25]],1.45,0xaaa9a4)
+   turn(294,219,323,246,40,disc,[318,222,353,254])
+   metal(308.5,40,[[219,13,1.6],[219,15,1.7],[221,15,.75]],0xb1ada4)
+   for(let k=0;k<8;k++){
+    const u=300+k*2.2
+    tube([[u,223,38+k%3],[u+2*k-3,195+k*7%11,40]],.76,0xd9a56b)
+   }
+   for(let k=0;k<4;k++){
+    const b=261-k*11
+    turn(80,b-11,130,b,34,disc,[106,201+k*10,174,211+k*10])
+    turn(79.5,b-2,130.5,b,34,disc,0x99623b)
+   }
+   for(const x of [23,47]){
+    turn(x,234,x+19,261,34,jar,0x514136)
+    turn(x+2,229,x+17,235,34,disc,0x302822)
+    turn(x-.2,241,x+19.2,255,34,disc,x===23?0xbb8759:0xe8cda1)
+   }
+   block(488,249,565,261,54,9,iron,iron)
+   for(const [x,n] of [[507,4],[544,6]])for(let j=0;j<n;j++){
+    const b=249-j*5
+    turn(x-15,b-10,x+15,b,34,bowl,[90,72,133,96])
+   }
    break
   }
   case 7: { // Flower buckets. Stagger the bouquets along the counter.
@@ -575,7 +669,7 @@ export function stockRoom(index,center,width,base){
    const dx=Math.max(0,x-u,u-r)
    const dy=d?Math.max(0,back-d,d-front):Math.max(0,t-v,v-b)
    const distance=d?(dx*dx+dy*dy)/85:(dx*dx+dy*dy+back*back)/570
-   ao=Math.min(ao,1-.74/(1+distance*distance))
+   ao=Math.min(ao,1-(index===6&&!d?.44:.74)/(1+distance*distance))
   }
   for(let j=0;j<3;j++)colors[3*id+j]*=ao
  }

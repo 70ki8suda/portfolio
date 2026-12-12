@@ -436,14 +436,34 @@ export function storefronts(shapes,put,{wood,steel,loader}){
    cover(i+n,8.13,y,z+side*.187,lpSize,lpSize)
   },
   noodles(i,y,z,n){
+   const ramen=tenants[i].stock===6
    for(let j=0;j<2;j++){
-    const t=z-.45+j*.49
+    const t=z-.45+j*.49,phase=n+j*2
     tray(8.13,y,t,.39)
+    contact(8.14,y+.022,t,.19,.19)
     glaze(bowl,j?0x823a2a:0x334c5b,8.14,y+.022,t,.25,.22,.25)
-    goods(rod,0xc78b45,8.14,y+.108,t,.205,.007,.205)
-    for(let k=0;k<5;k++)goods(ring,0xe9d09a,8.13+.025*Math.cos(k*2),y+.115+.003*k,t+.027*Math.sin(k*2),.12-k*.014,.12-k*.014,.055,0,0,Math.PI/2)
-    glaze(ball,0xf2dfac,8.18,y+.12,t+.044,.062,.028,.046)
-    glaze(ball,0xdb8c32,8.178,y+.132,t+.044,.028,.018,.027)
+    glaze(rod,ramen?0xa96628:0x5e3321,8.14,y+.108,t,.205,.007,.205)
+    // Wavy strands break the silhouette of the broth; one curve per bowl.
+    const strand=[]
+    for(let k=0;k<=88;k++){
+     const a=.46*k+phase,r=.085-.00076*k+.008*Math.sin(3*a+phase)
+     strand.push(new T.Vector3(8.14+r*Math.cos(a),y+.113+.003*Math.sin(4*a),t+.91*r*Math.sin(a)))
+    }
+    const noodles=new T.TubeGeometry(new T.CatmullRomCurve3(strand),96,.0024,4)
+    goods(noodles,ramen?0xe3bb73:0xb79d79,0,0,0)
+    if(ramen){
+     glaze(rod,0xb36543,8.17,y+.114,t-.04,.083,.009,.083)
+     glaze(rod,0xe1b18a,8.17,y+.12,t-.04,.071,.004,.071)
+     goods(box,0x263921,8.219,y+.142,t-.015,.004,.08,.072,.15,-.28)
+     glaze(ball,0xf4dfb0,8.166,y+.122,t+.045,.062,.032,.051)
+     glaze(ball,0xe08824,8.159,y+.136,t+.045,.035,.014,.032)
+    }else{
+     for(let k=0;k<3;k++)goods(box,0x2e341f,8.142,y+.118+k*.002,t+.008*k,.071,.002,.006,.37*k)
+    }
+    for(let k=0;k<11;k++){
+     const a=k*2.4+phase
+     goods(chip,k%2?0x65812d:0xa6b643,8.107+.019*Math.cos(a),y+.119+.003*(k%3),t+.026*Math.sin(a),.013,.009,.018,a)
+    }
     for(const s of [0,.014])goods(box,0x4b2b1d,8.013+s,y+.028,t,.006,.006,.23)
    }
    glaze(vases[1],0xd9cfba,8.17,y,z+.42,.11,.19,.11)
