@@ -385,18 +385,114 @@ export function stockRoom(index,center,width,base){
    turn(513,201,554,264,31,disc);shelf(264,0,576,iron)
    break
   }
-  case 10: { // Bamboo sieves
-   wall(0x9a7449)
-   for(const x of [7,97,187,277,367,457])block(x,6,x+85,55,35,30)
-   for(const [x,y,r] of [[138,60,236],[251,71,319],[341,65,403],[437,56,503]]){
-    const cx=(x+r)/2
-    block(cx-1,52,cx+1,y+6,11,7,brass)
-    platter(cx,y+(r-x)/2,(r-x)/2,14,[cx,y+(r-x)/2,(r-x)*.41,(r-x)*.41],0xd69b4b)
+  case 10: { // The soba shop. All four sieves are open to the backboard.
+   wall(0x946335)
+   // Sweep two interlaced families of strips over a shallow bowl.
+   // Rotate the plait in the plane of the wall; the rim tips forward.
+   function sieve(cx,cy,r,pitch,angle,lean){
+    const n=48,scale=Math.cos(angle),sin=Math.sin(angle)
+    function point(u,v,h,shade,dye=0xe0af69){
+     const x=u*scale-v*sin,y=u*sin+v*scale
+     return vertex(cx+x,cy-y,13+h+y*lean,0,0,shade*(.87+.22*y/r),dye)
+    }
+    for(let axis=0;axis<2;axis++){
+     for(let k=-pitch+1;k<pitch;k++){
+      const count=Math.ceil(Math.sqrt(pitch*pitch-k*k))
+      for(let j=-count;j<=count;j++){
+       const step=.94*r/pitch,off=(axis+k+j)&1
+       const cross=Math.min(1,Math.sqrt(pitch*pitch-k*k)/Math.max(1,Math.abs(j)))
+       const x=j*step*cross,y=k*step
+       const h=7*(x*x+y*y)/(r*r)+(off?.59:-.59)
+       for(const side of [-1,1]){
+        const s=y+side*step*.31
+        point(axis?-s:x,axis?x:s,h,(off?1.3:.59)*(side>0?.83:1))
+       }
+       if(j!==-count){
+        const a=positions.length/3-4
+        quad(a,a+2,a+3,a+1)
+       }
+      }
+     }
+    }
+    // Rounded bamboo binding with darker inner wall and intermittent ties.
+    let prev
+    for(const [ratio,h,light] of [[.89,4,.49],[.92,13,.71],[.95,14,1.35],
+     [1,13,.97],[1,11,.82],[.99,10,1.13],[.97,4,.48],[.91,-2,.36]]){
+     const first=positions.length/3
+     for(let j=0;j<n;j++){
+      const a=2*Math.PI*j/n
+      point(Math.cos(a)*r*ratio,Math.sin(a)*r*ratio,h,light,j%6===0?0x97602e:0xe5b477)
+     }
+     if(prev!==undefined)for(let j=0;j<n;j++){
+      const k=(j+1)%n
+      quad(prev+j,first+j,first+k,prev+k)
+     }
+     prev=first
+    }
+    contacts.push([cx-r*.56,cx+r*.56,cy-r*.56,cy+r*.56,12,24])
+    block(cx-2,cy-r-8,cx+2,cy-r+4,17,1,brass)
+    turn(cx-3,cy-r-5,cx+3,cy-r+1,18,jar,brass)
    }
+   for(let i=0;i<6;i++){
+    const l=8+i*91
+    for(let j=0;j<14;j++){
+     const t=j/14,u=(j+1)/14
+     for(const f of [t,u]){
+      const x=l+f*86,h=54+2*Math.cos(f*6+i)
+      const d=33+Math.sin(f*10+i)*3
+      vertex(x,6,33,x,6,.69)
+      vertex(x,h,d,x,52,.93+.23*Math.sin(10*f+i))
+     }
+     const a=positions.length/3-4
+     quad(a,a+1,a+3,a+2)
+    }
+   }
+   sieve(187,111,48,10,.67,.083)
+   sieve(283,111,35,7,.15,.16)
+   sieve(368,103,34,9,-.65,.11)
+   sieve(462,96,37,8,.81,.13)
    turn(5,201,58,257,19,vase);turn(45,219,148,257,38,bowl)
-   block(157,173,231,257,27)
-   block(291,172,405,257,41);block(417,159,484,257,33)
-   block(403,224,568,257,57,42);shelf(257)
+   for(let i=0;i<22;i++){
+    const y=173+i*3.8
+    block(157,y,233,y+3.45,14+Math.sin(i)*.35,9,0xbd8950)
+   }
+   for(const x of [169,197,221])block(x,173,x+1.4,257,15,12,dark)
+   turn(169,227,216,257,37,bowl,[176,228,215,253])
+   for(const [x,w,layers] of [[261,100,5],[370,94,6]]){
+    for(let i=0;i<layers;i++){
+     const l=x+Math.sin(5*i)*2,y=257-14*i,d=41+Math.sin(1.4*i)*4
+     block(l+3,y-6,l+w-3,y,d-3,6,0x21191b,dark)
+     block(l,y-13,l+w,y-5,d,4,0x291b1a,0x421e17)
+     block(l,y-14,l+w,y-12.6,d+.6,4,0xa44224,0x802916)
+     for(const t of [l+4,l+w-5])block(t,y-10,t+1.7,y-8,d+.3,d,brass)
+    }
+   }
+   for(let j=0;j<7;j++){
+    const x=480+j*11
+    turn(x,167+(j*7)%19,x+9,257,17,disc,j%2?0xc78e50:0xe1b77b)
+   }
+   // Rolled noodles, inset between front and back rails.
+   block(402,226,567,257,50,47,walnut)
+   for(const x of [402,562])block(x,227,x+5,257,69,47,0xb2804b)
+   for(let i=0;i<4;i++)for(let j=0;j<13;j++){
+    const cx=426+38*i+2.8*Math.cos(j*3+i),cy=242+2*Math.sin(i*7+j)
+    const radius=16-.63*j
+    for(let k=0;k<=16;k++){
+     const a=Math.PI*k/16+.35*Math.sin(i+j)+.1*i
+     const d=53+j*.81+1.6*Math.sin(3*a+j)
+     const wave=1.7*Math.sin(4*a+i+j*.45)
+     for(const [dr,h,gain] of [[1,0,.42],[0,.85,1.15],[-1,0,.68]]){
+      vertex(cx+(radius+dr+wave)*Math.cos(a),cy-(radius+dr+wave)*Math.sin(a)*.68+j*.34,d+h,0,0,gain,0xd8bb8f)
+     }
+     if(k){
+      const v=positions.length/3-6
+      quad(v,v+3,v+4,v+1)
+      quad(v+1,v+4,v+5,v+2)
+     }
+    }
+   }
+   block(402,244,567,257,69,66,walnut)
+   shelf(257)
    break
   }
   case 11: { // Glazed stoneware
