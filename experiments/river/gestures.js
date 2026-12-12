@@ -5,10 +5,11 @@ export function gesture(child,name,time,phase){
  const dog=name.startsWith('shiba')
  const seated=name.includes('sitting')
  const pair=name.includes('couple')
+ const elderly=name.startsWith('elderly-couple')
  const reading=/reading|texting/.test(name)
  const service=/barista|baker/.test(name)
  const m=child.material
- m.customProgramCacheKey=()=>[dog,seated,pair,reading,service].join(',')
+ m.customProgramCacheKey=()=>[dog,seated,pair,elderly,reading,service].join(',')
  m.onBeforeCompile=s=>{
   s.uniforms.elapsed=time
   s.uniforms.beat={value:phase}
@@ -39,21 +40,40 @@ export function gesture(child,name,time,phase){
     float weight=smoothstep(${seated?'-.08,.49':'-.79,.19'},position.y);
     float reach=smoothstep(.18,.93,cos(t*1.42));
     float twist=(shift-.5)*${pair?'.40':service?'.49':'.245'};
-    vec2 centre=vec2(side*.292,0.);
+    vec2 centre=vec2(side*${elderly?'.27':'.25'},0.);
     transformed.xz=centre+swivel(twist*weight)*(transformed.xz-centre);
-    transformed.x+=weight*(shift-.5)*${seated?'.056':'.095'};
-    transformed.yz=swivel(weight*reach*${service?'.17':seated?'.14':'.059'})*transformed.yz;
-    float neckHeight=${seated?'.59':'.711'}+side*.044;
+    float sway=weight*(shift-.5)*${seated?'.056':'.095'};
+    transformed.x+=sway;
+    float lean=weight*reach*${service?'.17':seated?'.14':'.059'};
+    transformed.yz=swivel(lean)*transformed.yz;
+    ${pair?`
+    // Finish blending below both chins. The entire face turns as one
+    // rigid surface around a neck that follows the moving shoulders.
+    float head=smoothstep(.545,.666,position.y);
+    vec2 joint=swivel(lean)*vec2(.66+.005*sin(t*1.49),.009*cos(t*1.49));
+    float neckHeight=joint.x;
+    vec2 pivot=vec2(centre.x+sway,joint.y);
+    `:`
+    float neckHeight=${seated?'.59':'.711'};
     float head=smoothstep(neckHeight-.048,neckHeight+.09,position.y);
-    vec2 pivot=vec2(side*.292,${seated?'-.24':'0.'});
+    vec2 pivot=vec2(0.,${seated?'-.24':'0.'});
+    `}
     float glance=sin(t*.62)*smoothstep(-.42,.73,cos(t*1.04));
     float lookUp=smoothstep(.55,.96,sin(t*.81));
     float angle=head*(.056*sin(t*1.72)+${pair?'.16':reading?'.38*lookUp':'.53'}*glance);
-    ${pair?'angle+=head*side*.58*lookUp;':''}
+    ${pair?'angle+=head*side*.43*lookUp;':''}
     transformed.xz=pivot+swivel(angle)*(transformed.xz-pivot);
     vec2 neck=vec2(neckHeight,pivot.y);
     float nod=.058*sin(t*1.23)+${reading?'-.295':'.074'}*lookUp;
     transformed.yz=neck+swivel(head*nod)*(transformed.yz-neck);
+    ${pair?`
+    vec3 turned=normal;
+    turned.xz=swivel(twist*weight)*turned.xz;
+    turned.yz=swivel(lean)*turned.yz;
+    turned.xz=swivel(angle)*turned.xz;
+    turned.yz=swivel(head*nod)*turned.yz;
+    vNormal=normalize(normalMatrix*turned);
+    `:''}
    `}
   `)
  }

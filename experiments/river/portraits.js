@@ -42,9 +42,9 @@ export function portrait(mesh,url){
  mesh.geometry.setAttribute('portraitUv',new T.BufferAttribute(detail,3))
  const m=mesh.material,animate=m.onBeforeCompile
  // A softer shoulder keeps white hair and pale cloth legible in direct sun.
- const sunlit=tile===5
+ const sunlit=Boolean(second),silver=portraits[tile][0]==='elderly-couple'
  const key=m.customProgramCacheKey()
- m.customProgramCacheKey=()=>key+'-portrait'+sunlit
+ m.customProgramCacheKey=()=>key+'-portrait'+sunlit+silver
  m.onBeforeCompile=function(s,renderer){
   animate.call(this,s,renderer)
   s.uniforms.portraits={value:atlas}
@@ -55,18 +55,26 @@ export function portrait(mesh,url){
   s.fragmentShader='uniform sampler2D portraits; varying vec3 faceDetail;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec3 features=texture2D(portraits,faceDetail.xy).rgb;
+   ${sunlit?`
+   // Recover local contrast only when the face is large on screen.
+   vec3 broad=textureLod(portraits,faceDetail.xy,1.6).rgb;
+   float closeUp=1.-smoothstep(.32,1.,length(fwidth(faceDetail.xy)*vec2(textureSize(portraits,0))));
+   features+=clamp(features-broad,-.12,.12)*(.54*closeUp);
+   features=max(features,vec3(.0));
+   `:''}
    diffuseColor.rgb=mix(diffuseColor.rgb,features*diffuse,faceDetail.z*.96);
   `).replace('#include <emissivemap_fragment>',`
    #include <emissivemap_fragment>
    totalEmissiveRadiance=mix(totalEmissiveRadiance,features*.17,faceDetail.z);
   `)
-  if(sunlit)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
+  if(silver)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    // White hair at the sides of the head, outside the portrait blend.
    float hair=smoothstep(.52,.78,diffuseColor.b)*(1.-faceDetail.z);
    float crown=smoothstep(.405,.465,faceDetail.y);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.64,.72),hair*crown);
-  `).replace('#include <opaque_fragment>',`
+  `)
+  if(sunlit)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
    float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
    outgoingLight*=.9/(1.+.39*peak);
    #include <opaque_fragment>
