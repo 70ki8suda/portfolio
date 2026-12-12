@@ -12,10 +12,17 @@ export function stockRoom(index,center,width,base){
  const rgb=new T.Color()
  const walnut=0x805438, dark=0x3d2b22, brass=0xc5995d, iron=0x585453
  const depth=.438/unit
- function vertex(x,y,d,u,v,key,color){
+ // Negative U selects the cabinet sheet. Normalize each material by
+ // its mean exposure, keeping the shop's own lighting and palette.
+ const timber=[0,1,5.6], plaster=[1,1,1.43], bronze=[0,0,2.05]
+ function vertex(x,y,d,u,v,key,color,finish){
   positions.push(10.684-unit*d,base+unit*(288-y),center+unit*(x-288))
-  // Plain surfaces use a solid vertex colour, independent of the atlas.
-  uv.push(color===undefined?(left+u)/1152:-1,1-(top+v)/2016)
+  if(finish){
+   const [col,row,gain]=finish
+   uv.push(-(.5*col+.014+.47*u),.5*row+.014+.47*(1-v))
+   key*=gain
+  }else if(color===undefined)uv.push((left+u)/1152,1-(top+v)/2016)
+  else uv.push(-2,0)
   rgb.set(color??0xffffff)
   const falloff=.62+.38*Math.min(1,x/42,(576-x)/42,y/25,(300-y)/38)
   const k=falloff*key
@@ -28,8 +35,17 @@ export function stockRoom(index,center,width,base){
   const [l,t,h,j]=Array.isArray(source)?source:[0,0,0,0]
   const color=Array.isArray(source)?undefined:source
   const face=(a,c,e,f,tint,key)=>{
-   const i=vertex(...a,l,t,key,tint)
-   vertex(...c,l,j,key,tint);vertex(...e,h,j,key,tint);vertex(...f,h,t,key,tint)
+   const tile=(front===2 && tint===undefined && (index===1||index===9))
+   const finish=tile?[1,0,1]:tint===walnut||tint===dark||tint===0x58341f?timber:
+    tint===brass||tint===iron?bronze:tint===0xd1b28a?plaster:null
+   const corner=(p,textureU,textureV)=>{
+    if(tile)return vertex(...p,textureU,textureV,key,0xffffff,finish)
+    if(!finish)return vertex(...p,textureU,textureV,key,tint)
+    const [px,py,pd]=p
+    return vertex(...p,(px+pd)/660,(py+pd*.44)/324,key,tint,finish)
+   }
+   const i=corner(a,l,t)
+   corner(c,l,j);corner(e,h,j);corner(f,h,t)
    quad(i,i+1,i+2,i+3)
   }
   if(front>12 && b-y>12)contacts.push([x,r,y,b,back,front])
@@ -42,7 +58,7 @@ export function stockRoom(index,center,width,base){
    for(let j=0;j<=6;j++)for(let i=0;i<=cols;i++){
     const z=back+(front-back)*j/6
     const u=x+(r-x)*i/cols
-    const id=vertex(u,y,z,0,0,.37+.69*j/6,side)
+    const id=vertex(u,y,z,u/576,(y+z*.45)/324,.37+.69*j/6,side,side===iron?bronze:timber)
     receivers.push([id,u,y,z])
     if(i && j)quad(id-cols-2,id-1,id,id-cols-1)
    }
@@ -89,7 +105,7 @@ export function stockRoom(index,center,width,base){
    for(let i=0;i<=48;i++){
     const spread=(v-y)/(b-y)
     const spot=.56+.79*Math.abs(Math.sin(i*Math.PI/12))**(9-7*spread)
-    const id=vertex(12*i,v,0,0,0,key*spot*lit,color)
+    const id=vertex(12*i,v,0,i/48,v/288,key*spot*lit,color,index===0||index===3||index===7||index===11?timber:plaster)
     receivers.push([id,12*i,v,0])
    }
   }
@@ -163,6 +179,12 @@ export function stockRoom(index,center,width,base){
    }
   }
  }
+ // Sample a different celadon square for each relief tile. Keep the
+ // grout in the physical gap between them.
+ function tileUV(i,k){
+  const u=i%6,v=(k*3+i)%6
+  return [(u+.12)/6,(v+.12)/6,(u+.88)/6,(v+.88)/6]
+ }
  function spines(x,y,r,b){
   for(let l=x,i=0;l<r;i++){
    const h=Math.min(r,l+[16,27,11,22,12,32][i%6])
@@ -185,7 +207,7 @@ export function stockRoom(index,center,width,base){
    wall(0xd8b988,107)
    for(let i=0;i<14;i++)for(let k=0;k<4;k++){
     const u=41*i,v=114+41*k
-    block(u+1,v+1,u+41,v+41,2,.2,[267,175,290,188],0x887e64,(k===0?1.33:.68)+.12*Math.sin(i*3+k))
+    block(u+1,v+1,u+41,v+41,2,.2,tileUV(i,k),0x887e64,(k===0?1.48:.83)+.1*Math.sin(i*3+k))
    }
    turn(35,62,86,107,23,pot,[61,63,103,103]);spray(54,24,68,29,[[63,51],[85,41],[52,31]],9,10)
    for(const [x,y,r] of [[132,50,167],[172,31,207],[211,37,241],[245,53,275],[278,50,306],[310,51,350],[354,75,380],[384,36,437],[441,28,497],[501,31,557]])
@@ -321,7 +343,7 @@ export function stockRoom(index,center,width,base){
    wall(0x766a40)
    for(let i=0;i<13;i++)for(let k=0;k<6;k++){
     const u=44*i,v=74+32*k
-    block(u+1,v+1,u+44,v+32,2,.1,[412,188,433,203],iron,.56+.26*Math.sin(i*7+k))
+    block(u+1,v+1,u+44,v+32,2,.1,tileUV(i,k),iron,.29+.07*Math.sin(i*7+k))
    }
    block(25,7,552,72,57,3,undefined,0x915638)
    block(19,70,557,77,61,4,0xbc805c)

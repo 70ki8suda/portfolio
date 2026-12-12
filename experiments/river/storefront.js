@@ -492,11 +492,18 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   }
   shapes.niche.setDrawRange(start,Math.max(0,end-start))
  }
+ const surfaces=loader.load(new URL('./cabinet.webp',import.meta.url).href)
+ surfaces.colorSpace=T.SRGBColorSpace
+ surfaces.anisotropy=4
  const inset=new T.MeshBasicMaterial({map:stock,vertexColors:true})
  inset.onBeforeCompile=s=>{
+  s.uniforms.surfaces={value:surfaces}
+  s.fragmentShader='uniform sampler2D surfaces;\n'+s.fragmentShader
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
-   vec4 stockTexel=texture2D(map,vMapUv);
-   if(vMapUv.x>=0.) diffuseColor*=stockTexel;
+   vec2 coord=abs(vMapUv);
+   vec2 dx=dFdx(coord),dy=dFdy(coord);
+   if(vMapUv.x>=0.) diffuseColor*=textureGrad(map,coord,dx,dy);
+   else if(vMapUv.x>=-1.) diffuseColor*=textureGrad(surfaces,coord,dx,dy);
   `)
  }
  tenants.forEach((shop,i)=>{
