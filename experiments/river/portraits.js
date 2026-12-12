@@ -64,6 +64,7 @@ export function portrait(mesh,url){
    #include <begin_vertex>
    faceDetail=portraitUv;
   `)
+  if(joined)s.fragmentShader='uniform float elapsed;\n'+s.fragmentShader
   s.fragmentShader='uniform sampler2D portraits; varying vec3 faceDetail;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec3 features=texture2D(portraits,faceDetail.xy).rgb;
@@ -73,6 +74,20 @@ export function portrait(mesh,url){
    float closeUp=1.-smoothstep(.32,1.,length(fwidth(faceDetail.xy)*vec2(textureSize(portraits,0))));
    features+=clamp(features-broad,-.12,.12)*(.54*closeUp);
    features=max(features,vec3(.0));
+   `:''}
+   ${joined?`
+   vec2 faceUv=.5+(rest.xy-vec2(0.,.354))/1.39;
+   vec2 local=faceUv*1024.;
+   bool woman=rest.x>0.;
+   vec2 pupil=woman?vec2(759.,855.):vec2(267.,867.);
+   vec2 eye=vec2(abs(local.x-pupil.x)-27.5,local.y-pupil.y);
+   float lid=1.-smoothstep(.67,1.,length(eye/vec2(16.,10.)));
+   float cycle=mod(elapsed+(woman?1.2:.0),woman?4.63:5.37);
+   float blink=1.-smoothstep(.019,.108,abs(cycle-2.03));
+   vec3 natural=texture2D(fabric,faceUv+vec2(.0,.011*lid*blink)).rgb;
+   natural*=1.-.37*lid*blink*(1.-smoothstep(.6,2.,abs(eye.y+1.)));
+   float mouth=1.-smoothstep(.013,.046,abs(rest.y-.755));
+   features=mix(features,natural,.81+.19*mouth);
    `:''}
    diffuseColor.rgb=mix(diffuseColor.rgb,features*diffuse,faceDetail.z*.96);
   `).replace('#include <emissivemap_fragment>',`
