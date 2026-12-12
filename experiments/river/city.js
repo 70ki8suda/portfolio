@@ -4,6 +4,7 @@ import {directories} from './directory.js'
 import {walker} from './walk.js'
 import {storefronts,clearOfShops} from './storefront.js'
 import {couriers} from './couriers.js'
+import {crossing} from './crossing.js'
 import {skyline} from './skyline.js'
 import {arcade,promenade,clearOfFixtures,polish} from './promenade.js'
 import {breeze} from './breeze.js'
@@ -298,7 +299,7 @@ const decor=Object.assign(promenade(shapes,put,airTime,loader,map),shops)
 const updateBoards=directories(shapes,put,decor)
 // Spandrel glass picks up the diffuse river skyline above the live shop windows.
 decor.fascia=new T.MeshStandardMaterial({color:0x83a4ae,metalness:.91,roughness:.23})
-const polished=[decor.pool,decor.stream,decor.brass,decor.foot,decor.fascia],hidden=[...reflectors]
+const polished=[decor.pool,decor.stream,decor.brass,decor.shell,decor.foot,decor.fascia],hidden=[...reflectors]
 // Japanese zelkova, Poly Haven CC0 https://polyhaven.com/a/japanese_zelkova_bark
 const bark=loader.load(new URL('./zelkova.webp',import.meta.url).href)
 const relief=loader.load(new URL('./zelkova-normal.webp',import.meta.url).href)
@@ -314,6 +315,8 @@ const planting=plant(put,rand,shapes)
 meadow(put,shapes,beds,planting.flowers)
 const finishes=furniture(put,shapes,seats,map,chairPoses)
 put(0x6a9299,0,-2,-40,360,1,380)
+Object.assign(decor,crossing(put,shapes))
+polished.push(decor.railShell,decor.railGlass,decor.keel)
 onBank=true
 buildEstuary(put,shapes,{white,glass,steel,wood,light,chrome})
 put(white,trackX,trackTop-.108,-30,1.96,.216,314)

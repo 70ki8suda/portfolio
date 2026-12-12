@@ -1,3 +1,4 @@
+import {porcelain} from './porcelain.js'
 import {spillway} from './spillway.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
@@ -19,12 +20,13 @@ export function spring(put,shapes,time,loader,stone){
  const tau=2*Math.PI
  const ring=(name,profile,start=0,sweep=tau,segments=96)=>
   add(name,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),segments,start,sweep))
- // A honed lip above a deeply recessed drain. All profiles are in metres.
- ring('limestone',[[1.19,.24],[1.32,.24],[1.34,.26],[1.37,.41],[1.364,.43],
-  [1.344,.44],[1.24,.44],[1.226,.43],[1.226,.16]])
+ // Rolled ceramic lip, with a recessed strip on the underside.
+ ring('shell',[[1.195,.23],[1.255,.232],[1.29,.243],[1.324,.263],[1.35,.294],
+  [1.365,.332],[1.37,.371],[1.366,.4],[1.356,.418],[1.334,.434],
+  [1.302,.441],[1.268,.442],[1.245,.438],[1.232,.429],[1.226,.41],[1.226,.16]])
  ring('drain',[[1.18,0],[1.23,.02],[1.23,.31]])
- ring('brass',[[1.234,.404],[1.235,.436],[1.227,.437],[1.223,.402]])
- ring('guideLight',[[1.25,.214],[1.25,.229]])
+ ring('brass',[[1.226,.395],[1.23,.417],[1.225,.419],[1.222,.395]])
+ ring('guideLight',[[1.245,.214],[1.255,.219],[1.255,.233]])
  const box=(w,h,d)=>new T.BoxGeometry(w,h,d)
  for(let j=0;j<50;j++){
   const angle=.74+1.66*(j+.5)/50
@@ -33,7 +35,7 @@ export function spring(put,shapes,time,loader,stone){
   for(let k=0;k<v.count;k++)v.setX(k,v.getX(k)*(1+v.getZ(k)/1.57))
   add('slats',top.translate(0,.448,1.575).rotateY(angle))
   if(j%9===2){
-   // A cantilever reaches both rails, with the inner end let into the stone.
+   // A cantilever reaches both rails, with the inner end let into the shell.
    add('brass',box(.052,.052,.438).translate(0,.354,1.493).rotateY(angle))
    add('brass',box(.046,.048,.43).rotateX(-.53).translate(0,.236,1.426).rotateY(angle))
    add('drain',box(.058,.198,.087).translate(0,.205,1.24).rotateY(angle))
@@ -91,22 +93,6 @@ export function spring(put,shapes,time,loader,stone){
   put(0xffffff,cx,0,cz,1,1,1,0,key)
  }
  const standard=(color,metalness,roughness)=>new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide})
- const slab=(color,scale)=>{
-  const material=standard(color,.03,.7)
-  material.onBeforeCompile=s=>{
-   s.uniforms.grain={value:stone}
-   s.vertexShader='varying vec3 pos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n pos=position;')
-   s.fragmentShader='uniform sampler2D grain;varying vec3 pos;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-    vec2 st=vec2(pos.z+.73*pos.x,pos.y+.46*pos.x)*${scale.toFixed(2)};
-    float fleck=texture2D(grain,st).r;
-    float broad=texture2D(grain,st*.29).g;
-    float dry=smoothstep(.379,.41,pos.y+fleck*.036);
-    diffuseColor.rgb*=(.64+fleck*1.8+broad)*mix(.43,1.,dry);
-   `)
-  }
-  material.customProgramCacheKey=()=>String(scale)
-  return material
- }
  const slats=standard(0x976039,0,.65)
  slats.onBeforeCompile=s=>{
   s.uniforms.grain={value:stone}
@@ -116,9 +102,9 @@ export function spring(put,shapes,time,loader,stone){
   `)
  }
  slats.defines={USE_UV:''}
- return {...water,slats,slate:slab(0x545859,2.4),
-  limestone:slab(0xd6ceb6,1.6),drain:standard(0x26312f,.54,.49),brass:standard(0xc89554,.81,.24),
+ return {...water,slats,shell:porcelain(0xf4f7f6),
+  drain:standard(0x26312f,.54,.49),brass:standard(0xcdba9c,.84,.19),
   iris:standard(0x537138,.02,.62),rush:standard(0xaabc54,.03,.65),petal:standard(0xffdbd4,.03,.38),
   pollen:standard(0xffb137,.03,.54),pad:new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.38}),
-  guideLight:new T.MeshBasicMaterial({color:0xffce88})}
+  guideLight:new T.MeshBasicMaterial({color:0xffefd4})}
 }

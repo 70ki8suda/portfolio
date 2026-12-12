@@ -1,21 +1,27 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
-// A stone spring head sits in the planting. The bronze channel is let into
+// A swept ceramic head rises from the planting. The channel is let into
 // its reveal with a shadow gap, a wet bed and two raised cheeks.
 export function spillway(add,loader,time){
  const block=(key,x,y,z,w,h,d,r)=>add(key,new RoundedBoxGeometry(w,h,d,2,r).translate(x,y,z))
- block('slate',-.91,.479,0,.34,.65,.56,.027)
- block('drain',-.91,.816,0,.31,.028,.53,.008)
- block('slate',-.91,.861,0,.356,.072,.576,.012)
- block('drain',-.734,.735,0,.036,.132,.418,.012)
- block('brass',-.716,.735,0,.013,.119,.399,.008)
- block('drain',-.705,.734,0,.015,.088,.369,.004)
- block('brass',-.60,.719,0,.253,.027,.352,.004)
- for(const side of [-1,1]){
-  block('brass',-.60,.746,.17*side,.253,.048,.012,.003)
-  block('brass',-.661,.689,.127*side,.13,.042,.018,.005)
+ // Sweep the foot back while keeping the mouth flush with the water.
+ const head=new RoundedBoxGeometry(.364,.65,.646,7,.137)
+ const v=head.attributes.position
+ for(let i=0;i<v.count;i++){
+  const t=(v.getY(i)+.325)/.65
+  v.setXYZ(i,v.getX(i)-.916-.139*(1-t*t),v.getY(i)+.49,v.getZ(i)*(.79+.21*t))
  }
+ head.computeVertexNormals()
+ add('shell',head)
+ block('drain',-.935,.819,0,.284,.054,.49,.026)
+ block('shell',-.906,.862,0,.357,.075,.587,.037)
+ block('drain',-.762,.735,0,.088,.118,.442,.042)
+ block('brass',-.72,.735,0,.019,.093,.399,.009)
+ block('drain',-.705,.734,0,.015,.078,.369,.007)
+ block('brass',-.60,.719,0,.253,.027,.352,.008)
+ block('shell',-.641,.699,0,.293,.034,.354,.016)
+ for(const side of [-1,1])block('brass',-.60,.746,.17*side,.253,.048,.012,.005)
  // Horizontal exit speed ~0.75m/s. Gravity accelerates the sheet while
  // surface tension draws its edges together in the last few centimetres.
  const fall=new T.PlaneGeometry(1,1,40,32)
