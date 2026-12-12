@@ -1,5 +1,10 @@
 import * as T from 'three'
 
+// Dimensions in metres. The atlas is a source of artwork, not a scale drawing.
+export const lpSize=.315
+export const jackets=[[176,21,249,91],[262,21,333,91],[349,21,422,91]]
+export const monitors=[[15,105,94,241],[488,105,565,241]]
+
 // Use the fourteen elevations as a UV library. Coordinates in each bay are
 // 576 × 288, top down. Depth runs from the backboard towards the pavement.
 // Build indexed solids directly in world space so a walk past the whole
@@ -269,23 +274,49 @@ export function stockRoom(index,center,width,base){
    break
   }
   case 3: { // Hi-fi cabinetry
-   wall(0x39271d,92)
-   spines(7,10,166,92);spines(436,10,568,92)
-   for(const x of [174,260,348])block(x,20,x+79,92,42+x%11,34)
-   for(const x of [13,480]){
-    block(x,106,x+83,246,59,3,[x,106,x+83,246],0x58341f)
-    block(x-1,107,x+1,245,60,52,brass)
+   const lp=lpSize/unit
+   // Keep the depth and height of every bundle equal to a jacket. Sample
+   // narrow runs of real spines, leaving a little play between bundles.
+   function row(l,r,b,seed){
+    const runs=[[7,93],[104,162],[432,509],[520,572]]
+    for(let x=l,k=seed;x<r;k++){
+     const [a,z]=runs[k%4]
+     const w=Math.min(r-x,14+k*13%24),span=w*1.25
+     const u=a+(z-a-span)*((k*7%17)/17)
+     const front=lp+6+k%6
+     block(x,b-lp,x+w,b,front,front-lp,[u,13,u+span,89],dark)
+     x+=w
+    }
    }
-   spines(100,113,137,246)
-   for(const x of [143,198,253,308,363])block(x,109,x+53,185,26+x%7,2,[108,117,136,181],dark)
-   shelf(185,138,419)
-   block(138,196,289,246,57,4)
-   block(295,198,421,246,55,9,[295,198,421,246],iron)
-   turn(372,154,408,185,45,vase,[385,168,404,181])
-   turn(424,235,475,246,33,disc,brass)
-   turn(446,172,452,236,33,disc,brass)
-   turn(422,152,476,189,33,[[0,.23],[.12,.57],[.48,.89],[1,1]],0xffdd91)
-   shelf(246)
+   wall(0x493429,61,119,220,278)
+   for(const [b,split] of [[61,[116,231,346,461]],[119,[110,199,377,466]],[278,[95,194,289,394,494]]]){
+    let x=5
+    for(const end of [...split,571]){
+     if(b===119&&end===377){
+      for(const [i,art] of jackets.entries()){
+       const start=211+i*55
+       block(start,b-lp,start+lp,b,51,49,art,dark)
+      }
+     }else row(x,end,b,x+b)
+     if(end<571)block(end,b===61?0:b-51,end+3,b,depth-1,1,walnut)
+     x=end+3
+    }
+   }
+   // A single playable system. Leave headroom over the deck and space
+   // between the speaker cabinets and the rest of the equipment.
+   for(const [i,x] of [28,501].entries()){
+    block(x,139,x+47,218,57,11,monitors[i],0x58341f)
+    block(x+2,218,x+45,220,54,13,dark)
+   }
+   for(const x of [96,388]){
+    row(x,x+90,220,x)
+    for(const side of [x-2,x+90])block(side,173,side+2,220,54,9,walnut)
+   }
+   block(205,198,273,220,59,6,[139,197,288,243])
+   block(286,197,350,220,55,9,[302,200,417,239],iron)
+   turn(355,215,382,220,35,disc,brass)
+   turn(367,180,370,216,35,disc,brass)
+   turn(352,165,385,187,35,[[0,.23],[.12,.57],[.48,.89],[1,1]],0xffdd91)
    break
   }
   case 4: { // Tea caddies and iron kettles

@@ -1,4 +1,4 @@
-import {stockRoom} from './stock.js'
+import {stockRoom,lpSize,jackets,monitors} from './stock.js'
 import {terrace} from './terrace.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -371,22 +371,69 @@ export function storefronts(shapes,put,{wood,steel,loader}){
     if(k%2)goods(scoop,flavour[(k+n+2)%6],8.14,y+.33,t+.007,.087)
    }
   },
-  records(i,y,z,n){
-   if(n%2){
-    for(let k=0;k<3;k++)cover((i+k*3)%16,8.12,y,z-.45+k*.42,.31,.31)
+  records(i,y,z,n,prints){
+   // Reuse the listening room atlas and its clipped draw range at the window.
+   function printFace([l,t,r,b],x,h,q,w,height,angle=-Math.PI/2){
+    const face=new T.PlaneGeometry(w,height)
+    const {uv}=face.attributes
+    const index=tenants[i].stock
+    for(let k=0;k<uv.count;k++)uv.setXY(k,
+     (index%2*576+l+(r-l)*uv.getX(k))/1152,
+     1-(Math.floor(index/2)*288+t+(b-t)*(1-uv.getY(k)))/2016)
+    face.setAttribute('color',new T.Float32BufferAttribute([1,.96,.88,1,.96,.88,.72,.66,.58,.72,.66,.58],3))
+    prints.push(face.rotateY(angle).translate(x,h,q))
+   }
+   if(n===1){
+    for(const [k,art] of jackets.entries()){
+     const q=z+(k-1)*.44,h=y+.02+lpSize/2
+     goods(box,0xd8c6ab,8.12,h,q,.007,lpSize,lpSize)
+     printFace(art,8.116,h,q,lpSize-.004,lpSize-.004)
+     put(wood,8.14,y+.01,q,.13,.02,.25)
+     brass(box,8.108,y+.023,q,.009,.012,.24)
+    }
     return
    }
-   goods(box,0x6b4631,8.14,y+.045,z-.28,.29,.09,.43)
-   glaze(rod,0x191b1d,8.13,y+.099,z-.33,.27,.013,.27)
-   goods(rod,0xc46f43,8.13,y+.107,z-.33,.087,.004,.087)
-   brass(rod,8.23,y+.125,z-.12,.033,.06,.033)
-   brass(box,8.16,y+.145,z-.175,.16,.009,.009,-.65)
-   goods(box,0x78523a,8.16,y+.19,z+.17,.22,.38,.24)
-   for(const [h,s] of [[.13,.16],[.285,.085]]){
-    glaze(rod,0x25282b,8.047,y+h,z+.17,s,.012,s,0,Math.PI/2)
-    brass(ball,8.04,y+h,z+.17,s*.28,s*.28,s*.28)
+
+   // One matched pair faces the seats (+X), toed in towards the middle pane.
+   const side=n===0?-1:1,angle=side*.32
+   const q=z+side*.54,c=Math.cos(angle),s=Math.sin(angle)
+   const xAt=d=>8.14+d*c,zAt=d=>q-d*s
+   const walnut=(d,h,w,height,span)=>put(wood,xAt(d),y+h,zAt(d),w,height,span,0,'box',angle)
+   contact(8.14,y,q,.31,.34)
+   walnut(0,.012,.195,.024,.172)
+   walnut(0,.194,.232,.34,.2)
+   printFace(monitors[n/2],xAt(.117),y+.194,zAt(.117),.198,.338,Math.PI/2+angle)
+   const panel=(d,h,w,height,span,color)=>goods(box,color,xAt(d),y+h,zAt(d),w,height,span,angle)
+   panel(-.117,.194,.004,.317,.178,0x36251d)
+   walnut(-.12,.194,.004,.31,.171)
+   // Rear port, inset terminal plate and binding posts on the street side.
+   for(const [d,dia,color] of [[-.124,.061,0x594137],[-.127,.05,0x191715]])
+    glaze(rod,color,xAt(d),y+.282,zAt(d),dia,.004,dia,angle,Math.PI/2)
+   glaze(ring,0x433a32,xAt(-.128),y+.282,zAt(-.128),.053,.053,.039,angle-Math.PI/2)
+   for(const v of [-.073,.073])for(const h of [.053,.335])
+    brass(rod,xAt(-.123)+s*v,y+h,zAt(-.123)+c*v,.006,.002,.006,angle,Math.PI/2)
+   panel(-.124,.104,.005,.071,.099,0x252325)
+   for(const v of [-.022,.022]){
+    const x=xAt(-.132)+s*v,t=zAt(-.132)+c*v
+    goods(rod,v<0?0x131212:0x903b25,x,y+.103,t,.019,.013,.019,angle,Math.PI/2)
+    brass(rod,x-.008*c,y+.103,t+.008*s,.01,.007,.01,angle,Math.PI/2)
    }
-   for(let k=0;k<13;k++)goods(box,[0xd2b27a,0x3c555d,0xa75b42,0xe3d8c0][k%4],8.16,y+.145,z+.39+k*.021,.24,.29,.014)
+   // The tops of the jackets are visible from the pavement. Give each a
+   // separate edge, with a continuous strip of cover art across the spines.
+   const paper=[0xc7ae8c,0x514539,0x925538,0x313235,0xe1cbae,0x686257,0x957959]
+   const runs=[[7,41],[107,142],[435,468],[524,561]]
+   const start=z-side*.275-.224
+   for(let k=0;k<56;k++){
+    const [a,b]=runs[(Math.floor(k/14)+n)%4]
+    const u=a+(b-a)*(k%14)/14
+    const t=start+(k+.5)*.008,x=8.14+.004*Math.sin(37*k+n)
+    const size=lpSize-.003+.002*Math.sin(11*k)
+    const edge=paper[(k*17+Math.floor(k*k/5)+n)%paper.length]
+    goods(box,edge,x,y+size/2,t,size,size,.0078)
+    printFace([u,13,u+(b-a)/14,90],x-size/2-.001,y+size/2,t,.0079,size)
+   }
+   for(const t of [start-.008,start+.456])put(wood,8.14,y+.138,t,.292,.276,.015)
+   cover(i+n,8.13,y,z+side*.187,lpSize,lpSize)
   },
   noodles(i,y,z,n){
    for(let j=0;j<2;j++){
@@ -433,16 +480,19 @@ export function storefronts(shapes,put,{wood,steel,loader}){
  stock.anisotropy=4
  const shelves=[]
  let offset=0
- function niche({trade,z,door,paint,stock:index}){
+ function niche({trade,z,door,paint,stock:index},prints){
   const pale=paleInterior(z)
   const center=z-.26*door
   const w=trade==='books'?4.52:trade==='tea'?3.64:4.08
   const h=w*.5,base=trade==='books'?.68:.86
   const trim=pale?0xd8bf98:wood
   const geometry=stockRoom(index,center,w,base)
-  bins.niche.push(geometry)
-  shelves.push({z,start:offset,end:offset+geometry.index.count})
-  offset+=geometry.index.count
+  const start=offset
+  for(const part of [geometry,...prints]){
+   bins.niche.push(part)
+   offset+=part.index.count
+  }
+  shelves.push({z,start,end:offset})
   for(const side of [-1,1]){
    const t=center+side*(w/2+.045)
    put(trim,10.475,base+h/2,t,.44,h+.13,.09)
@@ -467,11 +517,12 @@ export function storefronts(shapes,put,{wood,steel,loader}){
    for(let j=0;j<19;j++)put(trim,9.064,.45,t-.83+j*.092,.047,.775,.027)
    brass(box,9.038,.83,t,.015,.019,1.74)
    if(trade==='records'){
+    const sleeves=[0x7a4934,0xb8976e,0x473c34,0x38504c,0xd6bea1]
     for(let j=0;j<4;j++){
      const q=t-.63+j*.42
-     goods(box,0x593c2a,9.39,1.025,q,.48,.18,.39)
-     for(let k=0;k<6;k++)goods(box,0xe2c9a5,9.27+k*.05,1.104,q,.026,.32,.307,0,.12)
-     cover(j+1,9.21,.939,q,.304,.32)
+     put(wood,9.39,1.025,q,.48,.18,.39)
+     for(let k=0;k<22;k++)goods(box,sleeves[(k+j)%5],9.26+k*.015,1.108,q,.014,lpSize,lpSize,0,-.17)
+     cover(j+1,9.21,.939,q,lpSize,lpSize)
     }
    }else{
     for(let j=0;j<3;j++){
@@ -560,7 +611,6 @@ export function storefronts(shapes,put,{wood,steel,loader}){
     brass(bead,7.875,2.407,labelZ+dz,.016)
    }
    print(card,i,'window',7.884,2.31,labelZ,.368,.237)
-   niche(shop)
   }
   print(card,i,'fascia',7.674,3.508,z-side*1.1,1.98,.309)
 
@@ -660,6 +710,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
    for(let k=0;k<7;k++)pastry(8.3,.979,t-.5+k*.165,.125,.2*k)
    cover(i,9.15,top,z+.36,.15,.2)
   }else{
+   const prints=[]
    const panes=[-2.625,-.875,.875,2.625].filter(q=>q!==side*2.625)
    panes.forEach((q,n)=>{
     // The potted plant already occupies this pane.
@@ -667,10 +718,11 @@ export function storefronts(shapes,put,{wood,steel,loader}){
     const t=z+q,top=trade==='flowers'?.4:.665
     put(wood,8.14,top-.022,t,.32,.044,1.58)
     for(const r of [-.7,.7])put(steel,8.16,(top-.044)/2,t+r,.22,top-.044,.025)
-    displays[trade](i,top,t,n)
+    displays[trade](i,top,t,n,prints)
     brass(rod,8.13,3.15,t,.065,.16,.065,0,-.2)
     glow(rod,8.114,3.069,t,.052,.008,.052,0,-.2)
    })
+   niche(shop,prints)
   }
  })
 
