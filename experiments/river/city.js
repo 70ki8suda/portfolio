@@ -39,14 +39,40 @@ renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.1
 const canvas=renderer.domElement
 document.body.append(canvas)
-let scale=1
+// Start crisp. Step down promptly, but only step back up after several
+// smooth windows so short changes in the view don't keep resizing the canvas.
+const mobileScales=[1,.86,.75,.67]
+let qualityStep=0,sampleStart=0,frames=0,smoothWindows=0
+function adaptResolution(t){
+ if(!sampleStart||document.hidden||t-last>750){
+  sampleStart=t
+  frames=smoothWindows=0
+  return
+ }
+ frames++
+ const duration=t-sampleStart
+ if(duration<1500)return
+ const frameTime=duration/frames
+ frames=0
+ sampleStart=t
+ smoothWindows=frameTime<34?smoothWindows+1:0
+ if(frameTime>43&&qualityStep<mobileScales.length-1)qualityStep++
+ else if(smoothWindows>=4&&qualityStep>0)qualityStep--
+ else return
+ resize()
+}
 function resize(){
  // Bound the back buffer even on high-DPR phones and tablets.
- const ratio=mobile?Math.min(1.15,Math.sqrt(460000/(innerWidth*innerHeight)))*scale:1.5
- renderer.setPixelRatio(Math.min(ratio,devicePixelRatio))
- renderer.setSize(innerWidth,innerHeight)
- camera.fov=innerWidth>innerHeight ? 63 : 66
- camera.aspect=innerWidth/innerHeight
+ sampleStart=0
+ const {clientWidth:width,clientHeight:height}=document.documentElement
+ const ratio=mobile
+  ?Math.min(devicePixelRatio,1.35,Math.sqrt(640000/(width*height)))*mobileScales[qualityStep]
+  :Math.min(devicePixelRatio,1.5)
+ canvas.style.width=width+'px'
+ canvas.style.height=height+'px'
+ renderer.setDrawingBufferSize(width,height,ratio)
+ camera.fov=width>height ? 63 : 66
+ camera.aspect=width/height
  camera.updateProjectionMatrix()
 }
 resize()
@@ -91,7 +117,7 @@ renderer.shadowMap.needsUpdate=true
 sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-53,right:53,top:53,bottom:-53,near:.1,far:150})
 sun.shadow.camera.updateProjectionMatrix()
-sun.shadow.mapSize.setScalar(mobile?1024:2048)
+sun.shadow.mapSize.setScalar(mobile?1536:2048)
 sun.shadow.normalBias=.025
 let seed=361
 const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -125,7 +151,7 @@ function tile(url){
  const tex=loader.load(url)
  tex.wrapS=tex.wrapT=T.RepeatWrapping
  tex.repeat.set(3.8,36.2)
- tex.anisotropy=mobile?2:8
+ tex.anisotropy=mobile?4:8
  return tex
 }
 const map=tile(new URL('./diff.jpg',import.meta.url).href)
@@ -440,7 +466,7 @@ for(const {type,color,items:onSite,onBank} of groups.values()){
  // Thin dense flower and trailing foliage clusters after generation so that
  // trees, furniture and paths keep the same seeded placement on both tiers.
  const thin=mobile&&/^(bloom|canopyTrail|canopyBed)/.test(type)
- const items=thin?onSite.filter((_,i)=>i%2===0):onSite
+ const items=thin?onSite.filter((_,i)=>i%4!==3):onSite
  // Cut-out foliage would bake opaque rectangular shadows.
  if(exporting&&type.startsWith('sprig'))continue
  const isTree=type.startsWith('canopy')
@@ -599,7 +625,7 @@ async function prepareLight(){
  })
  let done=0,start=performance.now()
  for(const image of images){
-  if(mobile)image.anisotropy=Math.min(image.anisotropy,2)
+  if(mobile)image.anisotropy=Math.min(image.anisotropy,4)
   renderer.initTexture(image)
   done++
   if(performance.now()-start>10){
@@ -647,19 +673,10 @@ export const settled=Promise.all([loaded,ready]).then(async ()=>{
 })
 const move=walker(camera,walkable)
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
-let last=0,elapsed=0,sampleStart=0,frames=0
+let last=0,elapsed=0
 renderer.setAnimationLoop(t=>{
  if(!prepared)return
- // On sustained frame times above 42 ms, ease the fill rate in two steps.
- // Ignore setup, background tabs and long pauses between samples.
- if(mobile&&scale>.7){
-  if(!sampleStart||t-last>750||document.hidden){sampleStart=t;frames=0}
-  if(++frames>=36){
-   if(t-sampleStart>1500){scale-=.16;resize()}
-   sampleStart=t
-   frames=0
-  }
- }
+ if(mobile)adaptResolution(t)
  const dt=Math.min((t-last)/1000,.08)
  last=t
  const f=Number(keys.has('KeyW')||keys.has('ArrowUp')||buttons.pressed(0))-Number(keys.has('KeyS')||keys.has('ArrowDown')||buttons.pressed(1))
