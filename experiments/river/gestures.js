@@ -5,11 +5,12 @@ export function gesture(child,name,time,phase){
  const dog=name.startsWith('shiba')
  const seated=name.includes('sitting')
  const pair=name.includes('couple')
+ const joined=name.startsWith('couple-holding')
  const elderly=name.startsWith('elderly-couple')
  const reading=/reading|texting/.test(name)
  const service=/barista|baker/.test(name)
  const m=child.material
- m.customProgramCacheKey=()=>[dog,seated,pair,elderly,reading,service].join(',')
+ m.customProgramCacheKey=()=>[dog,seated,pair,elderly,joined,reading,service].join(',')
  m.onBeforeCompile=s=>{
   s.uniforms.elapsed=time
   s.uniforms.beat={value:phase}
@@ -33,14 +34,20 @@ export function gesture(child,name,time,phase){
     float side=${pair?'sign(position.x)':'0.'};
     t+=2.3*side;
     float chest=smoothstep(${seated?'-.23,.32':'-.08,.41'},position.y);
+    ${joined?`
+    // Let the two shoulders move independently, but pin the clasp.
+    float freeArm=max(smoothstep(.12,.54,position.y),smoothstep(.136,.21,abs(position.x)));
+    chest*=freeArm;
+    `:''}
     transformed.y+=.005*chest*sin(t*1.49);
     transformed.z+=.009*chest*cos(t*1.49);
     // Shift a shoulder first. Keep hands together on a book or phone.
     float shift=smoothstep(-.42,.58,sin(t*.83+.31*sin(t*2.4)));
     float weight=smoothstep(${seated?'-.08,.49':'-.79,.19'},position.y);
+    ${joined?'weight*=freeArm;':''}
     float reach=smoothstep(.18,.93,cos(t*1.42));
     float twist=(shift-.5)*${pair?'.40':service?'.49':'.245'};
-    vec2 centre=vec2(side*${elderly?'.27':'.25'},0.);
+    vec2 centre=vec2(side*${elderly?'.27':joined?'.337':'.25'},0.);
     transformed.xz=centre+swivel(twist*weight)*(transformed.xz-centre);
     float sway=weight*(shift-.5)*${seated?'.056':'.095'};
     transformed.x+=sway;

@@ -1,3 +1,4 @@
+import {clasp} from './clasp.js'
 import {portrait} from './portraits.js'
 import {gesture} from './gestures.js'
 import * as T from 'three'
@@ -77,12 +78,14 @@ export function staffAndGuests(scene,renderer,time){
       +.62*(shift(8.18,8.87)-shift(11,11.93))
    })
   }
+  let host
   person.traverse(child=>{
    if(!child.isMesh)return
    child.castShadow=!server
    child.receiveShadow=true
    gesture(child,pivot.name,time,z*1.79)
    portrait(child,url)
+   if(pivot.name.startsWith('couple-holding'))host=child
    child.material.emissiveMap=child.material.map
    child.material.emissive.setRGB(.096,.075,.055)
    child.material.roughness=.87
@@ -102,6 +105,11 @@ export function staffAndGuests(scene,renderer,time){
    child.geometry.setAttribute('color',new T.Float32BufferAttribute(tint,3))
    child.material.vertexColors=true
   })
+  if(host){
+   const arms=clasp(host)
+   gesture(arms,pivot.name,time,z*1.79)
+   host.add(arms)
+  }
   // Anchor the four paws separately on the high-contrast wet surface.
   if(url.pathname.includes('shiba')){
    for(const d of [-.223,.212])for(const side of [-.063,.063]){

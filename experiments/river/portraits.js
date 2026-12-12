@@ -21,12 +21,16 @@ const portraits=[
 const atlas=textures.load(new URL('./portraits.webp',import.meta.url).href)
 atlas.colorSpace=T.SRGBColorSpace
 atlas.anisotropy=4
+const pairAtlas=textures.load(new URL('./pair.webp',import.meta.url).href)
+pairAtlas.colorSpace=T.SRGBColorSpace
+pairAtlas.anisotropy=4
 
 // Project onto the rest mesh, not the moving world or the camera.
 // Taper the extra detail over the temples and never project through the skull.
 export function portrait(mesh,url){
  const tile=portraits.findIndex(([name])=>url.pathname.includes(name))
  if(tile===-1)return
+ const joined=portraits[tile][0]==='couple-holding-hands'
  const [,first,second]=portraits[tile]
  const {position,normal}=mesh.geometry.attributes
  const detail=new Float32Array(position.count*3)
@@ -35,9 +39,17 @@ export function portrait(mesh,url){
   const x=100+position.getX(i)*200/.88,y=100+(.75-position.getY(i))*200/.88
   const [cx,cy,rx,ry,dx,dy]=second&&x>100?second:first
   const r=Math.hypot((x-cx)/rx,(y-cy)/ry)
-  detail[i*3]=(tile%4+(x+dx)/200)/4
-  detail[i*3+1]=1-(Math.floor(tile/4)+(y+dy)/200)/3
   detail[i*3+2]=(1-fade(r,.71,1.05))*fade(normal.getZ(i),-.04,.46)
+  if(joined){
+   // A dedicated 640 px square per head, registered before the pair is separated.
+   const right=x>100
+   detail[i*3]=((right?1:0)+.5+(position.getX(i)-(right?.25:-.25))/.392)*.5
+   detail[i*3+1]=.5+(position.getY(i)-(right?.817:.824))/.392
+   detail[i*3+2]*=fade(position.getZ(i),.01,.075)
+  }else{
+   detail[i*3]=(tile%4+(x+dx)/200)/4
+   detail[i*3+1]=1-(Math.floor(tile/4)+(y+dy)/200)/3
+  }
  }
  mesh.geometry.setAttribute('portraitUv',new T.BufferAttribute(detail,3))
  const m=mesh.material,animate=m.onBeforeCompile
@@ -47,7 +59,7 @@ export function portrait(mesh,url){
  m.customProgramCacheKey=()=>key+'-portrait'+sunlit+silver
  m.onBeforeCompile=function(s,renderer){
   animate.call(this,s,renderer)
-  s.uniforms.portraits={value:atlas}
+  s.uniforms.portraits={value:joined?pairAtlas:atlas}
   s.vertexShader='attribute vec3 portraitUv; varying vec3 faceDetail;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    faceDetail=portraitUv;
