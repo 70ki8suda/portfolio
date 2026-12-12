@@ -1,0 +1,484 @@
+import {tabby,clearOfTabby} from './tabby.js'
+import {strollers} from './stroll.js'
+import {directories} from './directory.js'
+import {walker} from './walk.js'
+import {storefronts,clearOfShops} from './storefront.js'
+import {couriers} from './couriers.js'
+import {skyline} from './skyline.js'
+import {arcade,promenade,clearOfFixtures,polish} from './promenade.js'
+import {breeze} from './breeze.js'
+import {wildlife} from './wildlife.js'
+import {furniture} from './furniture.js'
+import {crownMaterial} from './crowns.js'
+import {clearOfVisitors,staffAndGuests,shopFittings,houseplant} from './cafe.js'
+import {buildEstuary} from './estuary.js'
+import {buildBank} from './bank.js'
+import {estuaryLight,weather,photovoltaic,waterSurface} from './finishes.js'
+import {meadow} from './meadow.js'
+import {beds,edge,plant,seats} from './planting.js'
+import {finishPaving,sunrise} from './morning.js'
+import rib from './rib.json'
+import {shuttle,shuttleZ,passageClock,trackX,trackTop} from './shuttle.js'
+import * as T from 'three'
+import {Reflector} from 'three/addons/objects/Reflector.js'
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(66,1,.08,420)
+const renderer=new T.WebGLRenderer({antialias:true})
+renderer.toneMapping=T.ACESFilmicToneMapping
+renderer.toneMappingExposure=1.1
+const canvas=renderer.domElement
+document.body.append(canvas)
+function resize(){
+ renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
+ renderer.setSize(innerWidth,innerHeight)
+ camera.fov=innerWidth>innerHeight ? 63 : 66
+ camera.aspect=innerWidth/innerHeight
+ camera.updateProjectionMatrix()
+}
+resize()
+window.onresize=resize
+scene.background=new T.Color(0xb3d5eb)
+scene.fog=new T.FogExp2(0xe6e3dc,.00735)
+scene.add(new T.HemisphereLight(0xcce1ff,0xeab67d,.68))
+const valley=new T.TextureLoader().load(new URL('./valley.jpg',import.meta.url).href)
+valley.colorSpace=T.SRGBColorSpace
+valley.wrapS=T.MirroredRepeatWrapping
+
+const hills=new T.Mesh(new T.SphereGeometry(210,96,48),new T.MeshBasicMaterial({map:valley,side:T.BackSide,fog:false}))
+// Sample only the sky and high ridges. No painted architecture in the parallax layers.
+hills.material.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+  float altitude=max(0.,(vMapUv.y-.5)*3.14159);
+  float height=.413+altitude*.66;
+  vec3 ridge=texture2D(map,vec2(vMapUv.x*2.,height)).rgb;
+  float haze=1.-smoothstep(.015,.31,altitude);
+  diffuseColor.rgb=mix(ridge,vec3(.76,.84,.91),.16*haze);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.61,.93),smoothstep(.74,1.22,height));
+ `)
+}
+hills.rotation.y=-1.63
+scene.add(hills)
+const env=valley.clone()
+valley.onUpdate=()=>{env.image=valley.image;env.needsUpdate=true;valley.onUpdate=null}
+env.mapping=T.EquirectangularReflectionMapping
+scene.environment=env
+scene.environmentIntensity=.32
+const sun=new T.DirectionalLight(0xffd89a,7.8)
+sun.position.set(-54,15,-55)
+sun.target.position.z=-22
+scene.add(sun,sun.target)
+const followSky=sunrise(scene,sun)
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer.shadowMap.autoUpdate=false
+renderer.shadowMap.needsUpdate=true
+sun.castShadow=true
+Object.assign(sun.shadow.camera,{left:-53,right:53,top:53,bottom:-53,near:.1,far:150})
+sun.shadow.camera.updateProjectionMatrix()
+sun.shadow.mapSize.set(2048,2048)
+sun.shadow.normalBias=.025
+let seed=361
+const rand=()=> (seed=seed*16807%2147483647)/2147483647
+const groups=new Map(),dummy=new T.Object3D()
+let onBank=false
+const shapes={box:new T.BoxGeometry(),round:new T.CylinderGeometry(.5,.5,1,40)}
+shapes.roundPipe=new T.CylinderGeometry(.5,.5,1,12).rotateX(Math.PI/2)
+const white=0xfff8e9,glass=0x799699,wood=0x694733,steel=0x495459
+function put(color,x,y,z,w,h,d,rot=0,type='box',ry=0){
+ dummy.position.set(x,y,z)
+ dummy.scale.set(w,h,d)
+ dummy.rotation.set(0,ry,rot,'YXZ')
+ dummy.updateMatrix()
+ const key=type+'-'+color+(onBank?'-bank':'')
+ if(!groups.has(key))groups.set(key,{type,color,onBank,items:[]})
+ groups.get(key).items.push(dummy.matrix.clone())
+}
+// River, quay and paving
+put(0x699da3,-85,-.95,-30,160,.1,340)
+put(0x757776,6,-.65,-30,22,1.19,160)
+// Poly Haven (CC0), surface https://polyhaven.com/a/concrete_floor_02
+// Moisture breakup uses the roughness field from https://polyhaven.com/a/stone_tiles_02
+const assets=new T.LoadingManager()
+const loaded=new Promise((resolve,reject)=>{
+ assets.onLoad=resolve
+ assets.onError=url=>reject(new Error('Missing texture: '+url))
+})
+// The promenade can render with fallbacks, but never export a partial Blender scene.
+loaded.catch(e=>console.error(e))
+const loader=new T.TextureLoader(assets)
+function tile(url){
+ const tex=loader.load(url)
+ tex.wrapS=tex.wrapT=T.RepeatWrapping
+ tex.repeat.set(3.8,36.2)
+ tex.anisotropy=8
+ return tex
+}
+const map=tile(new URL('./diff.jpg',import.meta.url).href)
+map.colorSpace=T.SRGBColorSpace
+const normalMap=tile(new URL('./nor_gl.jpg',import.meta.url).href)
+const roughnessMap=tile(new URL('./rough.jpg',import.meta.url).href)
+const floor=new T.Mesh(new T.PlaneGeometry(12.8,122),new T.MeshStandardMaterial({
+ map,normalMap,roughnessMap,normalScale:new T.Vector2(.22,.22),roughness:1,color:0xfff9ef
+}))
+floor.rotation.x=-Math.PI/2
+floor.position.set(1.6,0,-30)
+floor.receiveShadow=true
+scene.add(floor)
+const mirror=new Reflector(new T.PlaneGeometry(12.8,122),{textureWidth:960,textureHeight:512,color:0xe3e4ea,clipBias:.002})
+mirror.rotation.x=-Math.PI/2
+mirror.position.set(1.6,.005,-30)
+mirror.material.transparent=true
+finishPaving(floor,mirror,roughnessMap,normalMap)
+scene.add(mirror)
+// Separate waterline. Exclude the other mirror during each reflection pass.
+const river=new Reflector(new T.PlaneGeometry(158,310),{textureWidth:512,textureHeight:256,color:0x999fa5})
+river.rotation.x=-Math.PI/2
+river.position.set(-84,-.88,-30)
+waterSurface(river,normalMap,sun)
+scene.add(river)
+// The shopfront has a single coplanar reflection over all the glass panes.
+const frontage=new Reflector(new T.PlaneGeometry(111.94,3.22),{textureWidth:864,textureHeight:480,color:0xc1d7df,clipBias:.001})
+frontage.position.set(7.894,1.75,-31.5)
+frontage.rotation.y=-Math.PI/2
+frontage.material.transparent=true
+frontage.material.depthWrite=false
+frontage.material.vertexShader='varying vec3 eyeRay;\n'+frontage.material.vertexShader.replace('void main() {',`
+ void main(){
+  eyeRay=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
+`)
+frontage.material.fragmentShader='varying vec3 eyeRay;\n'+frontage.material.fragmentShader.replace('#include <tonemapping_fragment>',`
+ gl_FragColor.a=.10+.45*pow(1.-abs(normalize(eyeRay).x),3.);
+ #include <tonemapping_fragment>
+`)
+scene.add(frontage)
+const reflectors=[river,mirror,frontage]
+for(const self of reflectors){
+ const draw=self.onBeforeRender
+ self.onBeforeRender=function(...args){
+  for(const o of reflectors)if(o!==self)o.visible=false
+  try{draw.apply(this,args)}finally{for(const o of reflectors)o.visible=true}
+ }
+}
+shapes.rib=new T.BufferGeometry()
+shapes.rib.setAttribute('position',new T.Float32BufferAttribute(rib.xyz,3))
+shapes.rib.setIndex(rib.indices)
+shapes.rib.computeVertexNormals()
+shapes.twig=new T.CylinderGeometry(.31,.5,1,9)
+const flora=loader.load(new URL('./garden.webp',import.meta.url).href,()=>renderer.shadowMap.needsUpdate=true)
+flora.colorSpace=T.SRGBColorSpace
+for(let q=0;q<4;q++){
+ const card=q<2?new T.PlaneGeometry(1,1,4,2):new T.PlaneGeometry()
+ if(q<2){
+  // Curl the edges away from the midrib. Keep the stem at its attachment.
+  const p=card.attributes.position
+  for(let j=0;j<p.count;j++){
+   const x=p.getX(j),h=p.getY(j)+.5
+   p.setZ(j,(q===0?1:-1)*(.57*x*x+.13*h)*h)
+  }
+  card.computeVertexNormals()
+ }
+ const uv=card.attributes.uv
+ for(let j=0;j<uv.count;j++)uv.setXY(j,(q%2+uv.getX(j))*.5,((q<2?1:0)+uv.getY(j))*.5)
+ shapes['spray'+q]=card
+}
+
+shapes.blade=new T.ConeGeometry(.5,1,3,1,true)
+const light=0xffb64b,chrome=0xaca99f
+const cafe=loader.load(new URL('./bakery.webp',import.meta.url).href)
+cafe.colorSpace=T.SRGBColorSpace
+cafe.anisotropy=8
+shapes.pot=new T.CylinderGeometry(.5,.34,1,16)
+shapes.rock=new T.DodecahedronGeometry(.5,1)
+shapes.globe=new T.SphereGeometry(.5,14,10)
+shopFittings(shapes,put,{white,wood,chrome,steel,light})
+shapes.window=new T.PlaneGeometry()
+shapes.solar=new T.PlaneGeometry().rotateX(-Math.PI/2)
+
+for(let i=0;i<5;i++)put(chrome,4.6+i*.38,5.94,-30,.19,.19,112,0,'roundPipe')
+const chairPoses=[]
+arcade(put,shapes,chairPoses,{white,steel,wood,chrome})
+const shops=storefronts(shapes,put,{white,wood,chrome,steel,light})
+for(let z=21;z>=-84;z-=7){
+ put(white,0,0,z,1,1,1,0,'rib')
+ put(steel,6.95,.057,z,.865,.114,.704,0,'round')
+ put(chrome,6.95,.141,z,.81,.054,.663,0,'round')
+ for(let i=0;i<5;i++)put(steel,4.6+i*.38,5.94,z,.226,.226,.16,0,'roundPipe')
+ for(let i=0;i<6;i++)put(steel,-.26+i*.81,6.1,z,.144,.213,.22)
+ for(let i=0;i<36;i++){
+  const t=(i+.5)/36,u=1-t
+  const x=6.95*u*u*u+20.85*u*u*t+19.35*u*t*t-.32*t*t*t
+  const y=16.95*u*u*t+18.18*u*t*t+6.06*t*t*t
+  const dx=-3*u*t-20.31*t*t,dy=16.95*u*u+2.46*u*t
+  if(t>.34 && t<.98){
+   // Follow the taper of the Blender sweep on its near face, clear of the steel.
+   const radius=.115+.28*u+.14*Math.exp(-(((t-.4)/.2)**2))
+   put(light,x,y,z+.82*radius,.048,Math.hypot(dx,dy)/36+.016,.028,Math.atan2(-dx,dy))
+  }
+ }
+ for(let k=0;k<9;k++)put(chrome,-.26+k*.81,6.21,z,.045,.085,7)
+ for(let k=0;k<7;k++){
+  put(white,3.18,6.21,z+k,7,.08,.045)
+  for(let l=0;l<6;l++)put(0x87a8b5,.145+l*.81,6.22,z+k+.5,.78,1,.96,0,'solar')
+ }
+ put(wood,9.4,3.41,z,3.5,.16,7)
+ put(wood,9.4,-.07,z,3.5,.14,7)
+ put(0x805234,11,3,z,.25,6,7)
+ put(light,9.5,3.29,z,.066,.07,6.95)
+ // Alternate open seating, planting and displays between independent shops.
+ const bay=Math.abs(z/7)%4
+ if(z===-7||z===-56){
+  put(wood,9.02,.49,z,.62,.98,5.54)
+  put(0xd6ba93,9.02,1,z,.75,.064,5.68)
+  put(light,8.69,.926,z,.04,.026,5.51)
+  for(let n=0;n<42;n++)put(0xa5734e,8.707,.46,z-2.65+n*.129,.031,.87,.083)
+  for(const t of [-1.45,-.61,2.06]){
+   put(steel,8.37,.34,z+t,.07,.68,.07,0,'round')
+   put(steel,8.37,.031,z+t,.45,.062,.45,0,'round')
+   put(wood,8.37,.704,z+t,.41,.077,.41,0,'round')
+   put(white,8.83,1.049,z+t,.187,.025,.187,0,'round')
+   put(white,8.83,1.105,z+t,.106,.096,.106,0,'pot')
+  }
+ }
+ else {
+  put(bay===1?0xab8561:0x866147,10.79,1.69,z,.17,3.38,7)
+  for(let i=0;i<26;i++)put(wood,10.65,1.68,z+i*.265-3.32,.11,3.36,.034)
+  if(bay===2){
+   for(let j=0;j<3;j++){
+    put(wood,10.31,.99+j*.71,z,.67,.07,5.9)
+    put(light,10.04,.94+j*.71,z,.03,.021,5.86)
+    for(let k=0;k<10;k++){
+     const x=10.28,t=z+k*.55-2.52,size=.13+rand()*.23
+     if(z===-14 && k%4!==3)continue
+     put(k%3?white:0xc88d54,x,1.03+j*.71+size/2,t,size,size,size,0,'pot')
+     if(k%2)put(0xffffff,x,1.2+j*.71+size,t,.45,.48,1,.2,'spray1',-1.57)
+    }
+   }
+  }else{
+   for(let i=0;i<3;i++){
+    const t=z+(i-1)*2.12
+    put(wood,9.38,.77,t,1.13,.074,1.13,0,'round')
+    put(steel,9.38,.38,t,.095,.76,.095,0,'round')
+    put(steel,9.38,.032,t,.54,.06,.54,0,'round')
+    put(white,9.36,.9,t,.127,.18,.127,0,'pot')
+    put(0xffffff,9.36,1.13,t,.31,.37,1,0,'spray3',-1.57)
+    for(const dir of [-1,1]){
+     const x=9.38+dir*.71
+     chairPoses.push([x,t,(dir===1?0:Math.PI)+.09*Math.sin(t+dir)])
+     put(white,9.38+dir*.35,.83,t,.21,.027,.21,0,'round')
+     put(white,9.38+dir*.35,.89,t,.11,.1,.11,0,'pot')
+    }
+   }
+  }
+ }
+ put(wood,9.4,1.65,z-3.48,3.1,3.3,.06)
+ if(bay===1){
+  const t=z+3.04
+  put(0xae7350,8.32,.32,t,.58,.64,.58,0,'pot')
+  houseplant(put,shapes,8.32,.64,t)
+ }
+ for(let k=0;k<4;k++){
+  const t=z-3.5+k*1.75
+  put(chrome,7.91,.123,t+.875,.085,.246,1.75)
+  put(steel,7.9,1.7,t,.088,3.4,.065)
+  put(0xb7d1ce,7.91,1.69,t+.875,1.75,3.38,1,0,'window',-Math.PI/2)
+  if(bay===2 && k%2===0)continue
+  put(steel,8.7,2.9,t,.014,.94,.014)
+  put(light,8.7,2.39,t,.32,.32,.32,0,'globe')
+  put(0x925e28,8.7,2.53,t,.42,.102,.42,0,'round')
+ }
+ put(wood,7.8,3.47,z,.24,.33,7)
+ put(light,7.66,3.36,z,.032,.045,7)
+ put(wood,7.94,3.71,z,.23,.069,7)
+ put(chrome,-4.6,.53,z,.064,1.06,.064,0,'round')
+ put(chrome,-4.6,.53,z+3.5,.064,1.06,.064,0,'round')
+
+}
+for(const y of [.29,.58,1.06])put(chrome,-4.6,y,-30,y===1.06?.09:.026,y===1.06?.09:.026,130,0,'roundPipe')
+const airTime={value:0}
+const decor=Object.assign(promenade(shapes,put,airTime,loader,map),shops)
+const updateBoards=directories(shapes,put,decor)
+// Spandrel glass picks up the diffuse river skyline above the live shop windows.
+decor.fascia=new T.MeshStandardMaterial({color:0x83a4ae,metalness:.91,roughness:.23})
+const polished=[decor.pool,decor.stream,decor.brass,decor.foot,decor.fascia],hidden=[...reflectors]
+// Japanese zelkova, Poly Haven CC0 https://polyhaven.com/a/japanese_zelkova_bark
+const bark=loader.load(new URL('./zelkova.webp',import.meta.url).href)
+const relief=loader.load(new URL('./zelkova-normal.webp',import.meta.url).href)
+bark.colorSpace=T.SRGBColorSpace
+for(const tex of [bark,relief]){
+ tex.wrapS=tex.wrapT=T.RepeatWrapping
+ tex.anisotropy=4
+}
+decor.zelkova=new T.MeshStandardMaterial({
+ map:bark,normalMap:relief,normalScale:new T.Vector2(1.2,1.2),roughness:.92,vertexColors:true
+})
+const planting=plant(put,rand,shapes)
+meadow(put,shapes,beds,planting.flowers)
+const finishes=furniture(put,shapes,seats,map,chairPoses)
+put(0x6a9299,0,-2,-40,360,1,380)
+onBank=true
+buildEstuary(put,shapes,{white,glass,steel,wood,light,chrome})
+put(white,trackX,trackTop-.108,-30,1.96,.216,314)
+put(0x34464b,trackX,trackTop-.012,-30,1.72,.026,314)
+for(const dir of [-1,1]){
+ put(steel,trackX+dir*.68,trackTop+.008,-30,.106,.021,314)
+ put(0x15272c,trackX+dir*.79,trackTop,-30,.056,.025,314)
+}
+for(const x of [trackX-.98,trackX+.98]){
+ put(steel,x,trackTop-.102,-30,.054,.073,314)
+ put(0xfbb65b,x,trackTop-.042,-30,.058,.026,314)
+}
+for(let z=124;z>-187;z-=18){
+ put(white,trackX,.16,z,.42,2.21,.69)
+ put(steel,trackX,-.77,z,.89,.57,1.12)
+ put(steel,trackX,trackTop-.26,z,1.84,.12,.96)
+ for(const dir of [-1,1])put(white,trackX+.34*dir,trackTop-.67,z,.27,1.05,.51,-dir*.74)
+}
+buildBank(put,shapes,rand,{white,steel,glass,wood,chrome})
+decor.drum=skyline(put,shapes,{white,steel,chrome})
+for(const {type,color,items,onBank} of groups.values()){
+ const isTree=type.startsWith('canopy')
+ const material=decor[type] ?? (/^(quay|chair|sofa)-/.test(type)?finishes[type.split('-')[1]]:
+  isTree?crownMaterial(flora,color,type==='canopyBed'||type==='canopyTrail'):
+  ['bread','records','coffee'].includes(type)?new T.MeshBasicMaterial({map:cafe,color:0xe0d6c5,toneMapped:false}):
+  type==='window'||type==='solar'?new T.MeshStandardMaterial({color,side:T.DoubleSide,transparent:true,opacity:type==='solar'?.24:.14,metalness:.72,roughness:.1,depthWrite:false}):
+  color===light?new T.MeshBasicMaterial({color:new T.Color(color).multiplyScalar(2.4)}):
+  type.startsWith('spray')
+  ? new T.MeshStandardMaterial({map:flora,alphaTest:.81,side:T.DoubleSide,emissiveMap:flora,emissive:0x656036})
+  : new T.MeshStandardMaterial({color,roughness:color===glass?.14:.42,metalness:color===chrome?.88:color===steel||color===glass?.47:.06}))
+ if(!onBank && color===chrome){
+  material.roughness=.18
+  polished.push(material)
+ }
+ if(type==='window'){
+  material.opacity=.12
+  material.roughness=.08
+  polished.push(material)
+ }
+ if(type==='folium'||type.startsWith('bloom')||type==='border'){material.side=T.DoubleSide;material.vertexColors=true;material.roughness=.71}
+ if(type==='twig')weather(material,'bark',map)
+ if(type==='rock')weather(material,'rock',map)
+ if(color===wood||color===0xb58151)weather(material,'wood',map)
+ if(type==='solar')photovoltaic(material)
+ if(color===wood || color===0x805234 || color===0xab8561 || color===0x866147){
+  material.emissive.setHex(0x492207)
+  material.emissiveIntensity=onBank ? .53 : .87
+ }
+ if(onBank && type!=='drum' && !isTree && !type.startsWith('spray') && color!==light && color!==wood && type!=='rock' && type!=='twig'){
+  estuaryLight(material,color===glass && type==='box',sun)
+ }
+ if(type.startsWith('spray')){
+  const beam=sun.target.position.clone().sub(sun.position).normalize()
+  material.onBeforeCompile=shader=>{
+   shader.uniforms.beam={value:beam}
+   shader.fragmentShader='uniform vec3 beam;\n'+shader.fragmentShader
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    if(diffuseColor.g > .77 && diffuseColor.r > diffuseColor.g*.73 && diffuseColor.b > diffuseColor.g*.59) discard;
+    diffuseColor.rgb *= vec3(.49,.61,.49)*mix(.36,1.,smoothstep(.02,.43,fract(vMapUv.y*2.)));
+   `).replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    float glow=pow(max(dot(normalize(vViewPosition),mat3(viewMatrix)*beam),0.),4.);
+    totalEmissiveRadiance+=diffuseColor.rgb*vec3(.69,.56,.23)*glow*(.41+.77*smoothstep(.02,.36,fract(vMapUv.y*2.)));
+   `)
+  }
+ }
+ if(isTree||type.startsWith('bloom')||type==='blade'||type.startsWith('spray'))breeze(material,type,airTime)
+ const mesh=new T.InstancedMesh(shapes[type],material,items.length)
+ items.forEach((m,i)=>mesh.setMatrixAt(i,m))
+ if(type==='pool'||type==='stream')hidden.push(mesh)
+ mesh.receiveShadow=type!=='fascia'
+ mesh.castShadow=!isTree && !material.transparent
+ scene.add(mesh)
+}
+const moveCat=tabby(scene,camera.position)
+const pedestrians=strollers(scene,camera.position)
+const {cast,ready:guestsReady,serve}=staffAndGuests(scene,renderer,airTime)
+const ready=Promise.all([guestsReady,pedestrians.ready])
+const train=shuttle()
+const nextPass=passageClock(train)
+scene.add(train)
+camera.position.set(1.15,1.62,-5.96)
+const portrait=innerWidth < innerHeight
+let yaw=portrait ? .878 : .292,pitch=portrait ? .208 : .135,drag=null
+const keys=new Set()
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e}
+canvas.onpointermove=e=>{
+ if(drag?.pointerId!==e.pointerId)return
+ yaw-=(e.clientX-drag.clientX)*.004
+ pitch=T.MathUtils.clamp(pitch-(e.clientY-drag.clientY)*.004,-1.25,1.25)
+ drag=e
+}
+canvas.onlostpointercapture=()=>drag=null
+window.onkeydown=e=>keys.add(e.code)
+window.onkeyup=e=>keys.delete(e.code)
+window.onblur=()=>keys.clear()
+document.querySelectorAll('button').forEach((b,i)=>{
+ const key=i?'ArrowDown':'ArrowUp'
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(key)}
+ b.onlostpointercapture=()=>keys.delete(key)
+})
+// A wider apron at each break in the planting gives access to the rail.
+function walkable(x,z,from){
+ if(!clearOfTabby(x,z,from)||!pedestrians.clear(x,z,from))return false
+ if(!clearOfShops(x,z)||!clearOfFixtures(x,z)||!clearOfVisitors(x,z)||x < edge(z)+.31)return false
+ if(x < -4.27 || x > 7.35 || z < -76 || z > 15)return false
+ if(x>6.32 && Math.abs(z-7*Math.round(z/7))<.62)return false
+ for(const center of seats){
+  if(Math.abs(x-5)<.84 && Math.abs(z-center)<1.86)return false
+ }
+ return true
+}
+
+// Ambient wildlife lives only in the walk, outside the static architectural export.
+const animateWildlife=wildlife(scene,planting,airTime)
+const traffic=new T.Group()
+scene.add(traffic)
+hidden.push(traffic)
+const animateCouriers=couriers(traffic)
+for(const fleet of [train,traffic])fleet.traverse(o=>{
+ const m=o.material
+ if(m?.isMeshPhysicalMaterial||(m?.isMeshStandardMaterial&&m.transparent))polished.push(m)
+})
+Promise.all([loaded,ready]).then(()=>{
+ if(location.search!=='?export'){
+  polish(renderer,scene,polished,hidden)
+  renderer.shadowMap.needsUpdate=true
+ }
+})
+const move=walker(camera,walkable)
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let last=0,elapsed=0
+renderer.setAnimationLoop(t=>{
+ const dt=Math.min((t-last)/1000,.08)
+ last=t
+ const f=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
+ const r=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
+ yaw+=dt*(Number(keys.has('ArrowLeft'))-Number(keys.has('ArrowRight')))
+ move(dt,f,r,yaw,pitch,reducedMotion.matches)
+ elapsed+=dt
+ renderAt(elapsed)
+})
+function renderAt(elapsed){
+ moveCat(elapsed)
+ serve(elapsed)
+ pedestrians.update(elapsed)
+ animateWildlife(elapsed,camera.position)
+ const roverZ=animateCouriers(elapsed,camera.position)
+ river.material.uniforms.seconds.value=elapsed
+ train.position.z=shuttleZ(elapsed)
+ updateBoards(elapsed,camera.position,roverZ,nextPass,reducedMotion.matches)
+
+ hills.position.copy(camera.position)
+ followSky(camera)
+ renderer.render(scene,camera)
+}
+if(location.search==='?export'){
+ await Promise.all([loaded,ready])
+ const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js')
+ const model=new T.Scene()
+ for(const child of scene.children)if(child.isInstancedMesh||child===train||child===cast||child===floor)model.add(child.clone())
+ const data=await new GLTFExporter().parseAsync(model,{binary:true})
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([data]))
+ a.download='RiverGardens.glb'
+ a.click()
+}

@@ -1,0 +1,571 @@
+import {terrace} from './terrace.js'
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+
+// One tenant per seven-metre bay. The trade follows the furniture city.js already
+// puts behind the glass. `door` is the end pane holding the entrance.
+const tenants=[
+ {z:21,name:'花と茶',latin:'HANA TO CHA',line:'中国茶・茶菓子',trade:'tea',hours:'11 – 18',rest:'火',door:1,paint:0x39453a,sign:'round'},
+ {z:14,name:'土の音',latin:'TSUCHINOTO',line:'日々の器',trade:'pottery',hours:'11 – 19',rest:'水',door:1,paint:0x5a4a3e,sign:'plate'},
+ {z:7,name:'雨音',latin:'AMAOTO',line:'甘味と抹茶',trade:'sweets',hours:'10 – 18',rest:'木',door:-1,paint:0x54402f,sign:'tall',noren:'#6f7f62'},
+ {z:0,name:'みなも食堂',latin:'MINAMO KITCHEN',line:'朝ごはん・定食',trade:'dining',hours:'7 – 21',rest:'月',door:1,paint:0x2f4b52,sign:'plate',menu:['焼魚定食  1,100','だし巻き   850','朝のお粥   780','季節の小鉢  420']},
+ {z:-7,name:'水際珈琲',latin:'MIGIWA COFFEE',line:'自家焙煎',trade:'coffee',hours:'7 – 19',rest:'無休',door:-1,paint:0x2b3835,sign:'round',menu:['本日の珈琲  520','水出し    600','カフェラテ  620','豆 100g   980']},
+ {z:-14,name:'頁舎',latin:'PAGE HOUSE',line:'本と読書室',trade:'books',hours:'10 – 20',rest:'火',door:-1,paint:0x2c4150,sign:'tall'},
+ {z:-21,name:'しずく',latin:'SHIZUKU GELATO',line:'氷菓',trade:'gelato',hours:'11 – 20',rest:'無休',door:1,paint:0x8c5a4b,sign:'round',awning:0x9db3ac,menu:['ミルクと塩  480','焙じ茶    520','柚子     500','ピスタチオ  580']},
+ {z:-28,name:'灯',latin:'TOMOSHIBI',line:'葡萄酒と小皿',trade:'wine',hours:'15 – 23',rest:'日',door:1,paint:0x4b2a2b,sign:'tall'},
+ {z:-35,name:'茶寮 翠',latin:'SUI TEA ROOM',line:'煎茶・抹茶・焙じ茶',trade:'tea',hours:'10 – 18',rest:'水',door:-1,paint:0x47392c,sign:'plate',noren:'#36533f'},
+ {z:-42,name:'草木舎',latin:'SOMOKUSHA',line:'切花と鉢植え',trade:'flowers',hours:'9 – 18',rest:'木',door:1,paint:0x3c5141,sign:'round'},
+ {z:-49,name:'余韻',latin:'YOIN RECORDS',line:'音盤と珈琲',trade:'records',hours:'12 – 22',rest:'月',door:-1,paint:0x33343a,sign:'plate'},
+ {z:-56,name:'麦と窯',latin:'MUGI TO KAMA',line:'薪窯のパン',trade:'bakery',hours:'7 – 売切',rest:'月',door:-1,paint:0x6d4a2f,sign:'plate',awning:0xa65f3d,menu:['田舎パン   680','クロワッサン 320','あんバター  380','食パン    540']},
+ {z:-63,name:'川瀬',latin:'KAWASE SOBA',line:'手打ち蕎麦',trade:'noodles',hours:'11 – 15',rest:'水',door:-1,paint:0x3f3026,sign:'tall',noren:'#283c56',lantern:true},
+ {z:-70,name:'水月',latin:'SUIGETSU',line:'陶と硝子',trade:'pottery',hours:'11 – 18',rest:'火',door:1,paint:0x46545a,sign:'round'},
+ {z:-77,name:'汀',latin:'MIGIWA RAMEN',line:'湯麺',trade:'noodles',hours:'11 – 22',rest:'無休',door:1,paint:0x58302a,sign:'tall',noren:'#8c3d2c',lantern:true},
+ {z:-84,name:'朝凪',latin:'ASANAGI',line:'洋食',trade:'dining',hours:'8 – 20',rest:'木',door:1,paint:0x344a54,sign:'plate'}
+]
+const serif='"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif'
+// The only freestanding objects on the shop side of the arcade.
+const herbPots=[7.2,-3.41,-11.99,-19.72,-27.32,-38.65,-52.03,-60.4,-71.3]
+const menuBoards=tenants.filter(t=>t.menu).map(t=>t.z+t.door*1.575)
+export function clearOfShops(x,z){
+ if(x>7.16 && menuBoards.some(t=>Math.abs(t-z)<.58))return false
+ return x<5.68||herbPots.every(t=>Math.hypot(x-6.38,z-t)>.655)
+}
+
+const sans='"Avenir Next","Helvetica Neue",Arial,sans-serif'
+const css=hex=>'#'+hex.toString(16).padStart(6,'0')
+
+// Pixel rectangles inside each tenant's 512 x 1024 section of the print sheet.
+const region={
+ fascia:[0,0,512,80],sign:[0,88,240,400],round:[0,88,240,240],plate:[0,88,240,187],tall:[0,88,160,400],
+ menu:[256,88,256,344],noren:[256,88,256,104],open:[256,436,192,58],
+ window:[0,496,512,330],hours:[0,832,250,190],card:[256,832,190,190]
+}
+function sheet(){
+ const canvas=document.createElement('canvas')
+ canvas.width=4096;canvas.height=2048
+ const c=canvas.getContext('2d')
+ // Almost clear cream keeps filtered lettering free of dark fringes.
+ c.fillStyle='rgba(255,255,255,.012)'
+ c.fillRect(0,0,4096,2048)
+ const cream='#fff3dc'
+ function text(s,x,y,size,{face=serif,weight=500,color=cream,align='left',track=0,fit=0}={}){
+  c.fillStyle=color
+  c.textAlign=align
+  c.font=`${weight} ${size}px ${face}`
+  if('letterSpacing' in c)c.letterSpacing=track+'px'
+  if(fit)c.fillText(s,x,y,fit)
+  else c.fillText(s,x,y)
+ }
+ function fill(name,color){
+  c.fillStyle=color
+  c.fillRect(...region[name])
+ }
+ tenants.forEach((shop,i)=>{
+  c.save()
+  c.translate(i%8*512,Math.floor(i/8)*1024)
+  const ink=css(shop.paint)
+  // Lettering above the entrance, sized to read from the opposite rail.
+  text(shop.name,6,58,52,{weight:600,track:7})
+  const end=24+[...shop.name].length*59
+  text(shop.latin,end,54,23,{face:sans,track:4,fit:500-end})
+
+  const pale=['books','gelato','sweets','bakery','flowers'].includes(shop.trade)
+  const paper=pale?'#eee2ca':ink,mark=pale?ink:cream
+  fill('sign',paper)
+  if(shop.sign==='tall'){
+   const letters=[...shop.name],size=Math.min(96,270/letters.length)
+   letters.forEach((s,j)=>text(s,80,88+(290-size*letters.length*1.08)/2+size*(.92+j*1.08),size,{align:'center',color:mark,weight:600}))
+   c.fillStyle=mark;c.fillRect(60,392,40,2)
+   text(shop.line,80,424,19,{align:'center',color:mark,fit:142})
+   text(shop.hours,80,456,18,{face:sans,align:'center',color:mark})
+  }else{
+   const [,top,w,h]=region[shop.sign],middle=top+h/2
+   c.strokeStyle=mark;c.lineWidth=2
+   if(shop.sign==='round'){c.beginPath();c.arc(w/2,middle,108,0,Math.PI*2);c.stroke()}
+   else c.strokeRect(9,top+9,w-18,h-18)
+   text(shop.name,w/2,middle+11,Math.min(62,178/[...shop.name].length),{align:'center',color:mark,weight:600})
+   text(shop.latin,w/2,middle+43,14,{face:sans,align:'center',color:mark,track:1,fit:164})
+   text(shop.line,w/2,middle-46,16,{align:'center',color:mark,fit:142})
+  }
+
+  if(shop.noren){
+   fill('noren',shop.noren)
+   const letters=[...shop.name.replace(' ','')]
+   letters.forEach((s,j)=>text(s,256+256*(j+.5)/letters.length,164,62,{align:'center',weight:600}))
+  }else if(shop.menu){
+   fill('menu','#26302c')
+   text('本日の品',276,130,27)
+   text(shop.latin,492,128,11,{face:sans,align:'right',fit:100})
+   c.fillStyle='#d7a66a';c.fillRect(276,146,216,2)
+   shop.menu.forEach((row,j)=>{
+    const [label,price]=row.trim().split(/\s+(?=[\d,]+$)/)
+    text(label,276,192+j*46,22,{fit:142})
+    text(price,492,192+j*46,19,{face:sans,align:'right'})
+   })
+   text('どうぞ、ごゆっくり',384,400,18,{align:'center',color:'#e3bb80'})
+  }
+  fill('open','#e5d3ae')
+  text('営業中',268,474,27,{color:'#49301e',weight:600})
+  text('OPEN',438,472,18,{face:sans,color:'#49301e',align:'right',track:1})
+
+  // A small vinyl-cut logo, not a poster covering the interior.
+  text(shop.name,256,610,Math.min(92,430/[...shop.name].length),{align:'center',weight:500,track:4})
+  text(shop.latin,256,656,24,{face:sans,align:'center',track:5,fit:430})
+  c.fillStyle=cream;c.fillRect(232,684,48,2)
+  text(shop.line,256,724,26,{align:'center',track:2})
+  text(shop.hours,256,768,21,{face:sans,align:'center',track:2})
+  text('営業時間',10,862,19)
+  text(shop.hours,10,900,31,{face:sans,fit:228})
+  text(shop.rest==='無休'?'年中無休':'定休日　'+shop.rest+'曜',10,940,20)
+  text('水庭区 '+(i+1)+'番館',10,978,17)
+
+  // Book jackets, record sleeves and boxed goods share a set of quiet graphics.
+  const palettes=[['#ead6b0','#b95f3d','#31505c'],['#243f4a','#dfb166','#e9dfcb'],['#b86c50','#f1dfbc','#3d4d42'],['#dedbc9','#5c7668','#c78545']]
+  const [ground,a,b]=palettes[i%4]
+  fill('card',ground)
+  c.save()
+  c.beginPath();c.rect(...region.card);c.clip()
+  c.fillStyle=a;c.beginPath();c.arc(365,912,48,0,Math.PI*2);c.fill()
+  c.strokeStyle=b;c.lineWidth=5
+  for(let j=0;j<5;j++){
+   c.beginPath()
+   for(let k=0;k<=190;k+=5)c.lineTo(256+k,932+j*13+9*Math.sin(k*.035+i+j*.35))
+   c.stroke()
+  }
+  c.restore()
+  text(shop.trade==='records'?'余韻':'水辺',270,862,21,{color:b,weight:600})
+  c.restore()
+ })
+ const map=new T.CanvasTexture(canvas)
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=8
+ return map
+}
+
+// Everything bespoke is baked into five world-space meshes. Common joinery is
+// sent to the parent's existing wood and steel batches.
+export function storefronts(shapes,put,{wood,steel}){
+ const bins={shopGoods:[],shopGlaze:[],shopBrass:[],shopGlow:[],shopPrint:[]}
+ const pose=new T.Object3D(),tint=new T.Color()
+ const box=new T.BoxGeometry(),rod=new T.CylinderGeometry(.5,.5,1,12),ball=new T.SphereGeometry(.5,14,10)
+ // Petals and stems are only centimetres across.
+ const bead=new T.SphereGeometry(.5,6,4),stem=new T.CylinderGeometry(.5,.5,1,5)
+ const ring=new T.TorusGeometry(.5,.07,6,20),cone=new T.ConeGeometry(.5,1,12)
+ const lathe=points=>new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),20)
+ const bowl=lathe([[0,0],[.23,0],[.24,.07],[.4,.23],[.5,.5],[.47,.5],[.36,.25],[0,.12]])
+ const plate=lathe([[0,0],[.3,0],[.5,.09],[.49,.12],[.29,.04],[0,.04]])
+ const cup=lathe([[0,0],[.34,0],[.45,.12],[.5,1],[.45,1],[.4,.16],[0,.12]])
+ const body=lathe([[0,0],[.3,0],[.47,.18],[.5,.42],[.4,.7],[.2,.82],[0,.84]])
+ const bottle=lathe([[0,0],[.48,0],[.5,.03],[.5,.58],[.43,.68],[.18,.76],[.16,.96],[.19,.97],[.19,1],[0,1]])
+ const vases=[
+  body,
+  lathe([[0,0],[.25,0],[.47,.25],[.5,.48],[.3,.72],[.15,.8],[.17,1],[.12,1],[0,.8]]),
+  lathe([[0,0],[.3,0],[.34,.4],[.5,.94],[.48,1],[.42,.96],[0,.4]]),
+  lathe([[0,0],[.42,0],[.5,.1],[.46,.7],[.26,.86],[.28,1],[.22,1],[0,.82]])
+ ]
+ const spout=new T.TubeGeometry(new T.CatmullRomCurve3([
+  new T.Vector3(0,0,0),new T.Vector3(0,.18,.42),new T.Vector3(0,.72,.58),new T.Vector3(0,1,1)]),12,.09,7)
+ // Taper and fold the dough around a crescent. Broad fluting survives
+ // a walk past the bakery without a separate texture on each pastry.
+ const croissant=new T.TorusGeometry(.405,1,10,48,Math.PI*1.13)
+ const pos=croissant.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const u=(i%49)/48,a=u*Math.PI*1.13
+  const b=Math.floor(i/49)*Math.PI/5
+  const k=.052+.208*Math.pow(Math.sin(u*Math.PI),1.44)
+  const r=k*(1+.1*Math.cos(54*u+1.1*Math.sin(b)))
+  const d=.405+r*Math.cos(b)
+  pos.setXYZ(i,d*Math.cos(a),d*Math.sin(a),r*.87*Math.sin(b))
+ }
+ croissant.computeVertexNormals()
+
+ function add(bin,shape,color,x,y,z,w=1,h=w,d=w,ry=0,rz=0,rx=0){
+  pose.position.set(x,y,z)
+  pose.scale.set(w,h,d)
+  pose.rotation.set(rx,ry,rz,'YXZ')
+  pose.updateMatrix()
+  const g=shape.index?shape.toNonIndexed():shape.clone()
+  g.applyMatrix4(pose.matrix)
+  const n=g.attributes.position.count,values=new Float32Array(n*3)
+  tint.set(color)
+  for(let i=0;i<n;i++)tint.toArray(values,i*3)
+  g.setAttribute('color',new T.BufferAttribute(values,3))
+  bins[bin].push(g)
+  return g
+ }
+ const goods=(...a)=>add('shopGoods',...a),glaze=(...a)=>add('shopGlaze',...a)
+ const brass=(shape,...a)=>add('shopBrass',shape,0xa9824f,...a)
+ const glow=(shape,...a)=>add('shopGlow',shape,0xffc477,...a)
+
+ function print(shape,i,name,x,y,z,w,h,ry=-Math.PI/2,rz=0,rx=0){
+  const g=add('shopPrint',shape,0xffffff,x,y,z,w,h,1,ry,rz,rx)
+  const [left,top,wide,tall]=region[name],uv=g.attributes.uv
+  for(let k=0;k<uv.count;k++)uv.setXY(k,
+   (i%8*512+left+uv.getX(k)*wide)/4096,
+   1-(Math.floor(i/8)*1024+top+(1-uv.getY(k))*tall)/2048)
+ }
+ const card=new T.PlaneGeometry(),disc=new T.CircleGeometry(.5,40)
+
+ function books(x,y,z,count,seed=0){
+  const cloth=[0x324c57,0xb56e49,0xe2d0a9,0x65744f,0x7b3f38,0xc59b50]
+  let t=z
+  for(let k=0;k<count;k++){
+   const w=.022+(k*7+seed)%4*.007,h=.205+(k*5+seed)%5*.017
+   goods(box,cloth[(k*k+seed+k)%6],x,y+h/2,t+w/2,.155,h,w,0,0,k===count-1?-.09:0)
+   goods(box,0xe9dab7,x-.079,y+h*.74,t+w/2,.002,h*.1,w*.72)
+   t+=w+.003
+  }
+ }
+ // A jacket standing face out on a small brass easel.
+ function cover(i,x,y,z,w=.23,h=.3){
+  goods(box,0xe9dfcb,x,y+h/2+.015,z,.022,h,w,0,-.17)
+  print(card,i,'card',x-.0135,y+h/2+.015,z,w*.97,h*.97,-Math.PI/2,0,-.17)
+  for(const s of [-.28,.28])brass(box,x-.01,y+.01,z+w*s,.12,.012,.01)
+ }
+ function teapot(x,y,z,size,color,dir=1){
+  glaze(body,color,x,y,z,size,size*.82,size)
+  glaze(ball,color,x,y+size*.735,z,size*.14)
+  glaze(spout,color,x,y+size*.25,z+dir*size*.37,size,size*.47,size*dir*.45)
+  // Overhead bamboo handle.
+  goods(ring,0xb58750,x,y+size*.68,z,size*.83,size*.95,size*.6,Math.PI/2)
+ }
+ function loaf(x,y,z,w,d,tone=0xb97840){
+  goods(ball,tone,x,y+w*.29,z,w,w*.65,d)
+  for(let k=-1;k<=1;k++)goods(box,0xf0cf98,x-.01,y+w*.6,z+k*d*.2,w*.5,.012,.018,.5)
+ }
+ function pastry(x,y,z,s=.13,turn=0){
+  goods(croissant,0xbe7631,x,y+s*.2,z,s,s,s,turn,0,Math.PI/2)
+ }
+ function tray(x,y,z,d){goods(box,0xb98b59,x,y+.011,z,.27,.022,d)}
+
+ const displays={
+  books(i,y,z){
+   books(8.16,y,z-.69,11,i)
+   cover(i,8.1,y,z-.16)
+   cover((i+3)%16,8.1,y,z+.14,.21,.28)
+   for(let k=0;k<5;k++)goods(box,[0xd8c6a2,0x7a4437,0x3d5862][k%3],8.13,y+.017+k*.034,z+.48,.19,.031,.27,.08*k)
+   // Reading glasses left on the top volume.
+   for(const s of [-.033,.033])brass(ring,8.09,y+.181,z+.48+s,.056,.056,.04,0,0,Math.PI/2)
+  },
+  pottery(i,y,z,n){
+   const clay=[0xe5dac3,0x6f8a8b,0xa66a48,0x36494b,0xc1a987]
+   for(let k=0;k<5;k++){
+    const s=.15+(k*3+n+i)%4*.025
+    glaze(vases[(k+n)%4],clay[(k+n+i)%5],8.15+.04*(k%2),y,z-.61+k*.25,s,s*(1.3+(k+n)%3*.32),s)
+   }
+   for(let k=0;k<4;k++)glaze(bowl,clay[(n+i)%5],8.12,y+k*.033,z+.63,.18,.16,.18)
+   glaze(plate,clay[(n+2)%5],8.25,y+.15,z+.18,.28,.28,.28,0,Math.PI/2)
+  },
+  tea(i,y,z,n){
+   tray(8.12,y,z-.34,.65)
+   teapot(8.14,y+.022,z-.42,.2,n%2?0x79634c:0x3a5048)
+   for(const s of [-.15,-.03])glaze(cup,0xe5decb,8.07,y+.022,z+s,.073,.075,.073)
+   for(let k=0;k<4;k++){
+    const t=z+.22+k*.13,h=k%2?.15:.2
+    goods(rod,[0x405b48,0xc8a35e,0x874b37,0xd9ccb0][k],8.17,y+h/2,t,.105,h,.105)
+    goods(rod,0xe9dfc9,8.17,y+h*.5,t,.107,h*.4,.107)
+    brass(rod,8.17,y+h+.004,t,.107,.012,.107)
+   }
+   // Bamboo whisk drying on its stand.
+   glaze(vases[3],0xd8ceba,8.07,y,z+.17,.065,.05,.065)
+   goods(cone,0xcfaa6a,8.07,y+.085,z+.17,.066,.09,.066,0,Math.PI)
+  },
+  sweets(i,y,z){
+   for(let j=0;j<3;j++){
+    const t=z-.5+j*.46,h=.06+.055*(j%2)
+    glaze(rod,0x43352c,8.13,y+h/2,t,.05,h,.05)
+    glaze(plate,0x3b302b,8.13,y+h,t,.29,.24,.29)
+    for(let k=0;k<5;k++){
+     const a=k*Math.PI*.4
+     goods(ball,[0xe8b5ad,0xf0e7d2,0xa4ab72][j],8.13+.07*Math.cos(a),y+h+.035,t+.07*Math.sin(a),.066,.054,.066)
+    }
+    goods(ball,[0xf0e7d2,0xa4ab72,0xe8b5ad][j],8.13,y+h+.064,t,.066,.054,.066)
+   }
+  },
+  dining(i,y,z,n){
+   tray(8.13,y,z-.33,.54)
+   glaze(bowl,0x7c3e30,8.12,y+.022,z-.49,.15,.17,.15)
+   glaze(plate,0xe8dfca,8.12,y+.022,z-.25,.24,.2,.24)
+   goods(ball,0xe2b34b,8.12,y+.058,z-.25,.1,.055,.17)
+   goods(box,0x5a7445,8.17,y+.05,z-.17,.04,.025,.06,.6)
+   for(const s of [0,.013])goods(box,0x4e3022,8.012+s,y+.028,z-.33,.006,.006,.22)
+   for(let k=0;k<3;k++)glaze(bottle,[0x53653c,0xb88b42,0x374a3d][k],8.18,y,z+.12+k*.11,.073,.25+k*.025,.073)
+   glaze(bowl,0x52777d,8.12,y,z+.59,.24,.24,.24)
+   for(let k=0;k<4;k++)goods(ball,n%2?0xc9542f:0xe3b844,8.12+.047*Math.cos(k*1.8),y+.115+.015*k,z+.59+.047*Math.sin(k*1.8),.078,.071,.087)
+  },
+  wine(i,y,z,n){
+   for(let k=0;k<6;k++){
+    const t=z-.65+k*.115,h=.29+.015*(k%3)
+    glaze(bottle,[0x263b2c,0x471f27,0x796236][(k+n)%3],8.17,y,t,.081,h,.081)
+    goods(rod,0xe7dabd,8.17,y+h*.34,t,.083,h*.24,.083)
+    goods(rod,[0x8b3e36,0xb38b45][k%2],8.17,y+h*.94,t,.034,h*.13,.034)
+   }
+   for(let k=0;k<3;k++){
+    goods(box,0xa67c4b,8.13,y+.04+k*.095,z+.41,.22,.012,.48)
+    for(let j=0;j<4;j++)if(k<2)glaze(rod,0x263b2c,8.09,y+.083+k*.095,z+.24+j*.11,.074,.2,.074,0,Math.PI/2)
+   }
+   for(const s of [-.24,.24])goods(box,0xa67c4b,8.13,y+.12,z+.41+s,.22,.24,.014)
+  },
+  gelato(i,y,z,n){
+   const flavour=[0xf2e7cf,0xb07a50,0xe9c95f,0x9cad77,0xd88c83,0x70463a]
+   goods(box,0xe9ddc6,8.14,y+.17,z,.16,.022,1.2)
+   for(const s of [-.57,.57])goods(box,0xe9ddc6,8.14,y+.08,z+s,.14,.16,.022)
+   for(let k=0;k<6;k++){
+    const t=z-.47+k*.19
+    goods(cone,0xc98f4b,8.14,y+.145,t,.077,.17,.077,0,Math.PI)
+    goods(ball,flavour[(k+n)%6],8.14,y+.258,t,.103)
+    if(k%2)goods(ball,flavour[(k+n+2)%6],8.14,y+.33,t+.007,.087)
+   }
+  },
+  records(i,y,z,n){
+   if(n%2){
+    for(let k=0;k<3;k++)cover((i+k*3)%16,8.12,y,z-.45+k*.42,.31,.31)
+    return
+   }
+   goods(box,0x6b4631,8.14,y+.045,z-.28,.29,.09,.43)
+   glaze(rod,0x191b1d,8.13,y+.099,z-.33,.27,.013,.27)
+   goods(rod,0xc46f43,8.13,y+.107,z-.33,.087,.004,.087)
+   brass(rod,8.23,y+.125,z-.12,.033,.06,.033)
+   brass(box,8.16,y+.145,z-.175,.16,.009,.009,-.65)
+   goods(box,0x78523a,8.16,y+.19,z+.17,.22,.38,.24)
+   for(const [h,s] of [[.13,.16],[.285,.085]]){
+    glaze(rod,0x25282b,8.047,y+h,z+.17,s,.012,s,0,Math.PI/2)
+    brass(ball,8.04,y+h,z+.17,s*.28,s*.28,s*.28)
+   }
+   for(let k=0;k<13;k++)goods(box,[0xd2b27a,0x3c555d,0xa75b42,0xe3d8c0][k%4],8.16,y+.145,z+.39+k*.021,.24,.29,.014)
+  },
+  noodles(i,y,z,n){
+   for(let j=0;j<2;j++){
+    const t=z-.45+j*.49
+    tray(8.13,y,t,.39)
+    glaze(bowl,j?0x823a2a:0x334c5b,8.14,y+.022,t,.25,.22,.25)
+    goods(rod,0xc78b45,8.14,y+.108,t,.205,.007,.205)
+    for(let k=0;k<5;k++)goods(ring,0xe9d09a,8.13+.025*Math.cos(k*2),y+.115+.003*k,t+.027*Math.sin(k*2),.12-k*.014,.12-k*.014,.055,0,0,Math.PI/2)
+    glaze(ball,0xf2dfac,8.18,y+.12,t+.044,.062,.028,.046)
+    glaze(ball,0xdb8c32,8.178,y+.132,t+.044,.028,.018,.027)
+    for(const s of [0,.014])goods(box,0x4b2b1d,8.013+s,y+.028,t,.006,.006,.23)
+   }
+   glaze(vases[1],0xd9cfba,8.17,y,z+.42,.11,.19,.11)
+   for(const s of [.52,.6])glaze(cup,0xd9cfba,8.11,y,z+s,.054,.047,.054)
+  },
+  flowers(i,y,z,n){
+   const petals=[0xeadfc6,0xd88a70,0xe1b952,0x9988ad]
+   for(let j=0;j<4;j++){
+    const t=z-.54+j*.36
+    glaze(vases[2],[0x71807b,0xa6785d,0xd3c8b1][(j+n)%3],8.16,y,t,.2,.25,.2)
+    for(let k=0;k<9;k++){
+     const a=k*2.4,r=.025+.012*k,h=.36+.14*Math.abs(Math.sin(k*2+j))
+     const x=8.16+Math.cos(a)*r,q=t+Math.sin(a)*r
+     goods(stem,0x586e3b,x,y+h/2+.06,q,.008,h,.008)
+     goods(bead,0x657b45,x+.025,y+h*.74,q,.065,.018,.032,a,.5)
+     for(let p=0;p<5;p++){
+      const b=p*Math.PI*.4
+      goods(bead,petals[(j+n)%4],x+.022*Math.cos(b),y+h+.065,q+.022*Math.sin(b),.036,.023,.036)
+     }
+     goods(bead,0xb58a3c,x,y+h+.072,q,.023)
+    }
+   }
+  }
+ }
+
+ tenants.forEach((shop,i)=>{
+  const {z,door:side,paint,trade}=shop
+  const d=z+side*2.625,leaf=d-side*.25,hinge=leaf+side*.5,latch=leaf-side*.5
+  // Painted frame and hinged leaf stand just proud of the shared glass plane.
+  for(const t of [d-.83,d+.83])goods(box,paint,7.845,1.68,t,.085,3.22,.07)
+  goods(box,paint,7.845,2.49,d,.085,.075,1.66)
+  goods(box,paint,7.845,1.26,hinge+side*.045,.075,2.42,.035)
+  for(const t of [hinge,latch])goods(box,paint,7.825,1.25,t,.052,2.35,.078)
+  goods(box,paint,7.825,2.39,leaf,.052,.085,1.04)
+  goods(box,paint,7.825,.18,leaf,.052,.3,1.04)
+  goods(box,paint,7.84,.16,d+side*.58,.052,.27,.5)
+  brass(box,7.796,.16,leaf,.006,.15,.91)
+  brass(box,7.76,.013,leaf,.13,.018,1.05)
+  for(const y of [.4,1.25,2.2])brass(rod,7.795,y,hinge+side*.035,.022,.115,.022)
+  if(shop.noren){
+   for(let k=1;k<9;k++)goods(box,paint,7.825,1.34,leaf-.5+k/9,.026,2.03,.017)
+   for(const y of [.86,1.62])goods(box,paint,7.826,y,leaf,.022,.026,.96)
+   brass(box,7.794,1.13,latch,.009,.22,.043)
+   // Three lightly rippled cloth panels hang on a bamboo rod.
+   goods(rod,0xb78c57,7.74,2.43,leaf,.026,1.2,.026,0,0,Math.PI/2)
+   for(const t of [-.54,.54])brass(box,7.785,2.43,leaf+t,.09,.022,.022)
+   for(let k=0;k<3;k++){
+    const cloth=new T.PlaneGeometry(1,1,10,5),p=cloth.attributes.position,uv=cloth.attributes.uv
+    for(let j=0;j<p.count;j++){
+     p.setZ(j,.018*Math.sin(p.getX(j)*8+k)*(1-uv.getY(j)))
+     uv.setX(j,(k+uv.getX(j))/3)
+    }
+    print(cloth,i,'noren',7.735,2.21,leaf+(k-1)*.357,.348,.425)
+   }
+  }else{
+   brass(rod,7.748,1.12,latch,.029,.63,.029)
+   for(const y of [.87,1.37])brass(rod,7.777,y,latch,.018,.06,.018,0,Math.PI/2)
+  }
+  goods(box,0x3c3933,7.54,.014,leaf,.34,.014,.86)
+  for(const t of [-.39,.39])goods(box,0x8a7657,7.54,.022,leaf+t,.31,.003,.015)
+  // The wooden open plate hangs from two cords on the entrance glass.
+  const tag=shop.noren?1.48:1.64,face=shop.noren?7.804:7.878
+  goods(box,0xe5d3ae,face,tag,leaf,.013,.093,.27)
+  print(card,i,'open',face-.008,tag,leaf,.263,.08)
+  for(const s of [-.07,.07])goods(box,0x58402e,face,tag+.085,leaf+s*.6,.004,.1,.004,0,0,-s*5)
+  print(card,i,'hours',7.884,1.3,d+side*.56,.36,.274)
+  print(card,i,'window',7.884,1.98,z+side*.875,1.02,.657)
+  print(card,i,'fascia',7.674,3.508,z-side*1.1,1.98,.309)
+
+  // Opal sconces flank the opening at lintel height.
+  for(const t of [d-.83,d+.83]){
+   brass(box,7.794,2.16,t,.018,.24,.06)
+   brass(rod,7.76,2.16,t,.02,.065,.02,0,Math.PI/2)
+   glow(rod,7.718,2.16,t,.067,.17,.067)
+   for(const y of [2.066,2.254])brass(rod,7.718,y,t,.075,.021,.075)
+  }
+  const s=z+side*1.95,hang=7.34
+  brass(box,7.36,3.22,s,.62,.023,.023)
+  brass(box,7.67,3.18,s,.018,.2,.065)
+  brass(box,7.57,3.14,s,.23,.014,.014,0,.69)
+  const [w,h]=shop.sign==='round'?[.54,.54]:shop.sign==='tall'?[.3,.75]:[.54,.421]
+  const y=3.12-h/2
+  for(const t of [-.1,.1])brass(rod,hang+t,3.15,s,.009,.13,.009)
+  if(shop.sign==='round')goods(rod.clone().rotateX(Math.PI/2),paint,hang,y,s,w+.025,h+.025,.044)
+  else goods(box,paint,hang,y,s,w+.025,h+.025,.044)
+  for(const dir of [-1,1])
+   print(shop.sign==='round'?disc:card,i,shop.sign,hang,y,s+dir*.0235,w,h,dir>0?0:Math.PI)
+
+  if(shop.lantern){
+   const t=d+side*.58
+   for(let k=0;k<9;k++){
+    const r=.12+.06*Math.sin((k+.5)*Math.PI/9)
+    add('shopGlow',ball,0xdc7743,7.61,2.65+k*.034,t,r*1.55,.047,r*1.55)
+   }
+   for(const q of [2.625,2.95])goods(rod,0x28231f,7.61,q,t,.16,.035,.16)
+   brass(box,7.65,3.06,t,.012,.2,.012)
+   brass(box,7.65,3.16,t,.12,.014,.014)
+  }
+  if(shop.awning){
+   const from=z-side*3.35,to=z+side*1.48,n=16,pitch=(to-from)/n,width=Math.abs(pitch)
+   for(let k=0;k<n;k++){
+    const t=from+(k+.5)*pitch,color=k%2?0xeee1c8:shop.awning
+    goods(box,color,7.445,3.145,t,.515,.013,width,0,.559)
+    goods(box,color,7.225,2.945,t,.012,.145,width)
+   }
+   brass(rod,7.23,3.02,(from+to)/2,.024,Math.abs(to-from),.024,0,0,Math.PI/2)
+  }
+  if(shop.menu){
+   const t=z-side*1.05
+   goods(box,0x8a6040,7.6,.64,t,.026,.76,.56,0,-.09)
+   print(card,i,'menu',7.583,.64,t,.5,.672,-Math.PI/2,0,-.09)
+   for(const q of [-.25,.25]){
+    goods(box,0x8a6040,7.57,.3,t+q,.026,.6,.028,0,-.09)
+    goods(box,0x8a6040,7.69,.49,t+q,.022,.99,.025,0,.1)
+   }
+  }
+
+  if(trade==='coffee'){
+   // Two-group machine, filter stand, gooseneck kettle and bean jars on the bar.
+   const t=z-.93,top=1.032
+   goods(box,0xd9d0bd,9.15,top+.29,t,.4,.2,.68)
+   goods(box,0x2d3230,9.18,top+.055,t,.38,.11,.68)
+   goods(box,0x2d3230,9.29,top+.16,t,.1,.14,.62)
+   brass(box,8.945,top+.29,t,.012,.026,.65)
+   for(const q of [-.18,.18]){
+    brass(rod,9.02,top+.18,t+q,.085,.055,.085)
+    goods(rod,0x4a2d20,8.94,top+.155,t+q,.03,.15,.03,0,Math.PI/2)
+    glaze(cup,0xf0e5d0,9.02,top+.11,t+q,.065,.047,.065)
+   }
+   for(let k=0;k<12;k++)glaze(cup,0xf0e5d0,9.07+.11*(k%2),top+.391+(k>7?.061:0),t-.27+(k%8>>1)*.17,.075,.06,.075)
+   const p=z+1.48
+   goods(box,0x9a6b43,9.08,top+.23,p,.16,.023,.69)
+   for(const q of [-.31,.31])brass(rod,9.08,top+.115,p+q,.018,.23,.018)
+   for(let k=-1;k<=1;k++){
+    glaze(cone,0xeee2cb,9.08,top+.285,p+k*.21,.125,.11,.125,0,Math.PI)
+    goods(rod,0x3a2115,9.08,top+.341,p+k*.21,.108,.004,.108)
+    glaze(body,0x5b2f1c,9.08,top,p+k*.21,.12,.14,.12)
+   }
+   glaze(body,0x3b4b48,9.02,top,z+.03,.17,.17,.17)
+   glaze(spout,0x3b4b48,9.02,top+.04,z-.04,.13,.16,.14,Math.PI)
+   goods(ring,0x6c4932,9.02,top+.09,z+.12,.13,.14,.1,Math.PI/2)
+   for(let k=0;k<3;k++){
+    const q=z+2.28+k*.18
+    glaze(rod,[0x4a2818,0x65391f,0x372015][k],9.12,top+.095,q,.13,.19,.13)
+    goods(rod,0xb98b59,9.12,top+.203,q,.14,.03,.14)
+    goods(box,0xeee2cb,9.052,top+.1,q,.006,.07,.07)
+   }
+  }else if(trade==='bakery'){
+   const top=1.032
+   for(const [k,q] of [-2.35,-1.04,-.12].entries()){
+    tray(9.14,top,z+q,.62)
+    if(k===0)for(let j=0;j<4;j++)goods(ball,0xbc793b,9.04+j*.06,top+.06+j*.012,z+q,.072,.066,.56,.08*j-.12)
+    else if(k===1)for(const r of [-.16,.16])loaf(9.15,top+.022,z+q+r,.24,.27)
+    else for(let j=0;j<6;j++)pastry(9.06+j%2*.15,top+.027,z+q-.19+(j>>1)*.19,.12,.3*j)
+   }
+   // A low, tiered table faces the glass between the two pairs of stools.
+   const t=z+.72
+   goods(box,0x9a6b43,8.2,.69,t,.4,.045,1.34)
+   for(const q of [-.6,.6])for(const x of [8.04,8.36])put(steel,x,.34,t+q,.028,.67,.028)
+   goods(box,0x9a6b43,8.31,.96,t,.2,.026,1.28)
+   for(const q of [-.58,.58])brass(rod,8.31,.83,t+q,.014,.25,.014)
+   for(let k=0;k<3;k++)loaf(8.11,.714,t-.42+k*.42,.2,.3,[0xb97840,0x8b532d,0xc98a4c][k])
+   for(let k=0;k<7;k++)pastry(8.3,.979,t-.5+k*.165,.125,.2*k)
+   cover(i,9.15,top,z+.36,.15,.2)
+  }else{
+   const panes=[-2.625,-.875,.875,2.625].filter(q=>q!==side*2.625)
+   panes.forEach((q,n)=>{
+    // The potted plant already occupies this pane.
+    if(q===2.625&&Math.abs(z/7)%4===1)return
+    const t=z+q,top=trade==='flowers'?.4:.665
+    put(wood,8.14,top-.022,t,.32,.044,1.58)
+    for(const r of [-.7,.7])put(steel,8.16,(top-.044)/2,t+r,.22,top-.044,.025)
+    displays[trade](i,top,t,n)
+    brass(rod,8.13,3.15,t,.065,.16,.065,0,-.2)
+    glow(rod,8.114,3.069,t,.052,.008,.052,0,-.2)
+   })
+  }
+ })
+
+ // Herbs beside the café and bookshop, carried out in glazed pots.
+ for(const [i,z] of herbPots.entries()){
+  const x=6.38,h=.41+.07*(i%3)
+  const finish=[0x566d64,0xa96139,0xc1b79f][i%3]
+  glaze(rod,finish,x,.035,z,.448,.07,.448)
+  glaze(cup,finish,x,.06,z,.654,h,.654)
+  goods(rod,0x44312a,x,h+.016,z,.573,.03,.573)
+  for(let j=0;j<14;j++){
+   const angle=j*2.4,p=x+.19*Math.cos(angle),q=z+.19*Math.sin(angle)
+   const size=.33+.35*Math.sin(j*7.23+i)**2
+   put(0xffffff,p,h+.014+size*.33,q,size,size,.8,.38*Math.cos(angle),'spray3',angle)
+   if(j%3===1)put(0xffffff,p,h+.028,q,.56,size*.87,.52,.25,'bloom0',angle)
+  }
+ }
+
+ const patches=terrace({goods,glaze,brass,print,card,box,rod,ball,ring,cup,bowl,plate,lathe,pastry})
+ shapes.tableShadows=mergeGeometries(patches)
+ put(0xffffff,0,0,0,1,1,1,0,'tableShadows')
+ for(const [name,parts] of Object.entries(bins)){
+  shapes[name]=mergeGeometries(parts)
+  parts.forEach(g=>g.dispose())
+  put(0xffffff,0,0,0,1,1,1,0,name)
+ }
+ // Warm bounce from the rooms keeps the goods legible against the low sun.
+ function lit(roughness,metalness=0){
+  const material=new T.MeshStandardMaterial({vertexColors:true,roughness,metalness})
+  material.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    totalEmissiveRadiance+=diffuseColor.rgb*vec3(.3,.225,.145);
+   `)
+  }
+  return material
+ }
+ return {
+  tableShadows:new T.ShaderMaterial({
+   transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+   vertexShader:'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
+   fragmentShader:'varying vec2 v; void main(){gl_FragColor=vec4(.06,.028,.01,.52*(1.-smoothstep(.18,.5,length(v-.5))));}'
+  }),
+  shopGoods:lit(.72),
+  shopGlaze:lit(.3),
+  shopBrass:lit(.46,.48),
+  shopGlow:new T.MeshBasicMaterial({vertexColors:true,color:new T.Color(1.9,1.9,1.9)}),
+  shopPrint:new T.MeshBasicMaterial({map:sheet(),vertexColors:true,color:0xeee9df,transparent:true,alphaTest:.1,side:T.DoubleSide,toneMapped:false})
+ }
+}
