@@ -1,3 +1,4 @@
+import {stockRoom} from './stock.js'
 import {terrace} from './terrace.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -427,24 +428,16 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   }
  }
 
- // One atlas, one opaque batch. Shelf faces are recessed behind real
- // casework, so the edge of a niche occludes the stock from the side.
  const stock=loader.load(new URL('./niches.webp',import.meta.url).href)
  stock.colorSpace=T.SRGBColorSpace
  stock.anisotropy=4
- // Seven rows of two. Coordinates inset by a few texels for mip filtering.
  function niche({trade,z,door,paint,stock:index}){
   const pale=paleInterior(z)
   const center=z-.26*door
   const w=trade==='books'?4.52:trade==='tea'?3.64:4.08
   const h=w*.5,base=trade==='books'?.68:.86
   const trim=pale?0xd8bf98:wood
-  const panel=add('niche',card,0xffffff,10.674,base+h/2,center,w,h,1,-Math.PI/2)
-  const uv=panel.attributes.uv
-  for(let j=0;j<uv.count;j++){
-   const u=uv.getX(j),v=uv.getY(j)
-   uv.setXY(j,(index%2+.012+u*.976)/2,(6-Math.floor(index/2)+.022+v*.956)/7)
-  }
+  bins.niche.push(stockRoom(index,center,w,base))
   for(const side of [-1,1]){
    const t=center+side*(w/2+.045)
    put(trim,10.475,base+h/2,t,.44,h+.13,.09)
@@ -458,12 +451,6 @@ export function storefronts(shapes,put,{wood,steel,loader}){
    const t=center+w*(j/6-.5)
    goods(box,0x201b17,10.303,base*.47,t,.018,base*.81,.015)
    brass(box,10.292,base*.79,t-.08,.034,.018,.102)
-  }
-  const rows={0:[.32,.62],1:[.599],2:[.54],3:[.68],4:[.43,.725],
-   8:[.402],11:[.412],12:[.4,.69],13:[.375,.64]}[index]??[]
-  for(const row of rows){
-   const insetLeft=index===4?.28*w:0
-   put(trim,10.54,base+h*row,center+insetLeft/2,.29,.036,w-insetLeft)
   }
   if(trade==='records'||trade==='gelato'){
    const t=z+.1
@@ -487,13 +474,11 @@ export function storefronts(shapes,put,{wood,steel,loader}){
    }
   }
  }
- const inset=new T.MeshBasicMaterial({map:stock})
+ const inset=new T.MeshBasicMaterial({map:stock,vertexColors:true})
  inset.onBeforeCompile=s=>{
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
-   #include <map_fragment>
-   vec2 local=fract(vMapUv*vec2(2.,7.));
-   vec2 edge=smoothstep(vec2(0.),vec2(.092,.15),min(local,1.-local));
-   diffuseColor.rgb*=vec3(.94,.89,.81)*(.41+.66*edge.x*edge.y);
+   vec4 stockTexel=texture2D(map,vMapUv);
+   if(vMapUv.x>=0.) diffuseColor*=stockTexel;
   `)
  }
  tenants.forEach((shop,i)=>{
