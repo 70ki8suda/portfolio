@@ -5,6 +5,7 @@ import * as T from 'three'
 // Build indexed solids directly in world space so a walk past the whole
 // arcade still costs a single opaque draw per pass.
 export function stockRoom(index,center,width,base){
+ const contacts=[],receivers=[]
  const positions=[],colors=[],uv=[],indices=[]
  const unit=width/576
  const left=index%2*576,top=Math.floor(index/2)*288
@@ -23,7 +24,7 @@ export function stockRoom(index,center,width,base){
  }
  function quad(a,b,c,d){indices.push(a,b,c,a,c,d)}
  // Front, two cheeks, lid and underside. The back faces the wall.
- function block(x,y,r,b,front,back=1,source=[x,y,r,b],side=walnut,light=1){
+ function block(x,y,r,b,front,back=1,source=[x,y,r,b],side=walnut,light=1,receiveShadow=false){
   const [l,t,h,j]=Array.isArray(source)?source:[0,0,0,0]
   const color=Array.isArray(source)?undefined:source
   const face=(a,c,e,f,tint,key)=>{
@@ -31,11 +32,22 @@ export function stockRoom(index,center,width,base){
    vertex(...c,l,j,key,tint);vertex(...e,h,j,key,tint);vertex(...f,h,t,key,tint)
    quad(i,i+1,i+2,i+3)
   }
+  if(front>12 && b-y>12)contacts.push([x,r,y,b,back,front])
   const a=[x,y,front],c=[x,b,front],e=[r,b,front],f=[r,y,front]
   const g=[x,y,back],k=[x,b,back],m=[r,b,back],n=[r,y,back]
   face(a,c,e,f,color,light)
   face(g,k,c,a,side,.55);face(f,e,m,n,side,.34)
-  face(g,a,f,n,side,1.12);face(c,k,m,e,side,.22)
+  if(receiveShadow){
+   const start=positions.length/3,cols=Math.ceil((r-x)/12)
+   for(let j=0;j<=6;j++)for(let i=0;i<=cols;i++){
+    const z=back+(front-back)*j/6
+    const u=x+(r-x)*i/cols
+    const id=vertex(u,y,z,0,0,.37+.69*j/6,side)
+    receivers.push([id,u,y,z])
+    if(i && j)quad(id-cols-2,id-1,id,id-cols-1)
+   }
+  }else face(g,a,f,n,side,1.12)
+  face(c,k,m,e,side,.22)
  }
  // Each section is [height from top, fraction of radius]. Wrap the
  // front elevation around the rim, with a quieter return into the shelf.
@@ -45,12 +57,14 @@ export function stockRoom(index,center,width,base){
  const vase=[[0,.52],[.11,.44],[.35,.94],[.56,1],[.96,.69],[1,.59]]
  const pot=[[0,.78],[.18,.98],[.55,1],[.93,.74],[1,.6]]
  const disc=[[0,1],[1,1]]
- function turn(x,y,r,b,d,profile=jar,source=[x,y,r,b],squash=1){
+ function turn(x,y,r,b,d,profile=jar,source=[x,y,r,b]){
   const [l,t,h,j]=Array.isArray(source)?source:[0,0,0,0]
   const color=Array.isArray(source)?undefined:source
-  const n=r-x>40?16:10
+  const n=r-x>40?16:r-x>19?10:7
   const cx=(r+x)*.5,cu=(l+h)*.5
-  const radius=(r-x)*.5,rz=Math.min(d-1,depth-d)*squash
+  const radius=(r-x)*.5,rz=Math.min(d-1,depth-d)
+  const foot=profile.at(-1)[1]
+  contacts.push([cx-radius*foot,cx+radius*foot,y,b,d-Math.min(radius,rz)*foot,d+Math.min(radius,rz)*foot])
   const start=positions.length/3
   for(const [q,size] of profile){
    for(let i=0;i<n;i++){
@@ -69,21 +83,23 @@ export function stockRoom(index,center,width,base){
  }
  // Back panels carry a pool of indirect light and shelf contact shadows.
  function backing(y,b,color,lit=1){
-  const rows=[[y,.26],[y+9,.53],[y+(b-y)*.39,1],[b-8,.71],[b,.29]]
+  const rows=[[y,.29],[y+6,.82],[y+15,1.12],[y+(b-y)*.43,1],[b-12,.74],[b,.37]]
   const start=positions.length/3
   for(const [v,key] of rows){
-   for(let i=0;i<=16;i++){
-    const spot=.65+.35*Math.cos((i-2)*Math.PI/2)**2
-    vertex(36*i,v,0,0,0,key*spot*lit,color)
+   for(let i=0;i<=48;i++){
+    const spread=(v-y)/(b-y)
+    const spot=.56+.79*Math.abs(Math.sin(i*Math.PI/12))**(9-7*spread)
+    const id=vertex(12*i,v,0,0,0,key*spot*lit,color)
+    receivers.push([id,12*i,v,0])
    }
   }
-  for(let i=0;i<4;i++)for(let k=0;k<16;k++){
-   const a=start+17*i+k
-   quad(a,a+17,a+18,a+1)
+  for(let i=0;i<rows.length-1;i++)for(let k=0;k<48;k++){
+   const a=start+49*i+k
+   quad(a,a+49,a+50,a+1)
   }
  }
  function shelf(y,l=0,r=576,wood=walnut){
-  block(l,y,r,y+6,depth,1,wood,wood)
+  block(l,y,r,y+6,depth,1,wood,wood,1,true)
   block(l+1,y+.3,r-1,y+1.3,depth+.35,depth-.2,0xd1aa79)
   block(l,y+6,r,y+7,depth-5,1,dark)
  }
@@ -91,6 +107,61 @@ export function stockRoom(index,center,width,base){
   let t=0
   for(const y of shelves){backing(t,y,color);shelf(y);t=y+6}
   backing(t,288,color)
+ }
+ // A shallow spun pan or charger, axis normal to the cabinet.
+ function platter(x,y,r,d,source,rim=brass){
+  const [u,v,w,h]=source
+  const hub=vertex(x,y,d-3,u,v,1)
+  const n=20
+  for(let i=0;i<n;i++){
+   const a=i*Math.PI*2/n,c=Math.cos(a),s=Math.sin(a)
+   vertex(x+r*c,y-r*s,d,u+w*c,v-h*s,.85+.29*s)
+   vertex(x+(r+1)*c,y-(r+1)*s,d+1,0,0,1+.38*s,rim)
+   vertex(x+(r+1)*c,y-(r+1)*s,d-4,0,0,.44,rim)
+  }
+  for(let i=0;i<n;i++){
+   const a=hub+1+i*3,b=hub+1+(i+1)%n*3
+   indices.push(hub,a,b)
+   quad(a,a+1,b+1,b);quad(a+1,a+2,b+2,b+1)
+  }
+ }
+ // Irregular heads and individual leaves. Keep the textures inside
+ // small clusters, never stretching stems across a single silhouette.
+ function spray(x,y,b,d,palette,seed,count){
+  function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  const green=0x43542a
+  for(let i=0;i<count;i++){
+   const phi=random()*6.283
+   const px=x+(random()-.5)*65,py=y+random()*44
+   const pz=Math.max(8,Math.min(depth-9,d+Math.cos(phi)*19))
+   const dx=px-x
+   for(const side of [-1,1]){
+    const a=vertex(x-side,b,d,0,0,.8,green)
+    vertex(x+side,b,d,0,0,.8,green)
+    vertex(px,py,pz,0,0,1,green)
+    indices.push(a,a+1,a+2)
+   }
+   for(const side of [-1,1]){
+    const a=vertex(x+dx*.63,b+(py-b)*.63,d+(pz-d)*.63,0,0,.51,green)
+    vertex(px+side*10,py+14,pz+3,0,0,.92,green)
+    vertex(px+side*20,py-3,pz-5,0,0,1.6,green)
+    vertex(px+side*7,py+8,pz+1,0,0,1.14,green)
+    quad(a,a+1,a+2,a+3);quad(a,a+3,a+2,a+1)
+   }
+   const [u,v]=palette[i%palette.length]
+   const r=4+random()*5
+   turn(px-r,py-r,px+r,py+r,pz,pot,[u-9,v-9,u+9,v+9])
+   if(index===7){
+    const petal=[0xf7dfaa,0xe98679,0xb42b52,0xe0a6a1,0xe4dda4][Math.min(4,Math.floor(x/69))]
+    for(let k=0;k<6;k++){
+     const a=k*Math.PI/3
+     const point=(q,h,z,key)=>vertex(px+Math.cos(a)*q-Math.sin(a)*h,py+Math.sin(a)*q+Math.cos(a)*h,pz+z,0,0,key,petal)
+     const v0=point(0,0,r*.72,.49)
+     point(r*.84,r*.45,r,.85);point(r*1.4,0,r*.65,1.35);point(r*.84,-r*.45,r,1)
+     quad(v0,v0+1,v0+2,v0+3)
+    }
+   }
+  }
  }
  function spines(x,y,r,b){
   for(let l=x,i=0;l<r;i++){
@@ -114,13 +185,15 @@ export function stockRoom(index,center,width,base){
    wall(0xd8b988,107)
    for(let i=0;i<14;i++)for(let k=0;k<4;k++){
     const u=41*i,v=114+41*k
-    block(u+1,v+1,u+41,v+41,2,.2,[256,169,276,188],0x887e64,.73+.12*Math.sin(i*3+k))
+    block(u+1,v+1,u+41,v+41,2,.2,[267,175,290,188],0x887e64,(k===0?1.33:.68)+.12*Math.sin(i*3+k))
    }
-   block(7,11,126,107,21)
+   turn(35,62,86,107,23,pot,[61,63,103,103]);spray(54,24,68,29,[[63,51],[85,41],[52,31]],9,10)
    for(const [x,y,r] of [[132,50,167],[172,31,207],[211,37,241],[245,53,275],[278,50,306],[310,51,350],[354,75,380],[384,36,437],[441,28,497],[501,31,557]])
     turn(x,y,r,107,29)
+   block(6,113,571,115,24,4,0xffdc88,brass,2.1)
    block(54,139,175,276,56,3,[54,139,175,276],0x877e70)
    block(70,150,146,212,62,55,[70,150,146,212],iron)
+   for(let j=0;j<4;j++)turn(192+j*10,165+j%3*7,196+j*10,220,31+j,disc,j===3?dark:0xb0a99a)
    turn(189,211,236,276,32)
    for(const x of [256,317,378])block(x,243,x+58,276,53,7,[x,242,x+58,276],iron)
    for(const [x,y] of [[257,229],[318,226],[379,222]])turn(x,y,x+57,244,30,pot)
@@ -137,11 +210,14 @@ export function stockRoom(index,center,width,base){
    for(const x of [80,105,131,159,191,219,243])turn(x,34,x+25,122,27+x%13,bottle)
    for(let i=0;i<10;i++){
     const x=273+28*i
-    turn(x,19,x+26,95+i%3*4,27+i%2*12,[[0,1],[.05,.18],[.48,.12],[.63,.79],[.84,1],[1,.71]])
+    const d=27+i%2*12
+    turn(x+2,19,x+24,22,d,disc,0xba966c)
+    turn(x+12,22,x+14,60,d,disc,0xf2d5ad)
+    turn(x,55,x+26,93+i%3*3,d,[[0,.26],[.24,.83],[.56,1],[1,.81]],[x+3,62,x+23,90])
     block(x-1,10,x+28,19,43,5,brass)
    }
    for(const x of [31,55,81,107,133,162,190,218,245,270,296,322,347,372,400,428,454])
-    turn(x,144,x+24,251,22+x%24,bottle)
+    turn(x,144,x+24,251,22+x%24,bottle,[x+4,149,x+21,247])
    turn(489,203,558,251,33,pot);shelf(251)
    break
   }
@@ -154,21 +230,21 @@ export function stockRoom(index,center,width,base){
     block(x-1,107,x+1,245,60,52,brass)
    }
    spines(100,113,137,246)
-   for(const x of [143,192,241,289,393])block(x,109,x+48,185,19,2,[143,114,191,181],dark)
-   shelf(185,138,462)
+   for(const x of [143,198,253,308,363])block(x,109,x+53,185,26+x%7,2,[108,117,136,181],dark)
+   shelf(185,138,419)
    block(138,196,289,246,57,4)
    block(295,198,421,246,55,9,[295,198,421,246],iron)
-   turn(374,151,408,185,30,vase)
+   turn(372,154,408,185,45,vase,[385,168,404,181])
    turn(424,235,475,246,33,disc,brass)
    turn(446,172,452,236,33,disc,brass)
-   turn(421,145,477,190,33,[[0,.19],[.15,.58],[.5,.85],[1,1]])
+   turn(422,152,476,189,33,[[0,.23],[.12,.57],[.48,.89],[1,1]],0xffdd91)
    shelf(246)
    break
   }
   case 4: { // Tea caddies and iron kettles
    wall(0xb59769)
    shelf(70,179);shelf(148,179)
-   block(10,6,169,248,20)
+   turn(29,215,112,248,32,bowl);spray(73,81,216,31,[[111,90],[119,90],[59,148]],41,14)
    for(const [x,y,r] of [[192,15,233],[239,31,270],[275,32,321],[329,35,377],[382,47,412]])
     turn(x,y,r,70,27)
    block(416,19,465,70,42);block(472,8,510,70,36)
@@ -186,7 +262,7 @@ export function stockRoom(index,center,width,base){
    for(const [x,y,r] of [[37,46,91],[102,69,140],[153,54,212],[272,31,309],[398,55,449],[493,67,533]])turn(x,y,r,101,30,vase)
    turn(316,81,359,101,33,bowl)
    for(const x of [45,116,190,270,324,398,454,513])turn(x,132,x+48,168,26+x%11,bowl)
-   turn(40,192,120,258,24,pot,undefined,.3)
+   platter(81,220,37,20,[81,222,33,34],0xb1916c)
    for(const [x,y,r] of [[137,226,202],[221,215,283],[304,206,346],[374,224,432],[459,216,544]])turn(x,y,r,258,31,bowl)
    break
   }
@@ -200,8 +276,8 @@ export function stockRoom(index,center,width,base){
     turn(x,141,x+32,182,36,jar)
    }
    for(const x of [350,413,474,517]){
-    block(x+16,25,x+19,90,23,20,brass)
-    turn(x,83,x+41,138,23,jar,undefined,.36)
+    block(x+15,25,x+19,101,26,21,brass)
+    platter(x+17,117,20,27,x<474?[384,112,23,24]:[521,121,13,13],x<474?brass:iron)
    }
    turn(65,198,169,261,32,disc);turn(202,177,307,261,29,jar)
    turn(320,213,359,261,38,disc);turn(389,186,483,261,32,jar)
@@ -212,18 +288,19 @@ export function stockRoom(index,center,width,base){
   case 7: { // Flower buckets. Stagger the bouquets along the counter.
    wall(0x54402b)
    block(10,6,567,63,17);shelf(63)
+   spray(256,60,164,21,[[194,40],[221,46],[302,160]],7,11)
+   block(12,70,568,72,30,1,0xffc078,walnut,1.72)
    block(497,66,566,168,23)
    for(const [x,y,r] of [[43,136,100],[119,156,164],[180,136,211],[222,143,260],[269,115,304],[537,191,568]]){
     const d=24+x%17
     turn(x,199,r,265,d,[[0,1],[1,.8]])
-    const m=(x+r)/2
-    turn(m-3,y+9,m+3,204,d,disc,0x394326)
-    turn(x-14,y-40,r+11,203,d,[[0,.26],[.23,.8],[.54,1],[.76,.84],[1,.31]])
+    spray((x+r)/2,y-38,206,d,[[x+10,y],[x+16,y+12],[r-5,y]],x,16)
    }
-   turn(143,17,297,156,18,pot)
-   turn(307,83,390,239,23,vase)
+   spray(313,92,249,28,[[319,168],[331,135],[347,148]],3,19)
+   turn(287,214,350,265,27,jar,[44,202,94,261])
    turn(357,219,410,265,34,jar)
-   turn(417,102,474,265,36,[[0,.32],[.25,.99],[.77,.67],[1,.42]])
+   turn(417,210,474,265,34,jar,[43,205,86,261])
+   spray(444,137,220,35,[[440,183],[445,173],[455,189]],7,15)
    shelf(265)
    break
   }
@@ -249,9 +326,9 @@ export function stockRoom(index,center,width,base){
    block(25,7,552,72,57,3,undefined,0x915638)
    block(19,70,557,77,61,4,0xbc805c)
    block(54,91,533,94,26,20,brass)
-   for(const x of [85,124,166,211,249,291,331,374,426,461]){
-    block(x+16,94,x+18,131,22,17,brass)
-    turn(x,124,x+35,174,21,jar,undefined,.27)
+   for(const [x,y,r,u] of [[96,149,15,105],[146,161,21,140],[202,152,17,185],[263,164,23,237],[327,157,18,342],[389,154,18,391],[451,143,14,105],[493,141,12,140]]){
+    block(x-1.8,90,x+1.8,y-r+5,24,20,brass)
+    platter(x,y,r,25,[u, u===342?165:u===237?161:155,12,12])
    }
    turn(13,211,57,264,30,jar);turn(74,224,104,264,39,jar)
    block(110,246,332,264,56,4,undefined,iron)
@@ -263,7 +340,11 @@ export function stockRoom(index,center,width,base){
   case 10: { // Bamboo sieves
    wall(0x9a7449)
    for(const x of [7,97,187,277,367,457])block(x,6,x+85,55,35,30)
-   for(const [x,y,r] of [[138,60,236],[251,71,319],[341,65,403],[437,56,503]])turn(x,y,r,y+r-x,11,pot,undefined,.38)
+   for(const [x,y,r] of [[138,60,236],[251,71,319],[341,65,403],[437,56,503]]){
+    const cx=(x+r)/2
+    block(cx-1,52,cx+1,y+6,11,7,brass)
+    platter(cx,y+(r-x)/2,(r-x)/2,14,[cx,y+(r-x)/2,(r-x)*.41,(r-x)*.41],0xd69b4b)
+   }
    turn(5,201,58,257,19,vase);turn(45,219,148,257,38,bowl)
    block(157,173,231,257,27)
    block(291,172,405,257,41);block(417,159,484,257,33)
@@ -276,7 +357,7 @@ export function stockRoom(index,center,width,base){
    block(33,136,231,154,55,4)
    turn(243,39,305,154,32,bottle);turn(307,67,355,154,23,bottle)
    turn(374,88,416,129,32,vase);block(369,129,427,154,49)
-   turn(433,72,508,154,19,pot,undefined,.4);turn(518,87,563,154,32,vase)
+   platter(471,116,37,24,[471,115,32,32]);turn(518,87,563,154,32,vase)
    turn(44,207,140,254,31,bowl);block(29,254,143,270,55)
    turn(150,218,201,270,29,bowl);turn(215,203,265,270,31,pot)
    turn(282,226,350,270,26,bowl);turn(369,204,425,251,31,pot)
@@ -302,13 +383,26 @@ export function stockRoom(index,center,width,base){
    wall(0xd6b387)
    shelf(99,107,561);shelf(180);shelf(259)
    for(const x of [112,149,194,245,290,343,389,439,486,526])turn(x,35,x+35,99,27+x%14,disc)
-   turn(13,150,89,180,29,bowl)
+   turn(13,150,89,180,29,bowl);spray(54,89,152,30,[[45,87],[62,83],[43,90]],4,10)
    for(const x of [125,205,264,315,376,429,483])turn(x,150,x+43,180,31,pot)
    for(const x of [25,57,89,122,159,189,218,250,288,329,363,394,428,474])turn(x,232,x+28,259,22+x%23,bowl)
    turn(528,185,568,259,30,jar)
    break
   }
   default: throw Error('Unknown shop elevation '+index)
+ }
+ // Bake a soft contact term once, into only the vertices that receive
+ // it. Project onto the decking and backboard, without per-frame lights.
+ for(const [id,u,v,d] of receivers){
+  let ao=1
+  for(const [x,r,t,b,back,front] of contacts){
+   if(d && Math.abs(v-b)>1)continue
+   const dx=Math.max(0,x-u,u-r)
+   const dy=d?Math.max(0,back-d,d-front):Math.max(0,t-v,v-b)
+   const distance=d?(dx*dx+dy*dy)/85:(dx*dx+dy*dy+back*back)/570
+   ao=Math.min(ao,1-.74/(1+distance*distance))
+  }
+  for(let j=0;j<3;j++)colors[3*id+j]*=ao
  }
  const geometry=new T.BufferGeometry()
  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))

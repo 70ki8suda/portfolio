@@ -206,7 +206,7 @@ shapes.solar=new T.PlaneGeometry().rotateX(-Math.PI/2)
 for(let i=0;i<5;i++)put(chrome,4.6+i*.38,5.94,-30,.19,.19,112,0,'roundPipe')
 const chairPoses=[]
 arcade(put,shapes,{white,chrome})
-const shops=storefronts(shapes,put,{white,wood,chrome,steel,light,loader})
+const {clipStock,...shops}=storefronts(shapes,put,{white,wood,chrome,steel,light,loader})
 // Pick out the pale ash of the ice cream and ceramics shops and the
 // honey-coloured oak behind the bakery's counter through the shopfronts.
 const ash=0xd2bd9e,oak=0xad7950,limed=0xd1d4bf
@@ -494,6 +494,7 @@ function renderAt(elapsed){
 
  hills.position.copy(camera.position)
  followSky(camera)
+ if(!exporting)clipStock(camera.position)
  renderer.render(scene,camera)
 }
 if(exporting){

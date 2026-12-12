@@ -431,13 +431,18 @@ export function storefronts(shapes,put,{wood,steel,loader}){
  const stock=loader.load(new URL('./niches.webp',import.meta.url).href)
  stock.colorSpace=T.SRGBColorSpace
  stock.anisotropy=4
+ const shelves=[]
+ let offset=0
  function niche({trade,z,door,paint,stock:index}){
   const pale=paleInterior(z)
   const center=z-.26*door
   const w=trade==='books'?4.52:trade==='tea'?3.64:4.08
   const h=w*.5,base=trade==='books'?.68:.86
   const trim=pale?0xd8bf98:wood
-  bins.niche.push(stockRoom(index,center,w,base))
+  const geometry=stockRoom(index,center,w,base)
+  bins.niche.push(geometry)
+  shelves.push({z,start:offset,end:offset+geometry.index.count})
+  offset+=geometry.index.count
   for(const side of [-1,1]){
    const t=center+side*(w/2+.045)
    put(trim,10.475,base+h/2,t,.44,h+.13,.09)
@@ -473,6 +478,19 @@ export function storefronts(shapes,put,{wood,steel,loader}){
     }
    }
   }
+ }
+ // Only submit the contiguous run of cabinets visible through the windows.
+ // Viewed from the path, a ray reaches the party wall within 5.8 m along
+ // the street for 2.3 m of depth. Round up and include the whole next bay.
+ // The pavement and water cameras share the walker's horizontal location.
+ const clipStock=({x,z})=>{
+  const range=9+3*Math.max(0,8-x)
+  let start=offset,end=0
+  for(const bay of shelves)if(Math.abs(z-bay.z)<range){
+   start=Math.min(start,bay.start)
+   end=bay.end
+  }
+  shapes.niche.setDrawRange(start,Math.max(0,end-start))
  }
  const inset=new T.MeshBasicMaterial({map:stock,vertexColors:true})
  inset.onBeforeCompile=s=>{
@@ -664,6 +682,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   return material
  }
  return {
+  clipStock,
   tableShadows:new T.ShaderMaterial({
    transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
    vertexShader:'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
