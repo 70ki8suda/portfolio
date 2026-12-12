@@ -1,8 +1,7 @@
 import walks from './walks.json'
 import {clearance} from './walk.js'
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
+import {loadModel} from './assets.js'
 
 // CC0 meshes from https://mint.gg/free-3d-models/woman-in-casual-clothes
 // and https://mint.gg/free-3d-models/chinese-man-in-casual-clothes
@@ -132,7 +131,6 @@ function gait(m,pose){
 }
 
 export function strollers(scene,eye){
- const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
  const walkers=[]
  const contact=new T.ShaderMaterial({
   transparent:true,depthWrite:false,
@@ -143,7 +141,7 @@ export function strollers(scene,eye){
  })
  const footprint=new T.PlaneGeometry(.37,.54).rotateX(-Math.PI/2)
  const ready=Promise.all(models.map(async(url,index)=>{
-  const {scene:model}=await loader.loadAsync(url.href)
+  const {scene:model}=await loadModel(url)
   const height=index?1.79:1.655
   const bounds=new T.Box3().setFromObject(model,true)
   const root=new T.Group()

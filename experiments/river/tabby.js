@@ -1,7 +1,6 @@
 import {clearance} from './walk.js'
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
+import {loadModel} from './assets.js'
 
 // tabby-walk.glb joins two Mint CC0 models, https://mint.gg/free-3d-models/abyssinian-cat
 // (body, smoothed and rigged) and https://mint.gg/free-3d-models/tabby-house-cat (head).
@@ -139,7 +138,7 @@ export function tabby(scene,eye){
  }
  const under=blot(.0125),prints=feet.map((f,i)=>blot(.0135+i*.0002))
  present=false
- new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL('./tabby-walk.glb',import.meta.url).href).then(({scene:model})=>{
+ loadModel(new URL('./tabby-walk.glb',import.meta.url)).then(({scene:model})=>{
   model.updateMatrixWorld(true)
   const skins=[]
   model.traverse(o=>{if(o.isSkinnedMesh)skins.push(o)})

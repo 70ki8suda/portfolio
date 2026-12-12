@@ -22,6 +22,12 @@ import rib from './rib.json'
 import {shuttle,shuttleZ,passageClock,trackX,trackTop} from './shuttle.js'
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
+import {assets,textures as loader} from './assets.js'
+export {assets}
+const loaded=new Promise((resolve,reject)=>{
+ assets.onLoad=resolve
+ assets.onError=url=>reject(new Error('Missing texture: '+url))
+})
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(66,1,.08,420)
 const renderer=new T.WebGLRenderer({antialias:true})
 renderer.toneMapping=T.ACESFilmicToneMapping
@@ -40,7 +46,7 @@ window.onresize=resize
 scene.background=new T.Color(0xb3d5eb)
 scene.fog=new T.FogExp2(0xe6e3dc,.00735)
 scene.add(new T.HemisphereLight(0xcce1ff,0xeab67d,.68))
-const valley=new T.TextureLoader().load(new URL('./valley.jpg',import.meta.url).href)
+const valley=loader.load(new URL('./valley.jpg',import.meta.url).href)
 valley.colorSpace=T.SRGBColorSpace
 valley.wrapS=T.MirroredRepeatWrapping
 
@@ -98,14 +104,6 @@ put(0x699da3,-85,-.95,-30,160,.1,340)
 put(0x757776,6,-.65,-30,22,1.19,160)
 // Poly Haven (CC0), surface https://polyhaven.com/a/concrete_floor_02
 // Moisture breakup uses the roughness field from https://polyhaven.com/a/stone_tiles_02
-const assets=new T.LoadingManager()
-const loaded=new Promise((resolve,reject)=>{
- assets.onLoad=resolve
- assets.onError=url=>reject(new Error('Missing texture: '+url))
-})
-// The promenade can render with fallbacks, but never export a partial Blender scene.
-loaded.catch(e=>console.error(e))
-const loader=new T.TextureLoader(assets)
 function tile(url){
  const tex=loader.load(url)
  tex.wrapS=tex.wrapT=T.RepeatWrapping
@@ -418,7 +416,7 @@ canvas.onlostpointercapture=()=>drag=null
 window.onkeydown=e=>keys.add(e.code)
 window.onkeyup=e=>keys.delete(e.code)
 window.onblur=()=>keys.clear()
-document.querySelectorAll('button').forEach((b,i)=>{
+document.querySelectorAll('nav button').forEach((b,i)=>{
  const key=i?'ArrowDown':'ArrowUp'
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(key)}
  b.onlostpointercapture=()=>keys.delete(key)
@@ -446,16 +444,21 @@ for(const fleet of [train,traffic])fleet.traverse(o=>{
  if(m?.isMeshPhysicalMaterial||(m?.isMeshStandardMaterial&&m.transparent))polished.push(m)
 })
 const exporting=import.meta.env.DEV&&location.search==='?export'
-export const settled=Promise.all([loaded,ready]).then(()=>{
+let prepared=false
+export const settled=Promise.all([loaded,ready]).then(async ()=>{
  if(!exporting){
+  // Give the loading screen a paint before the synchronous reflection pass.
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
   polish(renderer,scene,polished,hidden)
   renderer.shadowMap.needsUpdate=true
  }
+ prepared=true
 })
 const move=walker(camera,walkable)
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let last=0,elapsed=0
 renderer.setAnimationLoop(t=>{
+ if(!prepared)return
  const dt=Math.min((t-last)/1000,.08)
  last=t
  const f=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))

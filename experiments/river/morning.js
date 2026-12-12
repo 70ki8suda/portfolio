@@ -1,3 +1,4 @@
+import {textures} from './assets.js'
 import * as T from 'three'
 
 // Use the same finish and joint pattern for sunlight and reflected light.
@@ -35,7 +36,7 @@ function worldPosition(source){
  return 'varying vec3 ground;\n'+source.replace('void main() {','void main() { ground=(modelMatrix*vec4(position,1.)).xyz;')
 }
 export function finishPaving(floor,mirror,roughnessMap,normalMap){
- const occlusion=new T.TextureLoader().load(new URL('./shade.png',import.meta.url).href)
+ const occlusion=textures.load(new URL('./shade.png',import.meta.url).href)
  const uniforms={occlusion:{value:occlusion},grain:{value:roughnessMap},stone:{value:normalMap}}
  const header='uniform sampler2D grain,stone,occlusion; varying vec3 ground;\n'+paving
  floor.material.onBeforeCompile=s=>{

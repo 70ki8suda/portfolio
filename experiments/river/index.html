@@ -9,6 +9,7 @@
   body { margin:0; background:#294555; color:white; font:14px system-ui; overflow:hidden }
   canvas { display:block; touch-action:none }
   aside,nav,a { position:fixed; z-index:1 }
+  a { z-index:3 }
   aside,nav { bottom:max(6vh,env(safe-area-inset-bottom)) }
   aside { left:5vw; max-width:calc(90vw - 68px); text-shadow:0 1px 5px #102322,0 0 14px #102322; pointer-events:none }
   small { letter-spacing:.24em; font-size:11px }
@@ -19,15 +20,64 @@
   a { top:max(4vh,env(safe-area-inset-top)); left:5vw; padding:12px 18px; text-decoration:none }
   a:hover,button:active { background:#183638 }
   html[lang=ja] [lang=en],html[lang=en] [lang=ja],body:not([data-ready]) nav,
-  body:not([data-ready]) .instructions,body[data-ready] #status { display:none }
+  body:not([data-ready]) aside,body:not([data-failed]) #retry,body[data-failed] #meter { display:none }
+  #arrival { position:fixed; inset:0; z-index:2; background:#213b42; display:flex; align-items:end; isolation:isolate }
+  #arrival img,#arrival::before { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2 }
+  #arrival::before { content:""; z-index:-1; background:linear-gradient(180deg,#152a3114 16%,#132e3752 46%,#0a232af2 100%) }
+  #arrival section { width:min(90vw,530px); margin:0 5vw max(9vh,env(safe-area-inset-bottom)) }
+  #arrival h2 { margin:12px 0 clamp(24px,5vh,56px); font:400 clamp(45px,6vw,80px)/1.12 Georgia,"Hiragino Mincho ProN","Yu Mincho",serif; letter-spacing:.12em }
+  html[lang=en] #arrival h2 { letter-spacing:-.03em; font-size:clamp(36px,7vw,70px) }
+  :where(#arrival) small { display:flex; align-items:center; gap:14px; font-weight:500; letter-spacing:.3em }
+  #arrival small::before { content:""; width:32px; height:1px; background:#ffe5ad }
+  #line { display:flex; align-items:baseline; gap:12px; font-size:clamp(14px,1.3vw,16px) }
+  #step,#elapsed,#count { font:13px ui-monospace,monospace; font-variant-numeric:tabular-nums; white-space:nowrap }
+  #step { color:#ffe5ad }
+  #elapsed { margin-left:auto }
+  #track { height:3px; background:#ffffff4a; margin:16px 0 11px; overflow:hidden; border-radius:3px }
+  #fill { display:block; background:#ffe6af; height:100%; width:var(--amount,30%); transition:width .2s ease-out }
+  #track:not([aria-valuenow]) #fill { animation:drift 1.6s ease-in-out infinite alternate }
+  @keyframes drift { to { transform:translateX(234%) } }
+  #meter footer { display:flex; justify-content:space-between; color:#e1eae6; font-size:13px; min-height:1.5em }
+  #retry { width:auto; height:44px; padding:0 20px; font-size:14px; margin-top:20px; cursor:pointer }
+  body[data-failed] #line { line-height:1.8 }
+  body[data-failed] :is(#step,#elapsed) { display:none }
+  body[data-ready] #arrival { opacity:0; pointer-events:none; visibility:hidden; transition:opacity .55s ease,visibility 0s .55s }
+  @media(max-height:470px) {
+    #arrival section { margin-bottom:5vh }
+    #arrival h2 { font-size:34px; margin:6px 0 18px }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #track:not([aria-valuenow]) #fill { animation:none; width:100%; opacity:.45 }
+    body[data-ready] #arrival,#fill { transition:none }
+  }
 </style>
 <body>
 <a lang="ja" href="/#gallery-heading">← ホーム</a>
 <a lang="en" href="/en#gallery-heading">← Home</a>
+<div id="arrival">
+  <picture>
+    <source media="(orientation:portrait)" srcset="./arrival-river.webp">
+    <img alt="" src="./arrival-quay.webp" fetchpriority="high">
+  </picture>
+  <section>
+    <small lang="ja">RIVER GARDENS</small><small lang="en">水庭区</small>
+    <h2 lang="ja">水庭区</h2><h2 lang="en">River Gardens</h2>
+    <div id="line">
+      <span id="step">01 / 03</span>
+      <span id="status" role="status"><span lang="ja">街を準備しています</span><span lang="en">Preparing the city</span></span>
+      <span id="elapsed" role="timer">0:00</span>
+    </div>
+    <div id="meter">
+      <div id="track" role="progressbar" aria-labelledby="status"><i id="fill"></i></div>
+      <footer><span id="estimate"></span><span id="count"></span></footer>
+    </div>
+    <button id="retry" onclick="location.reload()"><span lang="ja">再読み込み</span><span lang="en">Reload</span></button>
+    <noscript>JavaScript を有効にしてください。 Please enable JavaScript.</noscript>
+  </section>
+</div>
 <aside>
   <small lang="ja">RIVER GARDENS</small><small lang="en">水庭区</small>
   <h1 lang="ja">水庭区</h1><h1 lang="en">River Gardens</h1>
-  <div id="status" role="status"><span lang="ja">街を読み込んでいます…</span><span lang="en">Loading the riverfront…</span></div>
   <div class="instructions" lang="ja">ドラッグで見回す　↑ ↓ で歩く</div>
   <div class="instructions" lang="en">Drag to look around · ↑ ↓ to walk</div>
 </aside>

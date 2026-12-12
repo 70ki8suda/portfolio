@@ -85,7 +85,7 @@ try {
     const body =
       source.replace(hook, 'void (') +
       `
-   Promise.all([loaded,ready]).then(()=>{
+   settled.then(()=>{
     window.scout=({eye,direction,fov,seconds})=>{
      const p=camera.position.fromArray(eye)
      camera.lookAt(new T.Vector3(...direction).add(p))

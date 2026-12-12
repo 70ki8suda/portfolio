@@ -1,7 +1,6 @@
 import {gesture} from './gestures.js'
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
+import {loadModel} from './assets.js'
 
 // Mint CC0, original pages at https://mint.gg/free-3d-models/<filename without .glb>
 // Geometry compressed with meshopt, WebP textures capped at 1024 px.
@@ -28,7 +27,6 @@ const residents=[
 ]
 
 export function staffAndGuests(scene,renderer,time){
- const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
  const staff=[]
  const cast=new T.Group()
  cast.name='Coffee house'
@@ -52,7 +50,7 @@ export function staffAndGuests(scene,renderer,time){
   for(const x of [8.276,9.964])grounding(x,.011,z,.51,1.09)
  }
  const ready=Promise.all(residents.map(async ([url,height,x,z,yaw,radius])=>{
-  const {scene:person}=await loader.loadAsync(url.href)
+  const {scene:person}=await loadModel(url)
   const bounds=new T.Box3().setFromObject(person,true)
   const center=bounds.getCenter(new T.Vector3())
   const scale=height/(bounds.max.y-bounds.min.y)
