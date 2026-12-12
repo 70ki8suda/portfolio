@@ -1,3 +1,4 @@
+import {portrait} from './portraits.js'
 import walks from './walks.json'
 import {clearance} from './walk.js'
 import * as T from 'three'
@@ -164,6 +165,7 @@ export function strollers(scene,eye){
    m.emissiveMap=m.map
    m.emissive.setRGB(.113,.1,.085)
    gait(m,pose)
+   portrait(child,url)
   })
   const feet=[-1,1].map(()=>new T.Mesh(footprint,contact))
   root.add(person,...feet)

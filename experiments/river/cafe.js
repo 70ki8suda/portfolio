@@ -1,3 +1,4 @@
+import {portrait} from './portraits.js'
 import {gesture} from './gestures.js'
 import * as T from 'three'
 import {loadModel} from './assets.js'
@@ -81,6 +82,7 @@ export function staffAndGuests(scene,renderer,time){
    child.castShadow=!server
    child.receiveShadow=true
    gesture(child,pivot.name,time,z*1.79)
+   portrait(child,url)
    child.material.emissiveMap=child.material.map
    child.material.emissive.setRGB(.096,.075,.055)
    child.material.roughness=.87
