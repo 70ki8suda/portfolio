@@ -1,6 +1,7 @@
 import {tabby,clearOfTabby} from './tabby.js'
 import {strollers} from './stroll.js'
 import {directories} from './directory.js'
+import {riverAtlas,clearOfAtlas} from './atlas.js'
 import {walker} from './walk.js'
 import {planters} from './planters.js'
 import {storefronts,clearOfShops,paleInterior,herbPots} from './storefront.js'
@@ -506,6 +507,7 @@ document.querySelectorAll('nav button').forEach((b,i)=>{
 })
 // A wider apron at each break in the planting gives access to the rail.
 function walkable(x,z,from){
+ if(!clearOfAtlas(x,z))return false
  if(!clearOfTabby(x,z,from)||!pedestrians.clear(x,z,from))return false
  if(!clearOfShops(x,z)||!clearOfFixtures(x,z)||!clearOfVisitors(x,z)||x < edge(z)+.31)return false
  if(x < -4.27 || x > 7.35 || z < -76 || z > 15)return false
@@ -518,6 +520,7 @@ function walkable(x,z,from){
 
 // Ambient wildlife lives only in the walk, outside the static architectural export.
 const animateWildlife=wildlife(scene,planting,airTime)
+const updateAtlas=riverAtlas(scene,polished)
 const traffic=new T.Group()
 scene.add(traffic)
 hidden.push(traffic)
@@ -558,6 +561,7 @@ function renderAt(elapsed){
  const roverZ=animateCouriers(elapsed,camera.position)
  river.material.uniforms.seconds.value=elapsed
  train.position.z=shuttleZ(elapsed)
+ updateAtlas(elapsed,train.position.z,reducedMotion.matches,camera.position)
  updateBoards(elapsed,camera.position,roverZ,nextPass,reducedMotion.matches)
 
  hills.position.copy(camera.position)
