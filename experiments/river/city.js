@@ -2,7 +2,8 @@ import {tabby,clearOfTabby} from './tabby.js'
 import {strollers} from './stroll.js'
 import {directories} from './directory.js'
 import {walker} from './walk.js'
-import {storefronts,clearOfShops,paleInterior} from './storefront.js'
+import {planters} from './planters.js'
+import {storefronts,clearOfShops,paleInterior,herbPots} from './storefront.js'
 import {couriers} from './couriers.js'
 import {skyline} from './skyline.js'
 import {arcade,promenade,clearOfFixtures,polish} from './promenade.js'
@@ -326,6 +327,7 @@ decor.zelkova=new T.MeshStandardMaterial({
 })
 const planting=plant(put,rand,shapes)
 meadow(put,shapes,beds,planting.flowers)
+planters(put,shapes,decor,herbPots,map)
 // Poly Haven CC0 https://polyhaven.com/a/american_walnut_veneer
 const veneer=tile(new URL('./walnut.webp',import.meta.url).href)
 veneer.repeat.set(.89,1.12)
@@ -402,7 +404,7 @@ for(const {type,color,items,onBank} of groups.values()){
    `)
   }
  }
- if(isTree||type.startsWith('bloom')||type==='blade'||type.startsWith('spray'))breeze(material,type,airTime)
+ if(isTree||type.startsWith('herb')||type.startsWith('bloom')||type==='blade'||type.startsWith('spray'))breeze(material,type,airTime)
  const mesh=new T.InstancedMesh(shapes[type],material,items.length)
  items.forEach((m,i)=>mesh.setMatrixAt(i,m))
  if(type==='pool'||type==='stream')hidden.push(mesh)

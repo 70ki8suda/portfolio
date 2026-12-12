@@ -25,7 +25,7 @@ const tenants=[
 export const paleInterior=z=>z===-21||z===-70
 const serif='"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif'
 // The only freestanding objects on the shop side of the arcade.
-const herbPots=[7.2,-3.41,-11.99,-19.72,-27.32,-38.65,-52.03,-60.4,-71.3]
+export const herbPots=[7.2,-3.41,-11.99,-19.72,-27.32,-38.65,-52.03,-60.4,-71.3]
 const menuBoards=tenants.filter(t=>t.menu).map(t=>t.z+t.door*1.575)
 export function clearOfShops(x,z){
  if(x>7.16 && menuBoards.some(t=>Math.abs(t-z)<.58))return false
@@ -526,21 +526,6 @@ export function storefronts(shapes,put,{wood,steel}){
    })
   }
  })
-
- // Herbs beside the café and bookshop, carried out in glazed pots.
- for(const [i,z] of herbPots.entries()){
-  const x=6.38,h=.41+.07*(i%3)
-  const finish=[0x566d64,0xa96139,0xc1b79f][i%3]
-  glaze(rod,finish,x,.035,z,.448,.07,.448)
-  glaze(cup,finish,x,.06,z,.654,h,.654)
-  goods(rod,0x44312a,x,h+.016,z,.573,.03,.573)
-  for(let j=0;j<14;j++){
-   const angle=j*2.4,p=x+.19*Math.cos(angle),q=z+.19*Math.sin(angle)
-   const size=.33+.35*Math.sin(j*7.23+i)**2
-   put(0xffffff,p,h+.014+size*.33,q,size,size,.8,.38*Math.cos(angle),'spray3',angle)
-   if(j%3===1)put(0xffffff,p,h+.028,q,.56,size*.87,.52,.25,'bloom0',angle)
-  }
- }
 
  const patches=terrace({goods,glaze,brass,print,card,box,rod,ball,ring,cup,bowl,plate,lathe,pastry})
  shapes.tableShadows=mergeGeometries(patches)

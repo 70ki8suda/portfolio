@@ -5,8 +5,8 @@ export function breeze(material,type,time){
  const cache=material.customProgramCacheKey()
  const crown=type.startsWith('canopy')
  const trailing=type==='canopyTrail'
- const bend=type.startsWith('bloom') ? 'position.y' : crown ? (trailing?'1.-position.y':'position.y') : 'position.y+.5'
- const amount=crown ? .038 : type==='blade' ? .32 : .19
+ const bend=type.startsWith('herb') ? 'position.y*2.' : type.startsWith('bloom') ? 'position.y' : crown ? (trailing?'1.-position.y':'position.y') : 'position.y+.5'
+ const amount=type.startsWith('herb') ? .024 : crown ? .038 : type==='blade' ? .32 : .19
  material.customProgramCacheKey=()=>cache+type
  material.onBeforeCompile=function(s,renderer){
   compile.call(this,s,renderer)
