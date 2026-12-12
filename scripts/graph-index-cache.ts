@@ -10,6 +10,13 @@ export function indexCacheRecipes():IndexCacheRecipes {
   coverageRecipe:retrievalHash({version:1,task:'Read the full original article and index. Select raw heading subtrees including the own section and every dependency needed to justify subject, claim, question, speaker and qualifications. Pass only when all five fields are covered; contextSupport alone is insufficient.'}),
   impactRecipe:retrievalHash({version:1,task:'Compare full original and current articles directly, not through an intermediate revision. Check whether any changed passage outside the selected unchanged dependencies alters the index subject, claim, question, speaker or qualifications. Pass only if all five original fields remain faithful. Unknown or changed meaning fails.'})};
 }
+// Deferred indexes may lag the corpus, but must still be intact when read.
+export function validateDeferredIndex(text:string|null) {
+ if(text===null)return;
+ const cache=JSON.parse(text);
+ if(cache.version!==1)throw Error('Incompatible index cache');
+ unpackIndexCache(cache);
+}
 export function cacheRequest(snapshotHash:string,inputs:RetrievalInput[],cacheText:string|null,initialize:boolean) {
  if(cacheText===null&&!initialize)throw Error('Index cache initialization requires --init-index-cache, including reply application');
  let previous:Record<string,IndexCacheEntry>={};

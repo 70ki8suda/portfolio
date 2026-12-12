@@ -2,14 +2,14 @@ import {completeClaimUpdate} from './claim-local-update';
 import {CLAIM_PATHS,rankingRecipeHash} from './claim-pipeline';
 import {claimUpdateRequest,claimWorkflowOutputs} from './claim-workflow';
 import {readGraphContracts} from './graph-contracts';
-import {INDEX_CACHE_PATH,cacheRequest} from './graph-index-cache';
+import {INDEX_CACHE_PATH,cacheRequest,validateDeferredIndex} from './graph-index-cache';
 import {retrievalInputs} from './retrieval-corpus';
 import {completeIndexCacheStore} from './retrieval-index-store';
 import {RETRIEVAL_ENCODER} from './retrieval-embeddings';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync, renameSync, symlinkSync, lstatSync, readlinkSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { digest } from './graph-corpus';
 import { MODEL, ALGORITHM, assembleGraph, type VectorCache } from './graph-pipeline';
@@ -23,12 +23,21 @@ function option(name: string) { const at = args.indexOf(name); if (at < 0) retur
 const scriptRoot = dirname(fileURLToPath(import.meta.url));
 const paths = ['content/graph-editorial.json', 'content/graph-tags.json', 'content/graph-vectors.json', 'public/paragraph-graph.json', ...RETRIEVAL_PATHS, INDEX_CACHE_PATH, ...CLAIM_PATHS];
 const read = (path: string) => existsSync(path) ? readFileSync(path, 'utf8') : null;
+// This optional index is not consumed by the claims graph. Keep its last
+// snapshot intact until explicitly refreshed or retrieval is enabled.
+const refreshIndex = ['--init-index-cache', '--ai-index-cache', '--index-cache-reply'].some(flag => args.includes(flag));
+const stamp = resolve('node_modules/.cache/verified-graph.sha256');
 function inputs() {
   const sources = Object.fromEntries(readdirSync('content/posts').filter(n => n.endsWith('.md')).sort().map(n => [n, readFileSync(`content/posts/${n}`, 'utf8')]));
   const files = Object.fromEntries(paths.map(p => [p, read(p)]));
+  const deferIndex = !refreshIndex && files[RETRIEVAL_PATHS[0]] === null;
+  if (deferIndex) validateDeferredIndex(files[INDEX_CACHE_PATH]);
   const contracts=readGraphContracts();
-  const snapshot: GraphSnapshot = { sources, contracts, editorial: JSON.parse(files[paths[0]] ?? '{"version":1,"articles":{}}'), tags: JSON.parse(files[paths[1]] ?? '{"concepts":[],"paragraphs":{}}'), vectors: files[paths[2]] ?? '', artifact: files[paths[3]] ?? '', retrieval: {config:files[RETRIEVAL_PATHS[0]],store:files[RETRIEVAL_PATHS[1]],indexCache:files[INDEX_CACHE_PATH]} };
-  return { snapshot, files, hash: digest({ sources, files, contracts }) };
+  const snapshot: GraphSnapshot = { sources, contracts, editorial: JSON.parse(files[paths[0]] ?? '{"version":1,"articles":{}}'), tags: JSON.parse(files[paths[1]] ?? '{"concepts":[],"paragraphs":{}}'), vectors: files[paths[2]] ?? '', artifact: files[paths[3]] ?? '', retrieval: {config:files[RETRIEVAL_PATHS[0]],store:files[RETRIEVAL_PATHS[1]],indexCache:deferIndex ? null : files[INDEX_CACHE_PATH]} };
+  // Hash large artifacts individually, avoiding an escaped copy of the entire corpus.
+  const hashes = Object.entries(files).map(([name, data]) => [name,
+    data === null ? null : createHash('sha256').update(data).digest('hex')]);
+  return { snapshot, files, hash: digest({ sources, hashes, contracts, runtime: process.version }) };
 }
 type Change = { path: string; before: string | null; after: string };
 function restore(changes: Change[]) {
@@ -70,6 +79,15 @@ function recover() {
   if (journal) restore(JSON.parse(journal));
   releaseLock(); console.log('Interrupted update rolled back; run graph:update again.');
 }
+function buildIfRequested(hash: string) {
+    if (args.includes('--build')) {
+      // Hold the same lock through the production build; a second updater/build cannot observe a partial set.
+      execFileSync(process.execPath, [resolve('node_modules/typescript/bin/tsc'), '-b'], { stdio: 'inherit' });
+      if (inputs().hash !== hash) throw new Error('Inputs changed during typecheck; refusing publication.');
+      execFileSync(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'build'], { stdio: 'inherit' });
+      if (inputs().hash !== hash) throw new Error('Inputs changed during build; refusing publication.');
+    }
+}
 async function main() {
   if(args.includes('--ai-retrieval'))throw Error('All-pair AI generation is disabled. Use --ai-index-cache for index-only updates.');
   if (args.includes('--recover')) { recover(); return; }
@@ -90,6 +108,11 @@ async function main() {
   let retainLock = false;
   try {
     const before = inputs();
+    // Explicit request/reply runs always emit their work packets and validate replies.
+    if (args.every(arg => arg === '--build') && read(stamp) === before.hash) {
+      console.log('Verified graph inputs and outputs unchanged; skipping regeneration.');
+      return buildIfRequested(before.hash);
+    }
     const request = planGraphUpdate(before.snapshot);
     const requestPath = resolve(option('--request') ?? `/tmp/paragraph-graph-update-${digest(process.cwd()).slice(0, 12)}.json`);
     // Requests can include unpublished source material. Never put them in the repository or assets.
@@ -180,13 +203,13 @@ async function main() {
     for(const [path,bytes] of Object.entries(checkedClaims.outputs))if(verified.files[path]!==bytes)throw Error('Post-update claim check failed: '+path);
     rmSync(`${GRAPH_LOCK}/journal.json`); journal = undefined;
     console.log(`Graph update/check complete: ${final.prepared.articles.length} articles / ${final.prepared.nodes.length} nodes. Request: ${requestPath}`);
-    if (args.includes('--build')) {
-      // Hold the same lock through the production build; a second updater/build cannot observe a partial set.
-      execFileSync(process.execPath, [resolve('node_modules/typescript/bin/tsc'), '-b'], { stdio: 'inherit' });
-      if (inputs().hash !== verified.hash) throw new Error('Inputs changed during typecheck; refusing publication.');
-      execFileSync(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'build'], { stdio: 'inherit' });
-      if (inputs().hash !== verified.hash) throw new Error('Inputs changed during build; refusing publication.');
+    if (!refreshIndex) {
+      mkdirSync(dirname(stamp), { recursive: true });
+      const tmp = stamp + '.' + token;
+      writeFileSync(tmp, verified.hash, { flag: 'wx' });
+      renameSync(tmp, stamp);
     }
+    buildIfRequested(verified.hash);
   } catch (e) {
     if (journal) {
       try { restore(journal); } catch (rollbackError) { retainLock = true; console.error(rollbackError); }

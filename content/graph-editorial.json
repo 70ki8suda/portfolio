@@ -431,11 +431,15 @@
       "decidedBy": "ai"
     },
     "everyday-life-in-economic-crisis": {
-      "sourceHash": "147f9ce35b683f15e45149052826ab6278132555c8d0ec9a50988cffc6e78d13",
+      "sourceHash": "274cdd1f9456ba8b38b4f9c26dc13ec8b873174775a6de297d33358e1dfe0e62",
       "category": "other",
       "decision": "exclude",
-      "reason": "七か国の危機における生活・相互扶助・公共制度・時間感覚を比較する経済社会史が本文の主目的。ユーザー指定により通常一覧は社会哲学・未来構想へ移動する。今回の依頼は一覧カテゴリーの変更であり、本文も既存のグラフ参加設定も変わらないため、未来社会の制度構想を主題としない本稿の地図からの除外は維持する。",
-      "decidedBy": "ai"
+      "reason": "七つの国で食材を買い、働き、家族を支える手間がどう変わったかを証言からたどる経済社会史。日本への考察も個々の家計に焦点を置き、将来の社会制度の構想には踏み込まない。",
+      "decidedBy": "ai",
+      "override": {
+        "decision": "include",
+        "reason": "管理者指定。七つの危機を通じて、貨幣・所有・公共サービス・相互扶助が日常を支える条件を社会哲学の関連記事と結ぶ。"
+      }
     },
     "henderson-discovering-strategy": {
       "sourceHash": "96533f37c9892c4b2dfe4feb7fa8adce0e0487d802aa870c7ced06495ea0d1b6",

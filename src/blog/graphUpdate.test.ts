@@ -269,3 +269,18 @@ it('binds cache initialization intent and refuses an unrecognized reply without 
   expect(()=>s.run()).toThrow();expect(s.read('content/graph-index-cache.json')).toBe('{broken');
  }finally{rmSync(s.request+'.index-cache.json',{force:true});s.close();}
 });
+
+it('reuses only verified outputs and invalidates the shortcut on disk edits', () => {
+  const s = sandbox();
+  const update = () => execFileSync(tsx, [cli], { cwd: s.dir, stdio: 'pipe' }).toString();
+  try {
+    s.run();
+    expect(update()).toContain('skipping regeneration');
+    const original = s.read('public/paragraph-graph.json');
+    writeFileSync(join(s.dir, 'public/paragraph-graph.json'), original + ' ');
+    expect(update()).toContain('complete');
+    expect(s.read('public/paragraph-graph.json')).toBe(original);
+    writeFileSync(join(s.dir, 'content/posts/a.md'), source('本文が変わった。'));
+    expect(update).toThrow();
+  } finally { s.close(); }
+}, 60000);

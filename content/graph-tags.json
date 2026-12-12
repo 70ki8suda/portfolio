@@ -12571,6 +12571,573 @@
     "craving-and-enough:p-a4c134866a5aebfc": {
       "tags": [],
       "excludeReason": "末尾の資料分類・出典帰属・動画/本文参照の案内であり独立した概念論ではない。"
+    },
+    "everyday-life-in-economic-crisis:p-54208c29c6b1bed9": {
+      "tags": [
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-1a9b8c53596e3b99": {
+      "tags": [
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-ee3a5592a822046c": {
+      "tags": [
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-ed8da136b19de7f4": {
+      "tags": [
+        "care"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-24f2c01da4332fe7": {
+      "tags": [
+        "inequality",
+        "care"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドロテア・ギュンターの回想を踏まえた結び）。日常の枠組みが残るからこそ、危機による負担や支えへの依存は見えにくい"
+    },
+    "everyday-life-in-economic-crisis:p-89cb4825d1b63941": {
+      "tags": [
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-4215e9618d5e520f": {
+      "tags": [
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-7339fa963617dfc0": {
+      "tags": [
+        "wellbeing"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-371b361bd52eafd9": {
+      "tags": [
+        "scarcity",
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-0761a9f3576d10ab": {
+      "tags": [
+        "work"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-669716a9e0419701": {
+      "tags": [
+        "money",
+        "scarcity"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドイツ連邦議会解説、ドロテア・ギュンターの回想、ロイター2021年12月取材の総合）。値上がりが激しい暮らしでは買い物に締め切りが生まれ、備蓄にも条件が要る"
+    },
+    "everyday-life-in-economic-crisis:p-8730fe875699c8b5": {
+      "tags": [
+        "energy"
+      ],
+      "stance": "mixed",
+      "context": "Human Rights Watch（2023年報告・1,200世帯余の調査と住民聞き取り）および記事筆者。停電と電気代は食事・水道・学習を揺さぶり、食費か電気代かの選択を迫る"
+    },
+    "everyday-life-in-economic-crisis:p-c57ac15d9f6b2f07": {
+      "tags": [
+        "energy",
+        "institutions"
+      ],
+      "stance": "mixed",
+      "context": "Human Rights Watch（2023年報告・1,200世帯余の調査と住民聞き取り）および記事筆者。停電と電気代は食事・水道・学習を揺さぶり、食費か電気代かの選択を迫る"
+    },
+    "everyday-life-in-economic-crisis:p-c1e0412b633c453b": {
+      "tags": [
+        "energy",
+        "inequality"
+      ],
+      "stance": "mixed",
+      "context": "Human Rights Watch（2023年報告・1,200世帯余の調査と住民聞き取り）および記事筆者。停電と電気代は食事・水道・学習を揺さぶり、食費か電気代かの選択を迫る"
+    },
+    "everyday-life-in-economic-crisis:p-058aa51dee8e167b": {
+      "tags": [
+        "energy",
+        "scarcity"
+      ],
+      "stance": "mixed",
+      "context": "Human Rights Watch（2023年報告・1,200世帯余の調査と住民聞き取り）および記事筆者。停電と電気代は食事・水道・学習を揺さぶり、食費か電気代かの選択を迫る"
+    },
+    "everyday-life-in-economic-crisis:p-50581ec7adb28939": {
+      "tags": [
+        "energy",
+        "care"
+      ],
+      "stance": "mixed",
+      "context": "Human Rights Watch（2023年報告・1,200世帯余の調査と住民聞き取り）および記事筆者。停電と電気代は食事・水道・学習を揺さぶり、食費か電気代かの選択を迫る"
+    },
+    "everyday-life-in-economic-crisis:p-ea33a1a7a76accb5": {
+      "tags": [
+        "energy",
+        "scarcity"
+      ],
+      "stance": "mixed",
+      "context": "Human Rights Watch（2023年報告・1,200世帯余の調査と住民聞き取り）および記事筆者。停電と電気代は食事・水道・学習を揺さぶり、食費か電気代かの選択を迫る"
+    },
+    "everyday-life-in-economic-crisis:p-fb163c9ac901cf2a": {
+      "tags": [
+        "energy",
+        "care"
+      ],
+      "stance": "mixed",
+      "context": "Human Rights Watch（2023年報告・1,200世帯余の調査と住民聞き取り）および記事筆者。停電と電気代は食事・水道・学習を揺さぶり、食費か電気代かの選択を迫る"
+    },
+    "everyday-life-in-economic-crisis:p-ef4372db836dc2ff": {
+      "tags": [
+        "markets"
+      ],
+      "stance": "mixed",
+      "context": "ワシントン・ポスト（1998年取材）、Earleほか（2004年研究）、アレクシエーヴィチ『セカンドハンドの時代』の語り手、および記事筆者。市場に品物が並んでも賃金未払いが広がると買えず、暮らしの物差しも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-0c6b7234ca6abc5c": {
+      "tags": [
+        "work",
+        "money"
+      ],
+      "stance": "mixed",
+      "context": "ワシントン・ポスト（1998年取材）、Earleほか（2004年研究）、アレクシエーヴィチ『セカンドハンドの時代』の語り手、および記事筆者。市場に品物が並んでも賃金未払いが広がると買えず、暮らしの物差しも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-97bd34c6f29f90e0": {
+      "tags": [
+        "work",
+        "institutions"
+      ],
+      "stance": "mixed",
+      "context": "ワシントン・ポスト（1998年取材）、Earleほか（2004年研究）、アレクシエーヴィチ『セカンドハンドの時代』の語り手、および記事筆者。市場に品物が並んでも賃金未払いが広がると買えず、暮らしの物差しも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-4edeaa6710f4d2dd": {
+      "tags": [
+        "meaning"
+      ],
+      "stance": "mixed",
+      "context": "ワシントン・ポスト（1998年取材）、Earleほか（2004年研究）、アレクシエーヴィチ『セカンドハンドの時代』の語り手、および記事筆者。市場に品物が並んでも賃金未払いが広がると買えず、暮らしの物差しも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-cdc921197055d419": {
+      "tags": [
+        "work"
+      ],
+      "stance": "mixed",
+      "context": "タピワ・チャゴンダ（2012年聞き取り）、ロイター（2022年取材）、および記事筆者。本業の報酬や年金が生活を支えなくなると人の時間は転売や小商いへ移り、職種の有利さも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-a8cede14693f4120": {
+      "tags": [
+        "work",
+        "markets"
+      ],
+      "stance": "mixed",
+      "context": "タピワ・チャゴンダ（2012年聞き取り）、ロイター（2022年取材）、および記事筆者。本業の報酬や年金が生活を支えなくなると人の時間は転売や小商いへ移り、職種の有利さも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-7a3ea13a247a6862": {
+      "tags": [
+        "work",
+        "money"
+      ],
+      "stance": "mixed",
+      "context": "タピワ・チャゴンダ（2012年聞き取り）、ロイター（2022年取材）、および記事筆者。本業の報酬や年金が生活を支えなくなると人の時間は転売や小商いへ移り、職種の有利さも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-3cb0a9e1be892ad9": {
+      "tags": [
+        "inequality",
+        "work"
+      ],
+      "stance": "mixed",
+      "context": "タピワ・チャゴンダ（2012年聞き取り）、ロイター（2022年取材）、および記事筆者。本業の報酬や年金が生活を支えなくなると人の時間は転売や小商いへ移り、職種の有利さも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-6fc82d542ae80f1a": {
+      "tags": [
+        "work",
+        "money"
+      ],
+      "stance": "mixed",
+      "context": "タピワ・チャゴンダ（2012年聞き取り）、ロイター（2022年取材）、および記事筆者。本業の報酬や年金が生活を支えなくなると人の時間は転売や小商いへ移り、職種の有利さも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-25f36a58a9dcd16a": {
+      "tags": [
+        "money",
+        "work"
+      ],
+      "stance": "mixed",
+      "context": "タピワ・チャゴンダ（2012年聞き取り）、ロイター（2022年取材）、および記事筆者。本業の報酬や年金が生活を支えなくなると人の時間は転売や小商いへ移り、職種の有利さも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-3a2c365222077d66": {
+      "tags": [
+        "work"
+      ],
+      "stance": "mixed",
+      "context": "タピワ・チャゴンダ（2012年聞き取り）、ロイター（2022年取材）、および記事筆者。本業の報酬や年金が生活を支えなくなると人の時間は転売や小商いへ移り、職種の有利さも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-f008ad315fe1a819": {
+      "tags": [
+        "money"
+      ],
+      "stance": "mixed",
+      "context": "タピワ・チャゴンダ（2012年聞き取り）、ロイター（2022年取材）、および記事筆者。本業の報酬や年金が生活を支えなくなると人の時間は転売や小商いへ移り、職種の有利さも入れ替わる"
+    },
+    "everyday-life-in-economic-crisis:p-f6ba94946173862a": {
+      "tags": [
+        "commons",
+        "money"
+      ],
+      "stance": "mixed",
+      "context": "IPS（2002年）、Democracy Now!（2004年）、ブエノスアイレス大学調査（2014年）、Página/12（2012年）、および記事筆者。物々交換券や労働者による工場再建も、次の仕入れと法的継続の条件に左右される"
+    },
+    "everyday-life-in-economic-crisis:p-dabb87609270cc20": {
+      "tags": [
+        "money",
+        "scarcity"
+      ],
+      "stance": "mixed",
+      "context": "IPS（2002年）、Democracy Now!（2004年）、ブエノスアイレス大学調査（2014年）、Página/12（2012年）、および記事筆者。物々交換券や労働者による工場再建も、次の仕入れと法的継続の条件に左右される"
+    },
+    "everyday-life-in-economic-crisis:p-a356f72eb6678efa": {
+      "tags": [
+        "commons",
+        "resources"
+      ],
+      "stance": "mixed",
+      "context": "IPS（2002年）、Democracy Now!（2004年）、ブエノスアイレス大学調査（2014年）、Página/12（2012年）、および記事筆者。物々交換券や労働者による工場再建も、次の仕入れと法的継続の条件に左右される"
+    },
+    "everyday-life-in-economic-crisis:p-d72f07b0562e3524": {
+      "tags": [
+        "ownership",
+        "work"
+      ],
+      "stance": "mixed",
+      "context": "IPS（2002年）、Democracy Now!（2004年）、ブエノスアイレス大学調査（2014年）、Página/12（2012年）、および記事筆者。物々交換券や労働者による工場再建も、次の仕入れと法的継続の条件に左右される"
+    },
+    "everyday-life-in-economic-crisis:p-3dd37f839e894145": {
+      "tags": [
+        "ownership",
+        "institutions"
+      ],
+      "stance": "mixed",
+      "context": "IPS（2002年）、Democracy Now!（2004年）、ブエノスアイレス大学調査（2014年）、Página/12（2012年）、および記事筆者。物々交換券や労働者による工場再建も、次の仕入れと法的継続の条件に左右される"
+    },
+    "everyday-life-in-economic-crisis:p-bf9f7ae6563ffcf8": {
+      "tags": [
+        "ownership",
+        "resources"
+      ],
+      "stance": "mixed",
+      "context": "IPS（2002年）、Democracy Now!（2004年）、ブエノスアイレス大学調査（2014年）、Página/12（2012年）、および記事筆者。物々交換券や労働者による工場再建も、次の仕入れと法的継続の条件に左右される"
+    },
+    "everyday-life-in-economic-crisis:p-2e83c33934fd12f5": {
+      "tags": [
+        "wellbeing"
+      ],
+      "stance": "mixed",
+      "context": "ロイター（2021年11月）、Human Rights Watch（2023年）、Hürriyet Daily News（2024年4月）、および記事筆者。危機下でも楽しみや旅行は一律に消えず組み替わるが、同じ価格が格差を映す"
+    },
+    "everyday-life-in-economic-crisis:p-a156e22e8f6baaea": {
+      "tags": [
+        "markets",
+        "money"
+      ],
+      "stance": "mixed",
+      "context": "ロイター（2021年11月）、Human Rights Watch（2023年）、Hürriyet Daily News（2024年4月）、および記事筆者。危機下でも楽しみや旅行は一律に消えず組み替わるが、同じ価格が格差を映す"
+    },
+    "everyday-life-in-economic-crisis:p-5c5356eddb64428f": {
+      "tags": [
+        "wellbeing",
+        "inequality"
+      ],
+      "stance": "mixed",
+      "context": "ロイター（2021年11月）、Human Rights Watch（2023年）、Hürriyet Daily News（2024年4月）、および記事筆者。危機下でも楽しみや旅行は一律に消えず組み替わるが、同じ価格が格差を映す"
+    },
+    "everyday-life-in-economic-crisis:p-73e4e17b72dd0a7d": {
+      "tags": [
+        "inequality"
+      ],
+      "stance": "mixed",
+      "context": "ロイター（2021年11月）、Human Rights Watch（2023年）、Hürriyet Daily News（2024年4月）、および記事筆者。危機下でも楽しみや旅行は一律に消えず組み替わるが、同じ価格が格差を映す"
+    },
+    "everyday-life-in-economic-crisis:p-b6404cfad4976cde": {
+      "tags": [
+        "markets"
+      ],
+      "stance": "mixed",
+      "context": "ロイター（2021年11月）、Human Rights Watch（2023年）、Hürriyet Daily News（2024年4月）、および記事筆者。危機下でも楽しみや旅行は一律に消えず組み替わるが、同じ価格が格差を映す"
+    },
+    "everyday-life-in-economic-crisis:p-63c5f508f2c8bcae": {
+      "tags": [
+        "money",
+        "institutions"
+      ],
+      "stance": "mixed",
+      "context": "アルゼンチン政令1570/2001、サラ・ミュア（2015年）、Al Jazeera（2022年）、世界銀行（2023年）、救急医追跡論文（2025年）、および記事筆者。預金引き出し制限は現金商売や医療費に波及し、海外送金と医療人材流出が並行する"
+    },
+    "everyday-life-in-economic-crisis:p-24824d079f12c35d": {
+      "tags": [
+        "money",
+        "institutions"
+      ],
+      "stance": "mixed",
+      "context": "アルゼンチン政令1570/2001、サラ・ミュア（2015年）、Al Jazeera（2022年）、世界銀行（2023年）、救急医追跡論文（2025年）、および記事筆者。預金引き出し制限は現金商売や医療費に波及し、海外送金と医療人材流出が並行する"
+    },
+    "everyday-life-in-economic-crisis:p-b51972d821a0ae84": {
+      "tags": [
+        "money",
+        "work"
+      ],
+      "stance": "mixed",
+      "context": "アルゼンチン政令1570/2001、サラ・ミュア（2015年）、Al Jazeera（2022年）、世界銀行（2023年）、救急医追跡論文（2025年）、および記事筆者。預金引き出し制限は現金商売や医療費に波及し、海外送金と医療人材流出が並行する"
+    },
+    "everyday-life-in-economic-crisis:p-26ea54434692261d": {
+      "tags": [
+        "inequality"
+      ],
+      "stance": "mixed",
+      "context": "アルゼンチン政令1570/2001、サラ・ミュア（2015年）、Al Jazeera（2022年）、世界銀行（2023年）、救急医追跡論文（2025年）、および記事筆者。預金引き出し制限は現金商売や医療費に波及し、海外送金と医療人材流出が並行する"
+    },
+    "everyday-life-in-economic-crisis:p-650cd726330b6a1a": {
+      "tags": [
+        "money",
+        "care"
+      ],
+      "stance": "mixed",
+      "context": "アルゼンチン政令1570/2001、サラ・ミュア（2015年）、Al Jazeera（2022年）、世界銀行（2023年）、救急医追跡論文（2025年）、および記事筆者。預金引き出し制限は現金商売や医療費に波及し、海外送金と医療人材流出が並行する"
+    },
+    "everyday-life-in-economic-crisis:p-aac394ecb556f1d2": {
+      "tags": [
+        "money",
+        "institutions"
+      ],
+      "stance": "mixed",
+      "context": "アルゼンチン政令1570/2001、サラ・ミュア（2015年）、Al Jazeera（2022年）、世界銀行（2023年）、救急医追跡論文（2025年）、および記事筆者。預金引き出し制限は現金商売や医療費に波及し、海外送金と医療人材流出が並行する"
+    },
+    "everyday-life-in-economic-crisis:p-93700031b70eb217": {
+      "tags": [
+        "care",
+        "money"
+      ],
+      "stance": "mixed",
+      "context": "アルゼンチン政令1570/2001、サラ・ミュア（2015年）、Al Jazeera（2022年）、世界銀行（2023年）、救急医追跡論文（2025年）、および記事筆者。預金引き出し制限は現金商売や医療費に波及し、海外送金と医療人材流出が並行する"
+    },
+    "everyday-life-in-economic-crisis:p-62e5926a513e177a": {
+      "tags": [
+        "care",
+        "work"
+      ],
+      "stance": "mixed",
+      "context": "アルゼンチン政令1570/2001、サラ・ミュア（2015年）、Al Jazeera（2022年）、世界銀行（2023年）、救急医追跡論文（2025年）、および記事筆者。預金引き出し制限は現金商売や医療費に波及し、海外送金と医療人材流出が並行する"
+    },
+    "everyday-life-in-economic-crisis:p-d07a68f42b5e2ade": {
+      "tags": [
+        "care",
+        "expertise"
+      ],
+      "stance": "mixed",
+      "context": "アルゼンチン政令1570/2001、サラ・ミュア（2015年）、Al Jazeera（2022年）、世界銀行（2023年）、救急医追跡論文（2025年）、および記事筆者。預金引き出し制限は現金商売や医療費に波及し、海外送金と医療人材流出が並行する"
+    },
+    "everyday-life-in-economic-crisis:p-cbff06c5796a368d": {
+      "tags": [
+        "inheritance"
+      ],
+      "stance": "mixed",
+      "context": "ドイツ歴史博物館、アルゼンチン政令214/2002、世界銀行（2023年5月）、ドロテアの回想、および記事筆者。危機の損失と利益は、貸し借りの立場や外貨を交換できる条件で変わる"
+    },
+    "everyday-life-in-economic-crisis:p-18bad16fb0ebe3df": {
+      "tags": [
+        "inheritance",
+        "money"
+      ],
+      "stance": "mixed",
+      "context": "ドイツ歴史博物館、アルゼンチン政令214/2002、世界銀行（2023年5月）、ドロテアの回想、および記事筆者。危機の損失と利益は、貸し借りの立場や外貨を交換できる条件で変わる"
+    },
+    "everyday-life-in-economic-crisis:p-1996b342512a4f04": {
+      "tags": [
+        "money"
+      ],
+      "stance": "mixed",
+      "context": "ドイツ歴史博物館、アルゼンチン政令214/2002、世界銀行（2023年5月）、ドロテアの回想、および記事筆者。危機の損失と利益は、貸し借りの立場や外貨を交換できる条件で変わる"
+    },
+    "everyday-life-in-economic-crisis:p-f2fbe7f80b1e67f0": {
+      "tags": [
+        "wealth-income",
+        "inequality"
+      ],
+      "stance": "mixed",
+      "context": "ドイツ歴史博物館、アルゼンチン政令214/2002、世界銀行（2023年5月）、ドロテアの回想、および記事筆者。危機の損失と利益は、貸し借りの立場や外貨を交換できる条件で変わる"
+    },
+    "everyday-life-in-economic-crisis:p-c8fa70759e84d6db": {
+      "tags": [
+        "money",
+        "inequality"
+      ],
+      "stance": "mixed",
+      "context": "ドイツ歴史博物館、アルゼンチン政令214/2002、世界銀行（2023年5月）、ドロテアの回想、および記事筆者。危機の損失と利益は、貸し借りの立場や外貨を交換できる条件で変わる"
+    },
+    "everyday-life-in-economic-crisis:p-eaa41232ad9893d2": {
+      "tags": [
+        "power",
+        "inequality"
+      ],
+      "stance": "mixed",
+      "context": "ドイツ歴史博物館、アルゼンチン政令214/2002、世界銀行（2023年5月）、ドロテアの回想、および記事筆者。危機の損失と利益は、貸し借りの立場や外貨を交換できる条件で変わる"
+    },
+    "everyday-life-in-economic-crisis:p-7d5fca511be6591d": {
+      "tags": [
+        "scarcity"
+      ],
+      "stance": "mixed",
+      "context": "記事筆者、ロイター取材（チャール）、サラ・ミュア（2021年インタビュー）、ウィリアム・ニューマン（デューク大学紹介）。危機が反復すると、将来のための備えが楽しみの予定を押しのけ日常の見通しに組み込まれる"
+    },
+    "everyday-life-in-economic-crisis:p-cec900f99477953d": {
+      "tags": [
+        "wellbeing"
+      ],
+      "stance": "mixed",
+      "context": "記事筆者、ロイター取材（チャール）、サラ・ミュア（2021年インタビュー）、ウィリアム・ニューマン（デューク大学紹介）。危機が反復すると、将来のための備えが楽しみの予定を押しのけ日常の見通しに組み込まれる"
+    },
+    "everyday-life-in-economic-crisis:p-e45150f181d4cc15": {
+      "tags": [
+        "futures"
+      ],
+      "stance": "mixed",
+      "context": "記事筆者、ロイター取材（チャール）、サラ・ミュア（2021年インタビュー）、ウィリアム・ニューマン（デューク大学紹介）。危機が反復すると、将来のための備えが楽しみの予定を押しのけ日常の見通しに組み込まれる"
+    },
+    "everyday-life-in-economic-crisis:p-3a65916983d10187": {
+      "tags": [
+        "futures"
+      ],
+      "stance": "mixed",
+      "context": "記事筆者、ロイター取材（チャール）、サラ・ミュア（2021年インタビュー）、ウィリアム・ニューマン（デューク大学紹介）。危機が反復すると、将来のための備えが楽しみの予定を押しのけ日常の見通しに組み込まれる"
+    },
+    "everyday-life-in-economic-crisis:p-eba137e3d4f3c5d7": {
+      "tags": [
+        "money",
+        "work"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2002年論文、Al Jazeera 2021年、Chainalysis 2023年などの整理）。七つの国の危機は異なる現象の組み合わせであり、外貨や暗号資産への対応も多様である"
+    },
+    "everyday-life-in-economic-crisis:p-f24e1d82687704ce": {
+      "tags": [
+        "institutions"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2002年論文、Al Jazeera 2021年、Chainalysis 2023年などの整理）。七つの国の危機は異なる現象の組み合わせであり、外貨や暗号資産への対応も多様である"
+    },
+    "everyday-life-in-economic-crisis:p-883907a93a46c9e5": {
+      "tags": [
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2002年論文、Al Jazeera 2021年、Chainalysis 2023年などの整理）。七つの国の危機は異なる現象の組み合わせであり、外貨や暗号資産への対応も多様である"
+    },
+    "everyday-life-in-economic-crisis:p-d00a7b9ce73c575a": {
+      "tags": [
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2002年論文、Al Jazeera 2021年、Chainalysis 2023年などの整理）。七つの国の危機は異なる現象の組み合わせであり、外貨や暗号資産への対応も多様である"
+    },
+    "everyday-life-in-economic-crisis:p-d0fda18d7d035cdf": {
+      "tags": [
+        "wellbeing"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2026年4月・9月、財務省、日本年金機構の参照）。日本はアルゼンチン型と構造が異なるが、物価上昇による購買力低下や制度のずれは家計に響く"
+    },
+    "everyday-life-in-economic-crisis:p-9cd08d0f61fd0345": {
+      "tags": [
+        "decisions"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2026年4月・9月、財務省、日本年金機構の参照）。日本はアルゼンチン型と構造が異なるが、物価上昇による購買力低下や制度のずれは家計に響く"
+    },
+    "everyday-life-in-economic-crisis:p-e789ab858c4abe3d": {
+      "tags": [
+        "institutions"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2026年4月・9月、財務省、日本年金機構の参照）。日本はアルゼンチン型と構造が異なるが、物価上昇による購買力低下や制度のずれは家計に響く"
+    },
+    "everyday-life-in-economic-crisis:p-957d7224cd7246d2": {
+      "tags": [
+        "wealth-income",
+        "inequality"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2026年4月・9月、財務省、日本年金機構の参照）。日本はアルゼンチン型と構造が異なるが、物価上昇による購買力低下や制度のずれは家計に響く"
+    },
+    "everyday-life-in-economic-crisis:p-8535442fd832c02f": {
+      "tags": [
+        "money",
+        "energy"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2026年4月・9月、財務省、日本年金機構の参照）。日本はアルゼンチン型と構造が異なるが、物価上昇による購買力低下や制度のずれは家計に響く"
+    },
+    "everyday-life-in-economic-crisis:p-34017593e0afdb8f": {
+      "tags": [
+        "care",
+        "institutions"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2026年4月・9月、財務省、日本年金機構の参照）。日本はアルゼンチン型と構造が異なるが、物価上昇による購買力低下や制度のずれは家計に響く"
+    },
+    "everyday-life-in-economic-crisis:p-bdfdd5db66942793": {
+      "tags": [
+        "money",
+        "institutions"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2026年4月・9月、財務省、日本年金機構の参照）。日本はアルゼンチン型と構造が異なるが、物価上昇による購買力低下や制度のずれは家計に響く"
+    },
+    "everyday-life-in-economic-crisis:p-f5808cf683953bca": {
+      "tags": [
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（IMF 2026年4月・9月、財務省、日本年金機構の参照）。日本はアルゼンチン型と構造が異なるが、物価上昇による購買力低下や制度のずれは家計に響く"
+    },
+    "everyday-life-in-economic-crisis:p-95a412771002c973": {
+      "tags": [
+        "money"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドロテア・ギュンターの回想を踏まえた結び）。日常の枠組みが残るからこそ、危機による負担や支えへの依存は見えにくい"
+    },
+    "everyday-life-in-economic-crisis:p-9e7e4ddad8a0e9c8": {
+      "tags": [
+        "care"
+      ],
+      "stance": "author",
+      "context": "記事筆者（ドロテア・ギュンターの回想を踏まえた結び）。日常の枠組みが残るからこそ、危機による負担や支えへの依存は見えにくい"
+    },
+    "everyday-life-in-economic-crisis:p-0f5e7d2e5000a1b8": {
+      "tags": [],
+      "excludeReason": "参考資料と調査範囲の注記"
+    },
+    "everyday-life-in-economic-crisis:p-1a35354022c0837c": {
+      "tags": [],
+      "excludeReason": "参考資料と調査範囲の注記"
     }
   }
 }

@@ -1,4 +1,4 @@
-import {INDEX_CACHE_PATH,checkIndexCache} from './graph-index-cache';
+import {INDEX_CACHE_PATH,checkIndexCache,validateDeferredIndex} from './graph-index-cache';
 import { existsSync,readFileSync } from 'node:fs';
 import { assembleGraph, type prepareGraph, type VectorCache } from './graph-pipeline';
 import { retrievalInputs } from './retrieval-corpus';
@@ -46,5 +46,7 @@ export function applyRetrievalReply(request:ReturnType<typeof retrievalRequest>,
 
 export function readRetrievalFiles():RetrievalFiles {
  const read=(p:string)=>existsSync(p)?readFileSync(p,'utf8'):null;
- return {config:read(RETRIEVAL_PATHS[0]),store:read(RETRIEVAL_PATHS[1]),indexCache:read(INDEX_CACHE_PATH)};
+ const config=read(RETRIEVAL_PATHS[0]),indexCache=read(INDEX_CACHE_PATH);
+ if(config===null)validateDeferredIndex(indexCache);
+ return {config,store:read(RETRIEVAL_PATHS[1]),indexCache:config===null?null:indexCache};
 }
