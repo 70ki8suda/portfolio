@@ -48,7 +48,7 @@ export function arcadeEnamel(grain){
    float tooth=clamp(fleck-.12,-.09,.17);
    float runoff=texture2D(grain,vec2(pier.x+pier.z*.6,pier.y*.13)).r;
    float base=1.-smoothstep(.16,.62+runoff,pier.y);
-   diffuseColor.rgb*=1.+tooth*.68-base*vec3(.14,.16,.18)*(1.+runoff);
+   diffuseColor.rgb*= .91+tooth*.84-base*vec3(.17,.18,.2)*(1.+runoff);
    float aa=max(fwidth(pier.y),.0001);
    float joint=(1.-smoothstep(.002,.005+aa*.5,abs(pier.y-.235)))*.01/(.01+aa);
    diffuseColor.rgb*=1.-.91*joint;

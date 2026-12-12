@@ -31,6 +31,10 @@ function kit(){
  function add(finish,tint,geometry,x=0,y=0,z=0){
   const g=geometry.index?geometry.toNonIndexed():geometry
   const {position,uv,normal}=g.attributes
+  // Follow the stock: vertical legs, the curved back, or a horizontal plank.
+  if(finish==='wood')g.computeBoundingBox()
+  const size=g.boundingBox?.getSize(new T.Vector3())
+  const upright=size && size.y>size.z && size.y>size.x
   const color=new T.Color(tint),rgb=new Float32Array(position.count*3)
   for(let i=0;i<position.count;i++){
    const u=position.getX(i),v=position.getY(i),w=position.getZ(i)
@@ -38,7 +42,11 @@ function kit(){
    rgb[3*i]=color.r*shade
    rgb[3*i+1]=color.g*shade
    rgb[3*i+2]=color.b*shade
-   if(finish==='wood'||finish==='stone'||finish==='fabric'){
+   if(finish==='wood'){
+    const along=upright?v:w
+    const cross=upright?u+w*.72:u+v*.82
+    uv.setXY(i,along+z,cross+x+y*.77)
+   }else if(finish==='stone'||finish==='fabric'){
     uv.setXY(i,u+v*.57+x,w+v*.82+z)
    }
   }
@@ -94,24 +102,57 @@ function pattern(fabric){
 }
 
 function joinery(grain){
- const wood=new T.MeshStandardMaterial({vertexColors:true,roughness:.43})
+ const wood=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,map:grain})
  wood.onBeforeCompile=s=>{
-  s.uniforms.fibre={value:grain}
-  s.vertexShader='varying vec2 plank;\n'+s.vertexShader.replace('#include <begin_vertex>',`
-   #include <begin_vertex>
-   plank=uv;
+  s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`
+   #include <uv_vertex>
+   vMapUv+=fract(instanceMatrix[3].zx*vec2(.417,.621));
   `)
-  s.fragmentShader='varying vec2 plank; uniform sampler2D fibre;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-   #include <map_fragment>
-   vec2 p=plank;
-   float knot=texture2D(fibre,p*.57).r-.12;
-   float band=p.x+.008*sin(p.y*6.+p.x*12.)+.017*knot;
-   float vein=texture2D(fibre,vec2(band*6.,p.y*.39)).r;
-   float fine=sin(band*740.)*(1.-smoothstep(.001,.006,fwidth(band)));
-   diffuseColor.rgb*=clamp(.74+1.86*vein+.65*knot+.044*fine,.64,1.43);
+  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+   // The veneer is a linear grain mask over each species' own base colour.
+   float pore=texture2D(map,vMapUv).r-.449;
+   diffuseColor.rgb*=clamp(.91+5.9*pore,.36,1.39);
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=clamp(roughnessFactor-pore*1.55,.29,.58);
   `)
  }
  return wood
+}
+
+// The 8 cm pavement bake resolves the furniture as a whole. Only contact
+// within a few centimetres of the feet needs a finer, soft occlusion layer.
+function footShadows(ctx){
+ const patches=[]
+ function contact(pose,x,z,width,depth,strength){
+  const [cx,cz,yaw=0]=pose
+  const g=new T.PlaneGeometry(width,depth).rotateX(-Math.PI/2)
+  g.translate(x,0,z).rotateY(yaw).translate(cx,.007,cz)
+  g.setAttribute('density',new T.Float32BufferAttribute(Array(4).fill(strength),1))
+  patches.push(g)
+ }
+ function install(){
+  ctx.shapes.footShade=mergeGeometries(patches)
+  ctx.decor.footShade=new T.ShaderMaterial({
+   transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,
+   vertexShader:`
+    attribute float density;
+    varying vec3 patchUV;
+    void main(){
+     patchUV=vec3(uv-.5,density);
+     gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+    }`,
+   fragmentShader:`
+    varying vec3 patchUV;
+    void main(){
+     float r=length(patchUV.xy);
+     float shade=.58*(1.-smoothstep(.07,.23,r))+.42*(1.-smoothstep(.08,.5,r));
+     gl_FragColor=vec4(.028,.019,.012,shade*patchUV.z);
+    }`
+  })
+  ctx.put(0xffffff,0,0,0,1,1,1,0,'footShade')
+ }
+ return {contact,install}
 }
 
 function tableside(ctx,style,places){
@@ -215,7 +256,17 @@ function tableside(ctx,style,places){
   chairs.push([occupied?5.29:5.29+.05*Math.sin(z+side),z+side*.68,
    occupied?Math.PI/2-.11:-side*Math.PI/2+.23*Math.sin(z*3+side)])
  }
- table.install(ctx,style+'Desk',places.map(z=>[5.29,z]))
+ for(const pose of chairs){
+  for(const a of [-1,1])for(const d of [-1,1])ctx.contact(pose,.201*a,.198*d,.202,.202,.76)
+  ctx.contact(pose,0,0,.91,.87,.21)
+ }
+ const desks=places.map(z=>[5.29,z])
+ for(const pose of desks){
+  if(bakery){
+   for(const a of [-1,1])for(const d of [-1,1])ctx.contact(pose,.36*a,.311*d,.234,.234,.72)
+  }else ctx.contact(pose,0,0,.91,.91,.59)
+ }
+ table.install(ctx,style+'Desk',desks)
  chair.install(ctx,style+'Seat',chairs)
 }
 
@@ -297,7 +348,9 @@ function riverBench(ctx,centres){
   add('opal',light,new T.TorusGeometry(.038,.0019,6,40).rotateX(Math.PI/2),-.115,.748,z)
   add('metal',brass,new T.CylinderGeometry(.008,.008,.002,20),-.115,.748,z)
  }
- install(ctx,'riverBench',centres.map(z=>[5,z]))
+ const benches=centres.map(z=>[5,z])
+ for(const pose of benches)for(const d of [-1,1])ctx.contact(pose,.012,d*.814,1.05,.93,.59)
+ install(ctx,'riverBench',benches)
 }
 
 export function outdoor(put,shapes,decor,polished,grain,centres){
@@ -311,6 +364,9 @@ export function outdoor(put,shapes,decor,polished,grain,centres){
  materials.opal=new T.MeshBasicMaterial({vertexColors:true})
  polished.push(materials.metal,materials.glaze,stone)
  const ctx={put,shapes,decor,materials}
+ const shadows=footShadows(ctx)
+ ctx.contact=shadows.contact
  riverBench(ctx,centres)
  for(const [style,places] of Object.entries(sets))tableside(ctx,style,places)
+ shadows.install()
 }

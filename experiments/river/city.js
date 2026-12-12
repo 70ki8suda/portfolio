@@ -149,7 +149,7 @@ frontage.material.vertexShader='varying vec3 eyeRay;\n'+frontage.material.vertex
   eyeRay=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
 `)
 frontage.material.fragmentShader='varying vec3 eyeRay;\n'+frontage.material.fragmentShader.replace('#include <tonemapping_fragment>',`
- gl_FragColor.a=.10+.45*pow(1.-abs(normalize(eyeRay).x),3.);
+ gl_FragColor.a=.035+.68*pow(1.-abs(normalize(eyeRay).x),3.4);
  #include <tonemapping_fragment>
 `)
 scene.add(frontage)
@@ -322,7 +322,10 @@ decor.zelkova=new T.MeshStandardMaterial({
 })
 const planting=plant(put,rand,shapes)
 meadow(put,shapes,beds,planting.flowers)
-outdoor(put,shapes,decor,polished,map,seats)
+// Poly Haven CC0 https://polyhaven.com/a/american_walnut_veneer
+const veneer=tile(new URL('./walnut.webp',import.meta.url).href)
+veneer.repeat.set(.89,1.12)
+outdoor(put,shapes,decor,polished,veneer,seats)
 const finishes=furniture(put,shapes,map,chairPoses)
 put(0x6a9299,0,-2,-40,360,1,380)
 onBank=true
@@ -360,7 +363,7 @@ for(const {type,color,items,onBank} of groups.values()){
   polished.push(material)
  }
  if(type==='window'){
-  material.opacity=.12
+  material.opacity=.038
   material.roughness=.08
   polished.push(material)
  }
