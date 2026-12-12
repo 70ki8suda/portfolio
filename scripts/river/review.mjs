@@ -88,6 +88,31 @@ try {
       (v) => window.riverShot(v),
       view,
     )
+    if (view.id === 'shop-sill') {
+      // A single reference frame misses z-fighting. With time frozen, slide
+      // diagonally by 0.25 mm twice and count bright/dark reversals on the sill.
+      const flashes = await page.evaluate(({ eye, target, ...view }) => {
+        const canvas = document.querySelector('canvas')
+        const strip = document.createElement('canvas')
+        strip.width = canvas.width
+        strip.height = Math.floor(canvas.height / 4)
+        const ctx = strip.getContext('2d', { willReadFrequently: true })
+        const [a, b, c] = [0, 0.00025, 0.0005].map((d) => {
+          const shift = ([x, y, z]) => [x + d, y, z + d]
+          window.riverShot({ ...view, eye: shift(eye), target: shift(target) })
+          ctx.drawImage(canvas, 0, 0)
+          return ctx.getImageData(0, 0, strip.width, strip.height).data
+        })
+        let count = 0
+        for (let i = 1; i < b.length; i += 4) {
+          // Green is a useful proxy for luminance on the neutral trim.
+          if (b[i] > Math.max(a[i], c[i]) + 40 || b[i] < Math.min(a[i], c[i]) - 40) count++
+        }
+        return count
+      }, view)
+      console.log('Shop sill reversals:', flashes)
+      if (flashes > 100) errors.push('Check shop sill for overlapping faces')
+    }
     const file = view.id + '.webp'
     await writeFile(out + '/' + file, Buffer.from(url.split(',')[1], 'base64'))
     const ref = capture
