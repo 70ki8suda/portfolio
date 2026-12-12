@@ -2,7 +2,7 @@ import {tabby,clearOfTabby} from './tabby.js'
 import {strollers} from './stroll.js'
 import {directories} from './directory.js'
 import {riverAtlas,clearOfAtlas} from './atlas.js'
-import {walker} from './walk.js'
+import {walker,walkButtons} from './walk.js'
 import {planters} from './planters.js'
 import {storefronts,clearOfShops,paleInterior,herbPots} from './storefront.js'
 import {couriers} from './couriers.js'
@@ -31,13 +31,19 @@ const loaded=new Promise((resolve,reject)=>{
  assets.onError=url=>reject(new Error('Missing texture: '+url))
 })
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(66,1,.08,420)
-const renderer=new T.WebGLRenderer({antialias:true})
+const exporting=import.meta.env.DEV&&location.search==='?export'
+const mobile=!exporting&&(matchMedia('(pointer: coarse)').matches||
+ (navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=1024))
+const renderer=new T.WebGLRenderer({antialias:!mobile})
 renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.1
 const canvas=renderer.domElement
 document.body.append(canvas)
+let scale=1
 function resize(){
- renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
+ // Bound the back buffer even on high-DPR phones and tablets.
+ const ratio=mobile?Math.min(1.15,Math.sqrt(460000/(innerWidth*innerHeight)))*scale:1.5
+ renderer.setPixelRatio(Math.min(ratio,devicePixelRatio))
  renderer.setSize(innerWidth,innerHeight)
  camera.fov=innerWidth>innerHeight ? 63 : 66
  camera.aspect=innerWidth/innerHeight
@@ -66,10 +72,12 @@ hills.material.onBeforeCompile=shader=>{
 }
 hills.rotation.y=-1.63
 scene.add(hills)
-const env=valley.clone()
-valley.onUpdate=()=>{env.image=valley.image;env.needsUpdate=true;valley.onUpdate=null}
-env.mapping=T.EquirectangularReflectionMapping
-scene.environment=env
+if(!mobile){
+ const env=valley.clone()
+ valley.onUpdate=()=>{env.image=valley.image;env.needsUpdate=true;valley.onUpdate=null}
+ env.mapping=T.EquirectangularReflectionMapping
+ scene.environment=env
+}
 scene.environmentIntensity=.32
 const sun=new T.DirectionalLight(0xffd89a,7.8)
 sun.position.set(-54,15,-55)
@@ -77,19 +85,22 @@ sun.target.position.z=-22
 scene.add(sun,sun.target)
 const followSky=sunrise(scene,sun)
 renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer.shadowMap.type=mobile?T.PCFShadowMap:T.PCFSoftShadowMap
 renderer.shadowMap.autoUpdate=false
 renderer.shadowMap.needsUpdate=true
 sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-53,right:53,top:53,bottom:-53,near:.1,far:150})
 sun.shadow.camera.updateProjectionMatrix()
-sun.shadow.mapSize.set(2048,2048)
+sun.shadow.mapSize.setScalar(mobile?1024:2048)
 sun.shadow.normalBias=.025
 let seed=361
 const rand=()=> (seed=seed*16807%2147483647)/2147483647
+// A sphere around the full shop row covers much of the river. Test the
+// narrower bounds as well when there are no reflected cameras to consider.
+const streetDetails=[],frustum=new T.Frustum(),viewProjection=new T.Matrix4()
 const groups=new Map(),dummy=new T.Object3D()
 let onBank=false
-const shapes={box:new T.BoxGeometry(),round:new T.CylinderGeometry(.5,.5,1,40)}
+const shapes={box:new T.BoxGeometry(),round:new T.CylinderGeometry(.5,.5,1,mobile?14:40)}
 shapes.roundPipe=new T.CylinderGeometry(.5,.5,1,12).rotateX(Math.PI/2)
 const white=0xfff8e9,glass=0x799699,wood=0x694733,steel=0x495459
 function put(color,x,y,z,w,h,d,rot=0,type='box',ry=0){
@@ -114,7 +125,7 @@ function tile(url){
  const tex=loader.load(url)
  tex.wrapS=tex.wrapT=T.RepeatWrapping
  tex.repeat.set(3.8,36.2)
- tex.anisotropy=8
+ tex.anisotropy=mobile?2:8
  return tex
 }
 const map=tile(new URL('./diff.jpg',import.meta.url).href)
@@ -132,52 +143,75 @@ floor.rotation.x=-Math.PI/2
 floor.position.set(pavementCenter,0,-30)
 floor.receiveShadow=true
 scene.add(floor)
-const mirror=new Reflector(new T.PlaneGeometry(pavementWidth,122),{textureWidth:960,textureHeight:512,color:0xe3e4ea,clipBias:.002})
-mirror.rotation.x=-Math.PI/2
-// The reflection is a film on the paving, below mats and contact shadows.
-// Keep both transparent layers out of the depth buffer and in stable order.
-mirror.position.set(pavementCenter,.001,-30)
-mirror.material.depthWrite=false
-mirror.material.polygonOffset=true
-mirror.material.polygonOffsetUnits=-1
-mirror.renderOrder=-1
-mirror.material.transparent=true
-finishPaving(floor,mirror,roughnessMap,normalMap)
-scene.add(mirror)
-// Separate waterline. Exclude the other mirror during each reflection pass.
-const river=new Reflector(new T.PlaneGeometry(158,310),{textureWidth:512,textureHeight:256,color:0x999fa5})
-river.rotation.x=-Math.PI/2
-river.position.set(-84,-.88,-30)
-waterSurface(river,normalMap,sun)
-scene.add(river)
-// The shopfront has a single coplanar reflection over all the glass panes.
-const frontage=new Reflector(new T.PlaneGeometry(111.94,3.22),{textureWidth:864,textureHeight:480,color:0xc1d7df,clipBias:.001})
-frontage.position.set(7.894,1.75,-31.5)
-frontage.rotation.y=-Math.PI/2
-frontage.material.transparent=true
-frontage.material.depthWrite=false
-// Always tint the glazing before the reflection and its printed decals.
-frontage.renderOrder=1
-frontage.material.vertexShader='varying vec3 eyeRay;\n'+frontage.material.vertexShader.replace('void main() {',`
- void main(){
-  eyeRay=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
-`)
-frontage.material.fragmentShader='varying vec3 eyeRay;\n'+frontage.material.fragmentShader.replace('#include <tonemapping_fragment>',`
- gl_FragColor.a=.035+.68*pow(1.-abs(normalize(eyeRay).x),3.4);
- #include <tonemapping_fragment>
-`)
-scene.add(frontage)
-const reflectors=[river,mirror,frontage]
-for(const self of reflectors){
- const draw=self.onBeforeRender
- self.onBeforeRender=function(...args){
-  for(const o of reflectors)if(o!==self)o.visible=false
-  try{draw.apply(this,args)}finally{for(const o of reflectors)o.visible=true}
+let river
+const reflectors=[]
+if(mobile){
+ // One pass for the whole street. Use the sky for water and wet stone.
+ finishPaving(floor,null,roughnessMap,normalMap)
+ river=new T.Mesh(new T.PlaneGeometry(158,310),new T.ShaderMaterial({
+  uniforms:{sky:{value:valley}},
+  vertexShader:'void main() { gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader:`uniform sampler2D sky;
+   void main() {
+    vec3 ray=reflect(normalize(worldPoint-cameraPosition),vec3(0.,1.,0.));
+    vec2 uv=vec2(atan(ray.z,ray.x)/3.14159+.5,.406+ray.y*.63);
+    vec3 reflection=texture2D(sky,uv+ripple*vec2(.08,.32)).rgb;
+    gl_FragColor=vec4(mix(vec3(.022,.125,.14),reflection,.47-.33*ray.y),1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`
+ }))
+ river.rotation.x=-Math.PI/2
+ river.position.set(-84,-.88,-30)
+ waterSurface(river,normalMap,sun)
+ scene.add(river)
+}else{
+ const mirror=new Reflector(new T.PlaneGeometry(pavementWidth,122),{textureWidth:960,textureHeight:512,color:0xe3e4ea,clipBias:.002})
+ mirror.rotation.x=-Math.PI/2
+ // The reflection is a film on the paving, below mats and contact shadows.
+ // Keep both transparent layers out of the depth buffer and in stable order.
+ mirror.position.set(pavementCenter,.001,-30)
+ mirror.material.depthWrite=false
+ mirror.material.polygonOffset=true
+ mirror.material.polygonOffsetUnits=-1
+ mirror.renderOrder=-1
+ mirror.material.transparent=true
+ finishPaving(floor,mirror,roughnessMap,normalMap)
+ scene.add(mirror)
+ // Separate waterline. Exclude the other mirror during each reflection pass.
+ river=new Reflector(new T.PlaneGeometry(158,310),{textureWidth:512,textureHeight:256,color:0x999fa5})
+ river.rotation.x=-Math.PI/2
+ river.position.set(-84,-.88,-30)
+ waterSurface(river,normalMap,sun)
+ scene.add(river)
+ // The shopfront has a single coplanar reflection over all the glass panes.
+ const frontage=new Reflector(new T.PlaneGeometry(111.94,3.22),{textureWidth:864,textureHeight:480,color:0xc1d7df,clipBias:.001})
+ frontage.position.set(7.894,1.75,-31.5)
+ frontage.rotation.y=-Math.PI/2
+ frontage.material.transparent=true
+ frontage.material.depthWrite=false
+ // Always tint the glazing before the reflection and its printed decals.
+ frontage.renderOrder=1
+ frontage.material.vertexShader='varying vec3 eyeRay;\n'+frontage.material.vertexShader.replace('void main() {',`
+  void main(){
+   eyeRay=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
+ `)
+ frontage.material.fragmentShader='varying vec3 eyeRay;\n'+frontage.material.fragmentShader.replace('#include <tonemapping_fragment>',`
+  gl_FragColor.a=.035+.68*pow(1.-abs(normalize(eyeRay).x),3.4);
+  #include <tonemapping_fragment>
+ `)
+ scene.add(frontage)
+ reflectors.push(river,mirror,frontage)
+ for(const self of reflectors){
+  const draw=self.onBeforeRender
+  self.onBeforeRender=function(...args){
+   for(const o of reflectors)if(o!==self)o.visible=false
+   try{draw.apply(this,args)}finally{for(const o of reflectors)o.visible=true}
+  }
  }
 }
 shapes.rib=new T.BufferGeometry()
 shapes.rib.setAttribute('position',new T.Float32BufferAttribute(rib.xyz,3))
-const exporting=import.meta.env.DEV&&location.search==='?export'
 // Blender 4.5 imports custom byte attributes as integers, losing normalized AO.
 // Expand only the baking export, leaving the interactive vertex buffer compact.
 shapes.rib.setAttribute('occlusion',exporting
@@ -200,14 +234,14 @@ if(!exporting){
  pane.computeVertexNormals()
  shapes.pierGlass=pane
 }
-shapes.twig=new T.CylinderGeometry(.31,.5,1,9)
+shapes.twig=new T.CylinderGeometry(.31,.5,1,mobile?5:9)
 const sprigs=loader.load(new URL('./sprigs.webp',import.meta.url).href,()=>renderer.shadowMap.needsUpdate=true)
 sprigs.colorSpace=T.SRGBColorSpace
 sprigs.anisotropy=4
 const flora=loader.load(new URL('./garden.webp',import.meta.url).href,()=>renderer.shadowMap.needsUpdate=true)
 flora.colorSpace=T.SRGBColorSpace
 for(let q=0;q<4;q++){
- const card=q<2?new T.PlaneGeometry(1,1,4,2):new T.PlaneGeometry()
+ const card=q<2?new T.PlaneGeometry(1,1,mobile?2:4,mobile?1:2):new T.PlaneGeometry()
  if(q<2){
   // Curl the edges away from the midrib. Keep the stem at its attachment.
   const p=card.attributes.position
@@ -240,7 +274,7 @@ const cafe=loader.load(new URL('./bakery.webp',import.meta.url).href)
 cafe.colorSpace=T.SRGBColorSpace
 cafe.anisotropy=8
 shapes.pot=new T.CylinderGeometry(.5,.34,1,16)
-shapes.rock=new T.DodecahedronGeometry(.5,1)
+shapes.rock=new T.DodecahedronGeometry(.5,mobile?0:1)
 shapes.globe=new T.SphereGeometry(.5,14,10)
 shopFittings(shapes,put,{white,wood,chrome,steel,light})
 shapes.window=new T.PlaneGeometry()
@@ -402,7 +436,11 @@ for(let z=124;z>-187;z-=18){
 }
 buildBank(put,shapes,rand,{white,steel,glass,wood,chrome})
 Object.assign(decor,skyline(put,shapes,{white,steel,chrome,valley}))
-for(const {type,color,items,onBank} of groups.values()){
+for(const {type,color,items:onSite,onBank} of groups.values()){
+ // Thin dense flower and trailing foliage clusters after generation so that
+ // trees, furniture and paths keep the same seeded placement on both tiers.
+ const thin=mobile&&/^(bloom|canopyTrail|canopyBed)/.test(type)
+ const items=thin?onSite.filter((_,i)=>i%2===0):onSite
  // Cut-out foliage would bake opaque rectangular shadows.
  if(exporting&&type.startsWith('sprig'))continue
  const isTree=type.startsWith('canopy')
@@ -473,6 +511,11 @@ for(const {type,color,items,onBank} of groups.values()){
  const mesh=new T.InstancedMesh(shapes[type],material,items.length)
  if(type==='shopPrint')mesh.renderOrder=2
  items.forEach((m,i)=>mesh.setMatrixAt(i,m))
+ if(mobile&&/^(shop|niche|riverBench|chair-|sofa-|rib|bloom|folium)/.test(type)){
+  mesh.computeBoundingBox()
+  mesh.boundingBox.expandByScalar(.25)
+  streetDetails.push(mesh)
+ }
  if(type==='pool'||type==='stream')hidden.push(mesh)
  mesh.receiveShadow=type!=='fascia'
  mesh.castShadow=!isTree && !material.transparent
@@ -499,12 +542,15 @@ canvas.onpointermove=e=>{
 canvas.onlostpointercapture=()=>drag=null
 window.onkeydown=e=>keys.add(e.code)
 window.onkeyup=e=>keys.delete(e.code)
-window.onblur=()=>keys.clear()
-document.querySelectorAll('nav button').forEach((b,i)=>{
- const key=i?'ArrowDown':'ArrowUp'
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(key)}
- b.onlostpointercapture=()=>keys.delete(key)
-})
+const buttons=walkButtons(document.querySelectorAll('nav button'))
+function resetInput(){
+ keys.clear()
+ buttons.reset()
+ drag=null
+}
+window.addEventListener('blur',resetInput)
+window.addEventListener('pagehide',resetInput)
+document.addEventListener('visibilitychange',resetInput)
 // A wider apron at each break in the planting gives access to the rail.
 function walkable(x,z,from){
  if(!clearOfAtlas(x,z))return false
@@ -529,27 +575,97 @@ for(const fleet of [train,traffic])fleet.traverse(o=>{
  const m=o.material
  if(m?.isMeshPhysicalMaterial||(m?.isMeshStandardMaterial&&m.transparent))polished.push(m)
 })
+export const startup={report:()=>{}}
+const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+async function prepareLight(){
+ if(mobile){
+  // A small sky map keeps the metal and glazing lit without rendering six
+  // full views of the city into a cubemap or filtering a full-size panorama.
+  const sky=document.createElement('canvas')
+  sky.width=512
+  sky.height=256
+  sky.getContext('2d').drawImage(valley.image,0,0,512,256)
+  const env=new T.CanvasTexture(sky)
+  env.colorSpace=T.SRGBColorSpace
+  env.mapping=T.EquirectangularReflectionMapping
+  scene.environment=env
+ }
+ const images=new Set([valley,normalMap,roughnessMap])
+ scene.traverse(({material})=>{
+  if(!material)return
+  for(const map of [material.map,material.normalMap,material.roughnessMap,material.emissiveMap]){
+   if(map?.image&&!map.isVideoTexture)images.add(map)
+  }
+ })
+ let done=0,start=performance.now()
+ for(const image of images){
+  if(mobile)image.anisotropy=Math.min(image.anisotropy,2)
+  renderer.initTexture(image)
+  done++
+  if(performance.now()-start>10){
+   startup.report('textures',done,images.size)
+   await paint()
+   start=performance.now()
+  }
+ }
+ // Compile subsets against the real scene lighting, without reparenting
+ // the objects. Yield between batches even on drivers without parallel compile.
+ const compiling=[]
+ let readyBatches=0
+ const objects=scene.children.filter(o=>!o.isLight)
+ const size=Math.ceil(objects.length/8)
+ const total=Math.ceil(objects.length/size)
+ startup.report('light',0,total)
+ for(let i=0;i<objects.length;i+=size){
+  const batch=new T.Group()
+  batch.children=objects.slice(i,i+size)
+  compiling.push(renderer.compileAsync(batch,camera,scene).then(()=>{
+   startup.report('light',++readyBatches,total)
+  }))
+  await paint()
+ }
+ await Promise.all(compiling)
+ if(!mobile){
+  startup.report('reflections')
+  await paint()
+  polish(renderer,scene,polished,hidden)
+ }
+ renderer.shadowMap.needsUpdate=true
+}
 let prepared=false
 export const settled=Promise.all([loaded,ready]).then(async ()=>{
  if(!exporting){
-  // Give the loading screen a paint before the synchronous reflection pass.
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
-  polish(renderer,scene,polished,hidden)
-  renderer.shadowMap.needsUpdate=true
+  startup.report('textures',0,1)
+  await paint()
+  await prepareLight()
+  startup.report('view')
+  await paint()
+  camera.rotation.set(pitch,yaw,0,'YXZ')
+  renderAt(0)
  }
  prepared=true
 })
 const move=walker(camera,walkable)
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
-let last=0,elapsed=0
+let last=0,elapsed=0,sampleStart=0,frames=0
 renderer.setAnimationLoop(t=>{
  if(!prepared)return
+ // On sustained frame times above 42 ms, ease the fill rate in two steps.
+ // Ignore setup, background tabs and long pauses between samples.
+ if(mobile&&scale>.7){
+  if(!sampleStart||t-last>750||document.hidden){sampleStart=t;frames=0}
+  if(++frames>=36){
+   if(t-sampleStart>1500){scale-=.16;resize()}
+   sampleStart=t
+   frames=0
+  }
+ }
  const dt=Math.min((t-last)/1000,.08)
  last=t
- const f=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
+ const f=Number(keys.has('KeyW')||keys.has('ArrowUp')||buttons.pressed(0))-Number(keys.has('KeyS')||keys.has('ArrowDown')||buttons.pressed(1))
  const r=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
  yaw+=dt*(Number(keys.has('ArrowLeft'))-Number(keys.has('ArrowRight')))
- move(dt,f,r,yaw,pitch,reducedMotion.matches)
+ move(dt,f,r,yaw,pitch,reducedMotion.matches,mobile)
  elapsed+=dt
  renderAt(elapsed)
 })
@@ -567,6 +683,11 @@ function renderAt(elapsed){
  hills.position.copy(camera.position)
  followSky(camera)
  if(!exporting)clipStock(camera.position)
+ if(mobile){
+  camera.updateMatrixWorld()
+  frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  for(const mesh of streetDetails)mesh.visible=renderer.shadowMap.needsUpdate||frustum.intersectsBox(mesh.boundingBox)
+ }
  renderer.render(scene,camera)
 }
 if(exporting){

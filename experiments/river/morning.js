@@ -80,6 +80,7 @@ export function finishPaving(floor,mirror,roughnessMap,normalMap){
    normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.28);
   `)
  }
+ if(!mirror)return
  Object.assign(mirror.material.uniforms,uniforms)
  mirror.material.vertexShader=worldPosition(mirror.material.vertexShader)
  mirror.material.fragmentShader=header+mirror.material.fragmentShader
