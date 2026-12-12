@@ -206,7 +206,7 @@ shapes.solar=new T.PlaneGeometry().rotateX(-Math.PI/2)
 for(let i=0;i<5;i++)put(chrome,4.6+i*.38,5.94,-30,.19,.19,112,0,'roundPipe')
 const chairPoses=[]
 arcade(put,shapes,{white,chrome})
-const shops=storefronts(shapes,put,{white,wood,chrome,steel,light})
+const shops=storefronts(shapes,put,{white,wood,chrome,steel,light,loader})
 // Pick out the pale ash of the ice cream and ceramics shops and the
 // honey-coloured oak behind the bakery's counter through the shopfronts.
 const ash=0xd2bd9e,oak=0xad7950,limed=0xd1d4bf
@@ -254,20 +254,16 @@ for(let z=21;z>=-84;z-=7){
  }
  else {
   put(trim===ash?limed:bay===1?0xab8561:0x866147,10.79,1.69,z,.17,3.38,7)
-  for(let i=0;i<26;i++)put(trim,10.65,1.68,z+i*.265-3.32,.11,3.36,.034)
+  for(let i=0;i<26;i++){
+   const offset=i*.265-3.32
+   if(Math.abs(offset)>2.45)put(trim,10.65,1.68,z+offset,.11,3.36,.034)
+  }
   if(bay===2){
-   for(let j=0;j<3;j++){
-    put(wood,10.31,.99+j*.71,z,.67,.07,5.9)
-    put(light,10.04,.94+j*.71,z,.03,.021,5.86)
-    for(let k=0;k<10;k++){
-     const x=10.28,t=z+k*.55-2.52,size=.13+rand()*.23
-     if(z===-14 && k%4!==3)continue
-     put(k%3?white:0xc88d54,x,1.03+j*.71+size/2,t,size,size,size,0,'pot')
-     if(k%2)put(0xffffff,x,1.2+j*.71+size,t,.45,.48,1,.2,'spray1',-1.57)
-    }
-   }
+   // Keep the bank's seeded planting stable after retiring the old pot array.
+   for(let j=0;j<30;j++)rand()
   }else{
    for(let i=0;i<3;i++){
+    if(i===1 && (z===-21||z===-49))continue
     const t=z+(i-1)*2.12
     put(trim,9.38,.77,t,1.13,.074,1.13,0,'round')
     put(steel,9.38,.38,t,.095,.76,.095,0,'round')

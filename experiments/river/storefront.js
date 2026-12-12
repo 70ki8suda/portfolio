@@ -112,6 +112,11 @@ function sheet(){
   // The pale veneer behind the gelato and pottery windows needs dark vinyl.
   const paleRoom=paleInterior(shop.z)
   const vinyl=paleRoom?'#123932':cream
+  if(shop.trade!=='coffee'&&shop.trade!=='bakery'){
+   fill('window',paleRoom?'#f8efdd':ink)
+   c.strokeStyle=vinyl;c.lineWidth=2
+   c.strokeRect(11,507,490,308)
+  }
   const label={color:vinyl,align:'center',weight:paleRoom?600:500}
   text(shop.name,256,610,Math.min(92,430/[...shop.name].length),{...label,track:4})
   text(shop.latin,256,656,24,{...label,face:sans,track:5,fit:430})
@@ -147,10 +152,10 @@ function sheet(){
  return map
 }
 
-// Everything bespoke is baked into five world-space meshes. Common joinery is
+// Batch the bespoke details by material across all sixteen shops. Common joinery is
 // sent to the parent's existing wood and steel batches.
-export function storefronts(shapes,put,{wood,steel}){
- const bins={shopGoods:[],shopGlaze:[],shopBrass:[],shopGlow:[],shopPrint:[]}
+export function storefronts(shapes,put,{wood,steel,loader}){
+ const bins={shopGoods:[],shopGlaze:[],shopBrass:[],shopGlow:[],shopPrint:[],niche:[]}
  const pose=new T.Object3D(),tint=new T.Color()
  const box=new T.BoxGeometry(),rod=new T.CylinderGeometry(.5,.5,1,12),ball=new T.SphereGeometry(.5,14,10)
  // Petals and stems are only centimetres across.
@@ -373,6 +378,72 @@ export function storefronts(shapes,put,{wood,steel}){
   }
  }
 
+ // One atlas, one opaque batch. Shelf faces are recessed behind real
+ // casework, so the edge of a niche occludes the stock from the side.
+ const stock=loader.load(new URL('./niches.webp',import.meta.url).href)
+ stock.colorSpace=T.SRGBColorSpace
+ stock.anisotropy=4
+ const layout={books:0,gelato:1,wine:2,records:3,tea:4,sweets:4,pottery:5,noodles:6,dining:6,flowers:7}
+ function niche({trade,z,door,paint}){
+  const index=layout[trade]
+  const pale=paleInterior(z)
+  const center=z-.26*door
+  const w=trade==='books'?4.52:trade==='tea'?3.64:4.08
+  const h=w*.5,base=trade==='books'?.68:.86
+  const trim=pale?0xd8bf98:wood
+  const panel=add('niche',card,0xffffff,10.674,base+h/2,center,w,h,1,-Math.PI/2)
+  const uv=panel.attributes.uv
+  for(let j=0;j<uv.count;j++){
+   const u=uv.getX(j),v=uv.getY(j)
+   uv.setXY(j,(index%2+.012+u*.976)/2,(3-Math.floor(index/2)+.022+v*.956)/4)
+  }
+  for(const side of [-1,1]){
+   const t=center+side*(w/2+.045)
+   put(trim,10.475,base+h/2,t,.44,h+.13,.09)
+   brass(box,10.244,base+h/2,t,.013,h+.08,.019)
+  }
+  put(trim,10.47,base+h+.045,center,.46,.09,w+.22)
+  glow(box,10.31,base+h-.008,center,.04,.012,w-.08)
+  goods(box,paint,10.49,base/2,center,.36,base,w+.16)
+  put(trim,10.445,base-.036,center,.53,.072,w+.26)
+  for(let j=1;j<6;j++){
+   const t=center+w*(j/6-.5)
+   goods(box,0x201b17,10.303,base*.47,t,.018,base*.81,.015)
+   brass(box,10.292,base*.79,t-.08,.034,.018,.102)
+  }
+  const rows=[[.324,.627],[.598],[.536],[.377,.678],[.406,.724],[],[],[]][index]
+  for(const row of rows)put(trim,10.54,base+h*row,center,.29,.036,w)
+  if(trade==='records'||trade==='gelato'){
+   const t=z+.1
+   goods(box,paint,9.4,.44,t,.64,.87,1.79)
+   put(trim,9.4,.9,t,.74,.064,1.87)
+   for(let j=0;j<19;j++)put(trim,9.064,.45,t-.83+j*.092,.047,.775,.027)
+   brass(box,9.038,.83,t,.015,.019,1.74)
+   if(trade==='records'){
+    for(let j=0;j<4;j++){
+     const q=t-.63+j*.42
+     goods(box,0x593c2a,9.39,1.025,q,.48,.18,.39)
+     for(let k=0;k<6;k++)goods(box,0xe2c9a5,9.27+k*.05,1.104,q,.026,.32,.307,0,.12)
+     cover(j+1,9.21,.939,q,.304,.32)
+    }
+   }else{
+    for(let j=0;j<3;j++){
+     const q=t-.55+j*.55
+     glaze(rod,0x829796,9.37,.95,q,.43,.048,.43)
+     brass(rod,9.37,.984,q,.074,.035,.074)
+    }
+   }
+  }
+ }
+ const inset=new T.MeshBasicMaterial({map:stock})
+ inset.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   vec2 local=fract(vMapUv*vec2(2.,4.));
+   vec2 edge=smoothstep(vec2(0.),vec2(.092,.15),min(local,1.-local));
+   diffuseColor.rgb*=vec3(.94,.89,.81)*(.41+.66*edge.x*edge.y);
+  `)
+ }
  tenants.forEach((shop,i)=>{
   const {z,door:side,paint,trade}=shop
   const d=z+side*2.625,leaf=d-side*.25,hinge=leaf+side*.5,latch=leaf-side*.5
@@ -414,7 +485,12 @@ export function storefronts(shapes,put,{wood,steel}){
   print(card,i,'open',face-.008,tag,leaf,.263,.08)
   for(const s of [-.07,.07])goods(box,0x58402e,face,tag+.085,leaf+s*.6,.004,.1,.004,0,0,-s*5)
   print(card,i,'hours',7.884,1.3,d+side*.56,.36,.274)
-  print(card,i,'window',7.884,1.98,z+side*.875,1.02,.657)
+  if(trade==='coffee'||trade==='bakery')print(card,i,'window',7.884,1.98,z+side*.875,1.02,.657)
+  else{
+   const labelZ=z+side*1.37
+   print(card,i,'window',7.884,2.08,labelZ,.59,.38)
+   niche(shop)
+  }
   print(card,i,'fascia',7.674,3.508,z-side*1.1,1.98,.309)
 
   // Opal sconces flank the opening at lintel height.
@@ -552,6 +628,7 @@ export function storefronts(shapes,put,{wood,steel}){
    vertexShader:'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
    fragmentShader:'varying vec2 v; void main(){gl_FragColor=vec4(.06,.028,.01,.52*(1.-smoothstep(.18,.5,length(v-.5))));}'
   }),
+  niche:inset,
   shopGoods:lit(.72),
   shopGlaze:lit(.3),
   shopBrass:lit(.46,.48),

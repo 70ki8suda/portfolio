@@ -135,19 +135,7 @@ export function shopFittings(shapes,put,{white,wood,chrome,steel,light}){
   for(let i=0;i<uv.count;i++)uv.setX(i,left+(right-left)*uv.getX(i))
   shapes[name]=panel
  }
- // A mixture of upright books and small stacks in the reading room.
  const bindings=[0x53463a,0xa16d48,0x3a5458,0xe1c49a,0x724339]
- for(let j=0;j<3;j++){
-  const y=1.025+j*.71
-  for(const t of [-16.35,-14.13,-11.87]){
-   const n=8+(j+Math.floor(-t))%5
-   for(let k=0;k<n;k++){
-    const h=.23+.106*Math.abs(Math.cos(t*k+2*j))
-    put(bindings[(k*k+j+k*3)%5],10.2,y+h/2,t+k*.047,.22,h,.045)
-   }
-   for(let k=0;k<3;k++)put(bindings[(j+k)%5],10.18,y+.02+.041*k,t+.75,.22,.04,.29)
-  }
- }
  // Reading lamps on either side of the shelves.
  for(const dir of [-1,1]){
   const end=-14+dir*3.04
