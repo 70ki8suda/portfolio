@@ -15,7 +15,7 @@ import {crownMaterial} from './crowns.js'
 import {clearOfVisitors,staffAndGuests,shopFittings,houseplant} from './cafe.js'
 import {buildEstuary} from './estuary.js'
 import {buildBank} from './bank.js'
-import {arcadeEnamel,displayBay,millwork,estuaryLight,weather,photovoltaic,waterSurface} from './finishes.js'
+import {arcadeEnamel,pierGlass,displayBay,millwork,estuaryLight,weather,photovoltaic,waterSurface} from './finishes.js'
 import {meadow} from './meadow.js'
 import {beds,edge,plant,seats} from './planting.js'
 import {finishPaving,sunrise} from './morning.js'
@@ -174,6 +174,21 @@ shapes.rib.setAttribute('occlusion',exporting
  :new T.Uint8BufferAttribute(rib.ao,1,true))
 shapes.rib.setIndex(rib.indices)
 shapes.rib.computeVertexNormals()
+// The remeshed jambs define each row. A slight camber changes the reflection
+// as the viewer walks past. Avoid casting an opaque patch in the pavement bake.
+if(!exporting){
+ const cols=5
+ const pane=new T.PlaneGeometry(1,1,cols,rib.pane.length-1)
+ const p=pane.attributes.position
+ rib.pane.forEach(([y,left,right],row)=>{
+  for(let i=0;i<=cols;i++){
+   const u=i/cols
+   p.setXYZ(row*(cols+1)+i,left+(right-left)*u,y,(right-left)*.21*u*(1-u))
+  }
+ })
+ pane.computeVertexNormals()
+ shapes.pierGlass=pane
+}
 shapes.twig=new T.CylinderGeometry(.31,.5,1,9)
 const flora=loader.load(new URL('./garden.webp',import.meta.url).href,()=>renderer.shadowMap.needsUpdate=true)
 flora.colorSpace=T.SRGBColorSpace
@@ -215,19 +230,25 @@ const ash=0xd2bd9e,oak=0xad7950,limed=0xd1d4bf
 for(let z=21;z>=-84;z-=7){
  const trim=paleInterior(z)?ash:z===-56?oak:wood
  put(white,0,0,z,1,1,1,0,'rib')
- put(steel,6.95,.04,z,.97,.08,.703,0,'round')
- put(chrome,6.95,.102,z,.938,.044,.682,0,'round')
+ if(!exporting)put(white,0,0,z,1,1,1,0,'pierGlass')
+ put(steel,6.95,.019,z,.59,.038,.422,0,'round')
+ put(chrome,6.95,.061,z,.563,.046,.399,0,'round')
  for(let i=0;i<5;i++)put(steel,4.6+i*.38,5.94,z,.226,.226,.16,0,'roundPipe')
- for(let i=0;i<6;i++)put(steel,-.26+i*.81,6.1,z,.144,.213,.22)
+ for(let i=0;i<6;i++)put(chrome,-.26+i*.81,6.127,z,.099,.158,.162)
+ // Cap the meeting of adjacent ribs once, including the two end bays.
+ for(const seam of z===21?[z+3.5,z-3.5]:[z-3.5]){
+  put(chrome,2.45,6.137,seam,.147,.16,.147,0,'round')
+  put(chrome,6.34,6.137,seam,.18,.16,.18,0,'round')
+ }
  for(let i=0;i<36;i++){
   const t=(i+.5)/36,u=1-t
   const x=6.95*u*u*u+20.85*u*u*t+19.35*u*t*t-.32*t*t*t
-  const y=16.95*u*u*t+18.18*u*t*t+6.06*t*t*t
-  const dx=-3*u*t-20.31*t*t,dy=16.95*u*u+2.46*u*t
+  const y=-.05*u*u*u+16.95*u*u*t+18.18*u*t*t+6.06*t*t*t
+  const dx=-3*u*t-20.31*t*t,dy=17.1*u*u+2.46*u*t
   if(t>.405 && t<.98){
    // Follow the taper of the Blender sweep on its near face, clear of the steel.
-   const radius=.115+.28*u+.14*Math.exp(-(((t-.4)/.2)**2))
-   put(light,x,y,z+.82*radius,.048,Math.hypot(dx,dy)/36+.016,.028,Math.atan2(-dx,dy))
+   const radius=.075+.163*u+.087*Math.exp(-(((t-.4)/.2)**2))
+   put(light,x,y,z+.807*radius,.025,Math.hypot(dx,dy)/36+.014,.016,Math.atan2(-dx,dy))
   }
  }
  for(let k=0;k<9;k++)put(chrome,-.26+k*.81,6.21,z,.045,.085,7)
@@ -310,8 +331,9 @@ const decor=Object.assign(promenade(shapes,put,airTime,loader,map),shops)
 const updateBoards=directories(shapes,put,decor)
 // One outward-facing sheet per bay keeps the garden visible through the reflections.
 decor.fascia=new T.MeshStandardMaterial({color:0x8cb6bd,metalness:.52,roughness:.09,transparent:true,opacity:.21,depthWrite:false})
-decor.rib=arcadeEnamel(map)
-const polished=[decor.shopGlaze,decor.rib,decor.pool,decor.stream,decor.brass,decor.shell,decor.foot,decor.fascia],hidden=[...reflectors]
+decor.rib=arcadeEnamel()
+decor.pierGlass=pierGlass()
+const polished=[decor.shopGlaze,decor.rib,decor.pierGlass,decor.pool,decor.stream,decor.brass,decor.shell,decor.foot,decor.fascia],hidden=[...reflectors]
 // Japanese zelkova, Poly Haven CC0 https://polyhaven.com/a/japanese_zelkova_bark
 const bark=loader.load(new URL('./zelkova.webp',import.meta.url).href)
 const relief=loader.load(new URL('./zelkova-normal.webp',import.meta.url).href)

@@ -81,55 +81,60 @@ export function displayBay(map){
  return m
 }
 
-// Satin enamel on a single casting. Project the grain in metres across all
-// branches, without a UV seam or a change of scale at the fork.
-export function arcadeEnamel(grain){
- const coat=new T.MeshStandardMaterial({color:0xf4f8fb,roughness:.26,metalness:.32})
+// Smooth, self-cleaning ceramic. Keep the reflection continuous over the
+// forks and reserve the mirror finish for the return around the glazing.
+export function arcadeEnamel(){
+ const coat=new T.MeshPhysicalMaterial({
+  color:0xf5f5ef,roughness:.21,metalness:.23,clearcoat:.87,clearcoatRoughness:.095,ior:1.53
+ })
  coat.onBeforeCompile=s=>{
-  s.uniforms.grain={value:grain}
-  const varyings='varying vec3 pier,axisWeight; varying float shelter,localZ;\n'
+  const varyings='varying vec3 pier; varying float shelter;\n'
   s.vertexShader=varyings+'attribute float occlusion;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
-   pier=position+instanceMatrix[3].xyz;
-   axisWeight=normal*normal;
+   pier=position;
    shelter=occlusion;
-   localZ=position.z;
   `)
-  s.fragmentShader=varyings+'uniform sampler2D grain;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader=varyings+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
-   vec3 uvw=pier*.73;
-   float fleck=dot(axisWeight,vec3(texture2D(grain,uvw.yz).r,
-     texture2D(grain,uvw.xz).r,texture2D(grain,uvw.xy).r));
-   float tooth=clamp(fleck-.12,-.09,.17);
-   float runoff=texture2D(grain,vec2(pier.x+pier.z*.6,pier.y*.13)).r;
-   float base=1.-smoothstep(.16,.62+runoff,pier.y);
-   diffuseColor.rgb*=.91+tooth*.84-base*vec3(.17,.18,.2)*(1.+runoff);
-   float aa=max(fwidth(pier.y),.0001);
-   float joint=(1.-smoothstep(.002,.005+aa*.5,abs(pier.y-.235)))*.01/(.01+aa);
-   // Inlay follows the inner skin of each arch, including both returns.
    float t=(pier.y-2.22)/1.91;
-   float span=pow(max(.0,1.-t*t),.395);
-   float margin=(.392+.056*t)*span-abs(pier.x-6.95);
-   float lining=smoothstep(.015,.043,margin)*smoothstep(.70,.83,pier.y);
-   float recess=abs(localZ)/(.247+.062*t*t*t*t);
-   float metal=lining*(1.-smoothstep(.74,.79,recess));
-   float width=max(fwidth(recess),.002);
-   float guide=metal*smoothstep(.79,1.03,pier.y)*(1.-smoothstep(3.5,3.72,pier.y))*(1.-smoothstep(.019,.031+width*.5,abs(recess-.52)))*.06/(.06+width);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.38,.31),metal);
-   diffuseColor.rgb*=1.-.91*joint;
+   float inside=(.263+.061*t)*pow(max(0.,1.-t*t),.395)-abs(pier.x-6.95);
+   float reveal=smoothstep(.0,.027,inside)*smoothstep(.48,.63,pier.y)*(1.-smoothstep(3.85,4.,pier.y));
+   float depth=abs(pier.z);
+   float aa=max(fwidth(pier.z),.0002);
+   float trim=reveal*(1.-smoothstep(.086-aa,.088+aa,depth));
+   float guide=trim*(1.-smoothstep(.001,.003+aa*.5,abs(depth-.063)))*.006/(.006+aa);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.91,.94),trim);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=mix(clamp(roughnessFactor+.5*tooth+.09*base,.2,.44),.19,metal);
+   roughnessFactor=mix(roughnessFactor,.063,trim);
   `).replace('#include <metalnessmap_fragment>',`
    #include <metalnessmap_fragment>
-   metalnessFactor=mix(metalnessFactor,.91,metal);
+   metalnessFactor=mix(metalnessFactor,1.,trim);
   `).replace('#include <opaque_fragment>',`
-   outgoingLight*=shelter*(1.-.32*base);
-   outgoingLight+=guide*vec3(3.6,2.21,.96);
+   outgoingLight=(outgoingLight+vec3(.07,.078,.087)*(1.-trim))*shelter;
+   outgoingLight+=guide*vec3(4.,3.47,2.65);
    #include <opaque_fragment>
   `)
  }
  return coat
+}
+
+// A bowed sheet in the slot, one pass for both sides. Reflect the
+// shared environment at grazing incidence without a screen-space refraction pass.
+export function pierGlass(){
+ const glass=new T.MeshStandardMaterial({
+  color:0x82cbd0,metalness:.64,roughness:.075,transparent:true,
+  side:T.DoubleSide,depthWrite:false
+ })
+ glass.forceSinglePass=true
+ glass.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+   float grazing=1.-abs(dot(normalize(vViewPosition),normal));
+   diffuseColor.a=.21+.64*pow(grazing,3.);
+   #include <opaque_fragment>
+  `)
+ }
+ return glass
 }
 
 // Semitransparent photovoltaic tiles have a finer grid than the supporting steel.
