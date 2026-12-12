@@ -47,8 +47,13 @@ export function plant(put,rand,shapes) {
       const [x,y,t]=branch(end,angle,(.22+rand()*.53)*size,rand()*.59*size,.032*size)
       for(let l=0;l<4;l++){
        const w=size*(.54+rand()*.64)
-       put(0xffffff,x+rand()*.48-.24,y+w*.31+rand()*.25,t+rand()*.42-.21,w,w,1,
-         rand()*1.9-.95,'spray'+(i===3 && k!==1?0:1),angle+l*1.36)
+       const width=w*(.57+.32*rand()),height=w*(.91+.36*rand())
+       const azimuth=angle+l*1.56+.33*rand()
+       // Shelter darker, broader sprays below the current year's growth.
+       const mature=l<2 || (l===2&&i<3)
+       const variety=(mature?2:0)+((j+k+l+1)%2)
+       put(0xffffff,x,y,t,width*(mature?1.3:1),height,1,rand()*1.38+(mature?.55:.27),
+          'sprig'+variety,azimuth)
       }
      }
     }
@@ -96,7 +101,7 @@ export function plant(put,rand,shapes) {
   const point=branch(end,a,.52+scatter()*.98,scatter()*.56-.29,.031)
   for(let j=0;j<5;j++){
    const [x,y,z]=branch(point,a+(j-2)*.44,.15+.31*scatter(),scatter()*.35-.12,.012)
-   put(0xffffff,x,y+.06,z,.94,.91,1,scatter()*2-1,j%2?'spray0':'spray1',a+j*1.3)
+   put(0xffffff,x,y,z,.62,.91,1,scatter()*1.63+.19,j%2?'sprig0':'sprig1',a+j*1.3)
   }
  }
  shapes.zelkova=wood.geometry()

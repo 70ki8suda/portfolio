@@ -1,3 +1,4 @@
+import {textures} from './assets.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -5,34 +6,75 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 // primaries and head, so even a flock reflected in the river takes one draw.
 function gull(){
  const parts=[]
- function paint(g,color){
+ function paint(g,color,wing=false){
   const rgb=[]
   for(let i=0;i<g.attributes.position.count;i++){
+   if(!wing)g.attributes.uv.setXY(i,.03,.94)
    const p=g.attributes.position
-   const c=new T.Color(typeof color==='function'?color(Math.abs(p.getX(i)),p.getZ(i)):color)
+   const c=new T.Color(typeof color==='function'?color(Math.abs(p.getX(i)),p.getZ(i),p.getY(i)):color)
    rgb.push(c.r,c.g,c.b)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
   parts.push(g.toNonIndexed())
  }
- const white=0xf7f4e9
- paint(new T.SphereGeometry(1,14,10).scale(.065,.064,.213).rotateX(-.12),white)
- paint(new T.SphereGeometry(.05,12,8).translate(0,.063,.186),white)
- paint(new T.ConeGeometry(.021,.09,8).rotateX(Math.PI/2).translate(0,.057,.267),0xeeaa40)
- paint(new T.CylinderGeometry(.088,.043,.175,12).scale(1,1,.17).rotateX(-Math.PI/2).translate(0,.002,-.219),white)
- for(const side of [-1,1]){
-  paint(new T.SphereGeometry(.008,6,4).translate(.045*side,.076,.2),0x191c20)
-  const wing=new T.PlaneGeometry(1,1,24,5)
-  const p=wing.attributes.position
-  for(let i=0;i<p.count;i++){
-   const t=p.getX(i)+.5,u=p.getY(i)+.5
-   const chord=(.195+.04*Math.sin(t*3))*Math.pow(1-t*.996,.57)
-   const sweep=.075+.081*Math.sin(t*3.8)-.153*t**3
-   const feather=(1-u)**3*(.008+.019*t)*Math.cos(t*78)
-   p.setXYZ(i,side*(.044+t*.695),.035+.04*Math.sin(t*Math.PI)+.021*Math.sin(u*Math.PI),
-     sweep-chord*(1-u)+feather)
+ const white=0xf3f2ea
+ // Continuous breast, neck and head. The bill has a dark tip and a
+ // hooked upper mandible. Separate overlapping tail vanes fan out aft.
+ const body=new T.BufferGeometry(),positions=[],indices=[]
+ // Sections from the tail to the bill: z, centre y, side and vertical radii.
+ const sections=[
+  [-.205,.006,.008,.009],[-.142,.005,.043,.033],[-.079,.004,.063,.062],
+  [-.018,.003,.073,.078],[.045,.006,.071,.076],[.092,.012,.061,.066],
+  [.127,.027,.054,.059],[.155,.052,.048,.054],[.176,.067,.051,.053],
+  [.194,.073,.052,.051],[.213,.073,.049,.047],[.231,.071,.039,.038],
+  [.245,.068,.025,.022],[.25,.066,.009,.012]
+ ]
+ const sides=20
+ for(const [z,mid,rx,ry] of sections){
+  const base=positions.length/3
+  for(let i=0;i<sides;i++){
+   const a=i*2*Math.PI/sides
+   positions.push(rx*Math.cos(a),mid+ry*Math.sin(a),z)
+   if(base){
+    const u=base+i,v=base+(i+1)%sides
+    indices.push(u-sides,v-sides,u,v-sides,v,u)
+   }
   }
-  paint(wing,(x,z)=>x>.569 && z<.012?0x343740:z<-.067?white:0xb2bfca)
+ }
+ body.setIndex(indices)
+ body.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ body.setAttribute('uv',new T.BufferAttribute(new Float32Array(positions.length/3*2),2))
+ body.computeVertexNormals()
+ paint(body,(x,z,y)=>{
+  const fade=T.MathUtils.smoothstep
+  const mantle=fade(y,-.021,.044)*(1-fade(z,.055,.141))
+  return new T.Color(white).lerp(new T.Color(0x9099a1),mantle)
+ })
+ paint(new T.CylinderGeometry(.008,.016,.074,9).rotateX(Math.PI/2+.073).translate(0,.065,.269),0xf2b343)
+ paint(new T.SphereGeometry(1,10,6).scale(.009,.011,.013).translate(0,.059,.3),0xca6825)
+ for(let i=-4;i<=4;i++){
+  const vane=new T.SphereGeometry(1,6,5).scale(.019,.005,.097)
+  vane.translate(0,.011-.001*Math.abs(i),-.088).rotateY(i*.112).translate(0,0,-.129)
+  paint(vane,i%2?0xe2e4e4:white)
+ }
+ for(const side of [-1,1]){
+  paint(new T.SphereGeometry(.009,9,6).translate(.048*side,.083,.206),0x9d7953)
+  paint(new T.SphereGeometry(.0066,9,6).translate(.051*side,.083,.206),0x161712)
+  // Cambered wrist with a swept outer hand. Preserve the texture's
+  // cut-out contour, including the individual white-tipped primaries.
+  const wing=new T.PlaneGeometry(1,1,28,6)
+  const {position:p,uv}=wing.attributes
+  for(let i=0;i<p.count;i++){
+   const t=uv.getX(i),u=uv.getY(i)
+   const span=.012+t*.752
+   const shoulder=1-T.MathUtils.smoothstep(t,0,.17)
+   const sweep=.11-.033*shoulder+.055*Math.sin(t*4)-.17*t**3
+   const arch=.044*(1-shoulder)+.053*Math.sin(t*Math.PI)+.024*Math.sin(u*Math.PI)
+   p.setXYZ(i,side*span,arch,sweep-(1-u)*(.262-.093*shoulder))
+   uv.setXY(i,.029+t*.944,.22+u*.56)
+  }
+  wing.computeVertexNormals()
+  paint(wing,0xffffff,true)
  }
  return mergeGeometries(parts)
 }
@@ -40,16 +82,23 @@ function gull(){
 // Bend at the shoulder, then let the wrist lag behind the power stroke.
 function flock(scene,time){
  const geometry=gull()
- const material=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.89,emissive:0x3e3935})
+ const map=textures.load(new URL('./primaries.webp',import.meta.url).href)
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=4
+ const material=new T.MeshStandardMaterial({map,side:T.DoubleSide,alphaTest:.45,vertexColors:true,roughness:.82,emissive:0x222121})
  material.onBeforeCompile=s=>{
   s.uniforms.flightTime=time
-  s.vertexShader='uniform float flightTime; attribute float phase;\n'+s.vertexShader.replace('#include <begin_vertex>',`
-   #include <begin_vertex>
-   float span=max(0.,abs(position.x)-.06);
+  s.vertexShader='uniform float flightTime; attribute float phase;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`
+   #include <beginnormal_vertex>
+   float span=uv.y>.85?0.:max(0.,abs(position.x)-.06);
    float beats=flightTime*(14.8+.56*sin(phase))+phase;
    float effort=smoothstep(-.22,.64,sin(flightTime*1.47+phase)+.22*cos(flightTime*3.1));
    float lift=.14+effort*.56*sin(beats);
    float tip=max(-.46,lift-.19+effort*.34*sin(beats-1.27));
+   float roll=sign(position.x)*mix(lift,tip,smoothstep(.26,.35,span))*smoothstep(0.,.04,span);
+   objectNormal.xy=mat2(cos(roll),sin(roll),-sin(roll),cos(roll))*objectNormal.xy;
+  `).replace('#include <begin_vertex>',`
+   #include <begin_vertex>
    vec2 inner=vec2(cos(lift),sin(lift))*min(.303,span);
    vec2 outer=vec2(cos(tip),sin(tip))*max(0.,span-.303);
    transformed.xy+=vec2(sign(position.x)*(inner.x+outer.x-span),inner.y+outer.y);

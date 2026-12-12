@@ -94,7 +94,9 @@ const white=0xfff8e9,glass=0x799699,wood=0x694733,steel=0x495459
 function put(color,x,y,z,w,h,d,rot=0,type='box',ry=0){
  dummy.position.set(x,y,z)
  dummy.scale.set(w,h,d)
- dummy.rotation.set(0,ry,rot,'YXZ')
+ // Pitch leafy planes into the canopy so a viewer underneath sees the blade.
+ const pitch=type.startsWith('sprig') ? .85+.37*Math.sin(ry*3.2+rot*5.9) : 0
+ dummy.rotation.set(pitch,ry,rot,'YXZ')
  dummy.updateMatrix()
  // Tree crowns and bark share shaders on both sides of the river.
  const split=onBank && type!=='twig' && !type.startsWith('canopy')
@@ -190,6 +192,9 @@ if(!exporting){
  shapes.pierGlass=pane
 }
 shapes.twig=new T.CylinderGeometry(.31,.5,1,9)
+const sprigs=loader.load(new URL('./sprigs.webp',import.meta.url).href,()=>renderer.shadowMap.needsUpdate=true)
+sprigs.colorSpace=T.SRGBColorSpace
+sprigs.anisotropy=4
 const flora=loader.load(new URL('./garden.webp',import.meta.url).href,()=>renderer.shadowMap.needsUpdate=true)
 flora.colorSpace=T.SRGBColorSpace
 for(let q=0;q<4;q++){
@@ -206,6 +211,18 @@ for(let q=0;q<4;q++){
  const uv=card.attributes.uv
  for(let j=0;j<uv.count;j++)uv.setXY(j,(q%2+uv.getX(j))*.5,((q<2?1:0)+uv.getY(j))*.5)
  shapes['spray'+q]=card
+ if(q<2)for(let layer=0;layer<2;layer++){
+  // Keep the stem on its branch even as the spray fans out into the light.
+  const leaf=card.clone(),p=leaf.attributes.position,tex=leaf.attributes.uv
+  const offset=layer ? [-.009,.016] : [-.034,.052]
+  for(let j=0;j<p.count;j++){
+   const h=p.getY(j)+.5
+   p.setXYZ(j,p.getX(j)+offset[q],h-.06,p.getZ(j)-.12*h*h)
+   tex.setY(j,(layer+h)*.5)
+  }
+  leaf.computeVertexNormals()
+  shapes['sprig'+(layer*2+q)]=leaf
+ }
 }
 
 shapes.blade=new T.ConeGeometry(.5,1,3,1,true)
@@ -375,6 +392,8 @@ for(let z=124;z>-187;z-=18){
 buildBank(put,shapes,rand,{white,steel,glass,wood,chrome})
 Object.assign(decor,skyline(put,shapes,{white,steel,chrome,valley}))
 for(const {type,color,items,onBank} of groups.values()){
+ // Cut-out foliage would bake opaque rectangular shadows.
+ if(exporting&&type.startsWith('sprig'))continue
  const isTree=type.startsWith('canopy')
  const bankWindow=onBank && type==='box' && color===glass
  const material=bankWindow?decor.bankGlass:decor[type] ?? (/^(chair|sofa)-/.test(type)?finishes[type.split('-')[1]]:
@@ -382,6 +401,7 @@ for(const {type,color,items,onBank} of groups.values()){
   ['bread','records','coffee'].includes(type)?displayBay(cafe):
   type==='window'||type==='solar'?new T.MeshStandardMaterial({color,side:T.DoubleSide,transparent:true,opacity:type==='solar'?.24:.14,metalness:.72,roughness:.1,depthWrite:false}):
   color===light?new T.MeshBasicMaterial({color:new T.Color(color).multiplyScalar(2.4)}):
+  type.startsWith('sprig')?new T.MeshStandardMaterial({map:sprigs,alphaTest:.34,side:T.DoubleSide,roughness:.82}):
   type.startsWith('spray')
   ? new T.MeshStandardMaterial({map:flora,alphaTest:.81,side:T.DoubleSide,emissiveMap:flora,emissive:0x656036})
   : new T.MeshStandardMaterial({color,roughness:color===glass?.14:.42,metalness:color===chrome?.88:color===steel||color===glass?.47:.06}))
@@ -409,6 +429,19 @@ for(const {type,color,items,onBank} of groups.values()){
  if(onBank && !bankWindow && !type.startsWith('drum') && !isTree && !type.startsWith('spray') && color!==light && color!==wood && type!=='rock' && type!=='twig'){
   estuaryLight(material,sun)
  }
+ if(type.startsWith('sprig')){
+  const beam=sun.position.clone().sub(sun.target.position).normalize()
+  material.onBeforeCompile=s=>{
+   s.uniforms.sunward={value:beam}
+   s.fragmentShader='uniform vec3 sunward;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    float glow=pow(max(dot(-normalize(vViewPosition),mat3(viewMatrix)*sunward),0.),3.);
+    float tip=smoothstep(.0,.9,fract(vMapUv.y*2.));
+    diffuseColor.rgb*=mix(vec3(.29,.36,.28),vec3(.70,.85,.72),tip);
+    totalEmissiveRadiance+=diffuseColor.rgb*(.29+1.16*glow)*vec3(1.19,1.,.62);
+   `)
+  }
+ }
  if(type.startsWith('spray')){
   const beam=sun.target.position.clone().sub(sun.position).normalize()
   material.onBeforeCompile=shader=>{
@@ -425,7 +458,7 @@ for(const {type,color,items,onBank} of groups.values()){
    `)
   }
  }
- if(isTree||type.startsWith('herb')||type.startsWith('bloom')||type==='blade'||type.startsWith('spray'))breeze(material,type,airTime)
+ if(isTree||type.startsWith('herb')||type.startsWith('bloom')||type==='blade'||type.startsWith('spray')||type.startsWith('sprig'))breeze(material,type,airTime)
  const mesh=new T.InstancedMesh(shapes[type],material,items.length)
  items.forEach((m,i)=>mesh.setMatrixAt(i,m))
  if(type==='pool'||type==='stream')hidden.push(mesh)
