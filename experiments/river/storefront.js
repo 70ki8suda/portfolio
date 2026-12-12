@@ -113,9 +113,14 @@ function sheet(){
   const paleRoom=paleInterior(shop.z)
   const vinyl=paleRoom?'#123932':cream
   if(shop.trade!=='coffee'&&shop.trade!=='bakery'){
-   fill('window',paleRoom?'#f8efdd':ink)
+   c.fillStyle=paleRoom?'#f8efdd':ink
+   c.beginPath()
+   c.roundRect(0,496,512,330,shop.sign==='round'?155:16)
+   c.fill()
    c.strokeStyle=vinyl;c.lineWidth=2
-   c.strokeRect(11,507,490,308)
+   c.beginPath()
+   c.roundRect(11,507,490,308,shop.sign==='round'?145:12)
+   c.stroke()
   }
   const label={color:vinyl,align:'center',weight:paleRoom?600:500}
   text(shop.name,256,610,Math.min(92,430/[...shop.name].length),{...label,track:4})
@@ -199,6 +204,19 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   const n=g.attributes.position.count,values=new Float32Array(n*3)
   tint.set(color)
   for(let i=0;i<n;i++)tint.toArray(values,i*3)
+  // Bake a soft window key into the small wares. The shadow map covers
+  // the whole street and cannot resolve the curvature of a 7 cm cup.
+  if(x>7.96 && x<8.36 && y<1.6 && (bin==='shopGoods'||bin==='shopGlaze')){
+   const {normal,position}=g.attributes
+   for(let j=0;j<n;j++){
+    const key=Math.max(0,-.71*normal.getX(j)+.57*normal.getY(j)-.41*normal.getZ(j))
+    const bounce=T.MathUtils.smoothstep(.66,.744,position.getY(j))
+    const shade=(.45+1.01*key)*(.62+.38*bounce)
+    values[3*j]*=shade*1.13
+    values[3*j+1]*=shade*1.04
+    values[3*j+2]*=shade
+   }
+  }
   g.setAttribute('color',new T.BufferAttribute(values,3))
   bins[bin].push(g)
   return g
@@ -248,6 +266,19 @@ export function storefronts(shapes,put,{wood,steel,loader}){
  }
  function tray(x,y,z,d){goods(box,0xb98b59,x,y+.011,z,.27,.022,d)}
 
+ // Reuse the outdoor contact-shadow batch for the display ledges.
+ const shadows=[]
+ function contact(x,y,z,w,d){
+  shadows.push(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,y+.001,z))
+ }
+ const scoop=new T.SphereGeometry(.5,12,9)
+ const surface=scoop.attributes.position
+ for(let i=0;i<surface.count;i++){
+  const x=surface.getX(i),y=surface.getY(i),z=surface.getZ(i)
+  const r=1+.059*Math.cos(31*x+6*y)*Math.sin(z*21+y*56)
+  surface.setXYZ(i,x*r,y*r,z*r)
+ }
+ scoop.computeVertexNormals()
  const displays={
   books(i,y,z){
    books(8.16,y,z-.69,11,i)
@@ -261,6 +292,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
    const clay=[0xe5dac3,0x6f8a8b,0xa66a48,0x36494b,0xc1a987]
    for(let k=0;k<5;k++){
     const s=.15+(k*3+n+i)%4*.025
+    contact(8.15+.04*(k%2),y,z-.61+k*.25,s*1.24,s*1.45)
     glaze(vases[(k+n)%4],clay[(k+n+i)%5],8.15+.04*(k%2),y,z-.61+k*.25,s,s*(1.3+(k+n)%3*.32),s)
    }
    for(let k=0;k<4;k++)glaze(bowl,clay[(n+i)%5],8.12,y+k*.033,z+.63,.18,.16,.18)
@@ -306,8 +338,12 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   wine(i,y,z,n){
    for(let k=0;k<6;k++){
     const t=z-.65+k*.115,h=.29+.015*(k%3)
+    contact(8.17,y,t,.156,.14)
     glaze(bottle,[0x263b2c,0x471f27,0x796236][(k+n)%3],8.17,y,t,.081,h,.081)
-    goods(rod,0xe7dabd,8.17,y+h*.34,t,.083,h*.24,.083)
+    goods(rod,[0xf1e5c8,0xb78954,0xebe1d0][(k+n)%3],8.17,y+h*.35,t,.084,h*.29,.084)
+    brass(box,8.127,y+h*.43,t,.003,.003,.048)
+    goods(box,0x522119,8.127,y+h*.36,t,.003,.023,.021,.14*k)
+    for(const dy of [.258,.285])goods(box,0x423128,8.127,y+h*dy,t,.003,.003,.037)
     goods(rod,[0x8b3e36,0xb38b45][k%2],8.17,y+h*.94,t,.034,h*.13,.034)
    }
    for(let k=0;k<3;k++){
@@ -318,13 +354,18 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   },
   gelato(i,y,z,n){
    const flavour=[0xf2e7cf,0xb07a50,0xe9c95f,0x9cad77,0xd88c83,0x70463a]
-   goods(box,0xe9ddc6,8.14,y+.17,z,.16,.022,1.2)
+   put(wood,8.14,y+.17,z,.16,.022,1.2)
+   brass(box,8.057,y+.17,z,.006,.006,1.19)
    for(const s of [-.57,.57])goods(box,0xe9ddc6,8.14,y+.08,z+s,.14,.16,.022)
    for(let k=0;k<6;k++){
     const t=z-.47+k*.19
     goods(cone,0xc98f4b,8.14,y+.145,t,.077,.17,.077,0,Math.PI)
-    goods(ball,flavour[(k+n)%6],8.14,y+.258,t,.103)
-    if(k%2)goods(ball,flavour[(k+n+2)%6],8.14,y+.33,t+.007,.087)
+    contact(8.14,y+.181,t,.11,.11)
+    goods(scoop,flavour[(k+n)%6],8.14,y+.25,t,.109,.1,.108,k)
+    for(let j=0;j<3;j++)goods(bead,flavour[(k+n)%6],8.111,y+.223+.004*Math.sin(k+j),t+(j-1)*.021,.04,.025,.034)
+    for(let j=0;j<5;j++)goods(bead,k%2?0x75502c:0xc28b4b,8.094,y+.262+.013*Math.sin(k+j*4),t+(j-2)*.012,.009,.007,.008)
+
+    if(k%2)goods(scoop,flavour[(k+n+2)%6],8.14,y+.33,t+.007,.087)
    }
   },
   records(i,y,z,n){
@@ -363,11 +404,17 @@ export function storefronts(shapes,put,{wood,steel,loader}){
    for(let j=0;j<4;j++){
     const t=z-.54+j*.36
     glaze(vases[2],[0x71807b,0xa6785d,0xd3c8b1][(j+n)%3],8.16,y,t,.2,.25,.2)
+    contact(8.16,y,t,.23,.23)
     for(let k=0;k<9;k++){
-     const a=k*2.4,r=.025+.012*k,h=.36+.14*Math.abs(Math.sin(k*2+j))
+     const a=k*2.4,r=.025+.012*k,h=.38+.17*Math.abs(Math.sin(k*2+j))
      const x=8.16+Math.cos(a)*r,q=t+Math.sin(a)*r
-     goods(stem,0x586e3b,x,y+h/2+.06,q,.008,h,.008)
-     goods(bead,0x657b45,x+.025,y+h*.74,q,.065,.018,.032,a,.5)
+     const stalk=goods(stem,0x586e3b,x,y+h/2+.06,q,.008,h,.008)
+     const p=stalk.attributes.position
+     for(let u=0;u<p.count;u++)if(p.getY(u)<y+.09){
+      p.setX(u,p.getX(u)+8.16-x)
+      p.setZ(u,p.getZ(u)+t-q)
+     }
+     goods(bead,0x657b45,x+.018,y+h*.86,q,.094,.014,.042,a,.61)
      for(let p=0;p<5;p++){
       const b=p*Math.PI*.4
       goods(bead,petals[(j+n)%4],x+.022*Math.cos(b),y+h+.065,q+.022*Math.sin(b),.036,.023,.036)
@@ -487,7 +534,11 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   print(card,i,'hours',7.884,1.3,d+side*.56,.36,.274)
   if(trade==='coffee'||trade==='bakery')print(card,i,'window',7.884,1.98,z+side*.875,1.02,.657)
   else{
-   const labelZ=z+side*1.37
+   const labelZ=z+side*1.29
+   for(const dz of [-.155,.155]){
+    brass(box,7.89,2.76,labelZ+dz,.005,1.02,.005)
+    brass(ball,7.875,2.236,labelZ+dz,.021)
+   }
    print(card,i,'window',7.884,2.08,labelZ,.59,.38)
    niche(shop)
   }
@@ -604,7 +655,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
  })
 
  const patches=terrace({goods,glaze,brass,print,card,box,rod,ball,ring,cup,bowl,plate,lathe,pastry})
- shapes.tableShadows=mergeGeometries(patches)
+ shapes.tableShadows=mergeGeometries(patches.concat(shadows))
  put(0xffffff,0,0,0,1,1,1,0,'tableShadows')
  for(const [name,parts] of Object.entries(bins)){
   shapes[name]=mergeGeometries(parts)
@@ -630,7 +681,7 @@ export function storefronts(shapes,put,{wood,steel,loader}){
   }),
   niche:inset,
   shopGoods:lit(.72),
-  shopGlaze:lit(.3),
+  shopGlaze:lit(.225,.12),
   shopBrass:lit(.46,.48),
   shopGlow:new T.MeshBasicMaterial({vertexColors:true,color:new T.Color(1.9,1.9,1.9)}),
   shopPrint:new T.MeshBasicMaterial({map:sheet(),vertexColors:true,color:0xeee9df,transparent:true,alphaTest:.1,side:T.DoubleSide,toneMapped:false})

@@ -309,7 +309,7 @@ const updateBoards=directories(shapes,put,decor)
 // Spandrel glass picks up the diffuse river skyline above the live shop windows.
 decor.fascia=new T.MeshStandardMaterial({color:0x83a4ae,metalness:.91,roughness:.23})
 decor.rib=arcadeEnamel(map)
-const polished=[decor.rib,decor.pool,decor.stream,decor.brass,decor.shell,decor.foot,decor.fascia],hidden=[...reflectors]
+const polished=[decor.shopGlaze,decor.rib,decor.pool,decor.stream,decor.brass,decor.shell,decor.foot,decor.fascia],hidden=[...reflectors]
 // Japanese zelkova, Poly Haven CC0 https://polyhaven.com/a/japanese_zelkova_bark
 const bark=loader.load(new URL('./zelkova.webp',import.meta.url).href)
 const relief=loader.load(new URL('./zelkova-normal.webp',import.meta.url).href)
