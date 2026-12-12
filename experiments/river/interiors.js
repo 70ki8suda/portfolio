@@ -55,7 +55,12 @@ export function roomAtlas(){
   box(0,0,256,256,wall)
   if(retail){
    display(8,80,98,108)
-   display(160,83,87,105)
+   if(i===0)display(160,83,87,105)
+   else{
+    box(166,73,79,60,'#473a32')
+    for(let j=0;j<4;j++)box(175,86+j*9,36+j*6,2,ivory)
+    plant(204,193,49)
+   }
    box(113,65,40,160,charcoal)
   }else{
    const shift=i%2?13:117
@@ -64,7 +69,18 @@ export function roomAtlas(){
    box(shift,38,129,15+random()*42,'#768686')
    const x=shift===13?148:8
    if(meeting)box(x,70,94,62,'#273137')
-   else display(x,67,95,117)
+   else if(i===2||i===5){
+    // Low storage cabinet under a whiteboard, out of the daylight strip.
+    box(x,66,92,56,'#717d7b')
+    box(x+2,68,88,51,'#c5caca')
+    box(x,151,95,56,'#536063')
+    for(let j=0;j<3;j++)box(x+1+31*j,153,29,52,'#899493')
+    plant(x+25,151,48)
+   }else{
+    box(x+13,43,65,84,'#44453f')
+    box(x+16,46,59,78,ivory)
+    box(x+20,69,51,38,i===3?'#95705a':'#638485')
+   }
   }
   box(0,216,256,40,'#2a3131')
   box(0,20,256,7,'#343635')
@@ -94,7 +110,7 @@ export function roomAtlas(){
     box(x+19,y+30,6,37,charcoal)
    }
   }
-  plant(i%2?220:21,235,106+random()*63)
+  if(i%3!==0)plant(i%2?220:21,235,75+random()*61)
   ctx.restore()
  }
  const atlas=new T.CanvasTexture(canvas)

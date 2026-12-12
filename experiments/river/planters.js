@@ -44,7 +44,7 @@ function ceramic(style,grain){
    float salt=1.-smoothstep(.08,.16,vUv.y+.24*wash);
    float line=sin(vUv.y*590.+wash*3.)*(1.-smoothstep(.001,.005,fwidth(vUv.y)));
    diffuseColor.rgb*=clamp(.91+fleck*.92+wash*1.08+.032*line,.56,1.42);
-   diffuseColor.rgb+=vec3(.24,.20,.15)*smoothstep(.12,.25,chalk)*(.13+salt);
+   diffuseColor.rgb+=vec3(.24,.20,.15)*smoothstep(.12,.25,chalk)*(.12+.78*salt);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
    roughnessFactor=clamp(roughnessFactor+fleck+wash*.66,.19,.94);
@@ -65,10 +65,12 @@ function rosette(style){
   const root=xyz.length/3,c=Math.cos(a),s=Math.sin(a),color=new T.Color(tone)
   for(let j=0;j<=10;j++){
    const t=j/10,mid=Math.sin(Math.PI*t),r=len*t
-   const h=y+rise*t+arc*mid,span=width*(.012+mid**.61)
+   // Rounded, scalloped and narrow leaves for the three shop fronts.
+   const shape=style===0?1.32*mid**.46*(.62+.84*t):style===1?mid**.66*(1+.10*Math.sin(27*t+a)):.8*mid**.86
+   const h=y+rise*t+arc*mid,span=width*(.012+shape)
    for(const side of [-1,0,1]){
     const u=side*span+twist*mid*.036+.013*Math.sin(t*5)*t
-    const v=h+span*(Math.abs(side)*.27+side*twist*t)
+    const v=h+span*(Math.abs(side)*(.39+.12*Math.sin(8*t+a))+side*twist*t)
     uv.push(side*.5+.5,t)
     xyz.push(x+r*c-u*s,v,z+r*s+u*c)
     const light=(.47+.58*t)*(.72+.31*T.MathUtils.smoothstep(.01,.23,v))*(side===0?1.16:.97)
@@ -118,8 +120,9 @@ export function planters(put,shapes,decor,positions,grain){
    float aa=max(.001,fwidth(vUv.x));
    float rib=1.-smoothstep(.004,.015+aa,vein);
    float edge=smoothstep(.38,.49,vein);
-   float branch=sin(76.*vUv.y-22.*vein)*(1.-smoothstep(.01,.06,fwidth(vUv.y)));
-   diffuseColor.rgb*=.92+(.51*rib+.22*edge+.058*branch)/(1.+aa*14.);
+   float branch=sin(81.*vUv.y-28.*vein)*(1.-smoothstep(.01,.06,fwidth(vUv.y)));
+   if(!gl_FrontFacing)diffuseColor.rgb*=vec3(1.45,1.32,1.14);
+   diffuseColor.rgb*=.92+(.75*rib+.23*edge+.112*branch)/(1.+aa*7.);
   `).replace('#include <emissivemap_fragment>',`
    #include <emissivemap_fragment>
    totalEmissiveRadiance+=diffuseColor.rgb*vec3(.17,.23,.09);

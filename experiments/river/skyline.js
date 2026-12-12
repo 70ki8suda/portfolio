@@ -99,6 +99,7 @@ function glazing(color,bays,valley,suites){
    vec2 seed=vec2(floor(address),floor(level));
    float room=fract(sin(dot(seed,vec2(12.31,42.19)))*937.1);
    float r=fract(sin(floor(bay)*71.8+floor(level)*26.3)*951.2);
+   float tenancy=fract(room*13.37+floor(level)*.27);
    float retail=1.-step(6.,level);
    float kind=mix(2.+floor(room*6.),floor(room*2.),retail);
    vec2 cell=vec2(mod(kind,4.),3.-floor(kind/4.));
@@ -121,18 +122,20 @@ function glazing(color,bays,valley,suites){
    interior=mix(interior,rear*(.58+.42*trim),step(1.,depth));
    float strips=abs(fract(depth*3.5)-.5);
    float light=(1.-smoothstep(.044,.08+aa,strips))*step(.12,back.x)*step(back.x,.88);
-   interior+=ceiling*(vec3(.086,.076,.062)*(1.-depth)+vec3(.91,.76,.53)*light*(.31+.65*room));
+   interior+=ceiling*(vec3(.086,.076,.062)*(1.-depth)+vec3(.91,.76,.53)*light*(.13+.78*tenancy));
    // Desks and counters sit nearer the window; the same sightline must
    // reach them before it strikes a partition or the ceiling.
    float setback=.29+.12*room;
-   vec2 nearUV=(cell-vec2(0.,2.)+clamp(origin+slope*setback,pad,1.-pad))*.25;
+   vec2 front=origin+slope*setback;
+   if(tenancy<.42)front.x=1.-front.x;
+   vec2 nearUV=(cell-vec2(0.,2.)+clamp(front,pad,1.-pad))*.25;
    vec4 furniture=textureLod(suites,nearUV,lod);
    float visible=smoothstep(setback,setback+.045,depth);
-   interior=mix(interior,furniture.rgb*vec3(1.06,.97,.9),furniture.a*visible);
+   interior=mix(interior,furniture.rgb*vec3(1.06,.97,.9),furniture.a*visible*(.61+.2*tenancy));
    float blind=smoothstep(.98-.43*r-aa,.98-.43*r+aa,y)*smoothstep(.69,.86,room)*(1.-retail);
    interior=mix(interior,vec3(.216,.191,.158)*(.51+.42*r),blind);
    float clarity=(1.-smoothstep(.092,.25,footprint))*smoothstep(.12,.62,facing);
-   interior=mix(vec3(.077,.119,.137),interior*(.42+.23*room+.24*retail),clarity);
+   interior=mix(vec3(.077,.119,.137),interior*(.30+.18*tenancy+.19*retail),clarity*.87);
 
    // The sky follows the same orientation and altitude as the valley dome.
    // Slight changes of plane between glass panels break up the reflection.
@@ -151,7 +154,7 @@ function glazing(color,bays,valley,suites){
    // The eave shades the sky reflection, not the room behind the glass.
    vec3 transmission=interior*mix(diffuseColor.rgb,vec3(.84,.936,1.),.64)*(1.-fresnel);
    vec3 reflected=reflection*mix(vec3(.7,.91,.97),vec3(1.),fresnel)
-    *(.16+.65*fresnel)*(.79+.37*r);
+    *(.21+.60*fresnel)*(.79+.37*r);
    vec3 glass=(transmission+reflected*(.12+.88*overhang))*(.26+.74*reveal)+outgoingLight*.065;
    glass=mix(glass,vec3(.012,.018,.021),gasket*.92);
    outgoingLight=mix(glass,vec3(.46,.42,.34)*(.51+.49*overhang),mullion);
